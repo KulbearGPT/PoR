@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>心超视频分割 · 30 分钟论文导读</title>
+  <link rel="stylesheet" href="next-steps/lesson.css">
+  <style>
+    .paper { color: var(--muted); line-height: 1.65; overflow-wrap: anywhere; }
+    .paper cite { font-style: normal; }
+    .pause b { display: block; margin-bottom: .35em; color: #84422d; }
+    section .eyebrow { font-weight: 700; margin: 0 0 8px; }
+    @media print { .paper, .pause { break-inside: avoid; } }
+  </style>
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+<header class="top"><a href="./">MED / 心超分割</a><nav aria-label="课程导航"><a href="./#readings">论文导读</a><a href="next-steps/">帧间隔实验课</a></nav></header>
+<div class="layout">
+  <aside><nav aria-label="阅读顺序"><b>阅读顺序</b><a href="#camus">CAMUS</a><a href="#echo">EchoXFlow</a><a href="#time">连续时间记忆</a><a href="#style">标注风格</a><a href="#discussion">实验讨论</a></nav></aside>
+  <main id="main">
+    <header class="hero"><p class="eyebrow">论文导读 · 4 篇论文 · 30 分钟</p>
+    <h1>心超视频分割：模型记住了什么，医生画下了什么？</h1>
+<p class="lead">假如同一套模型换到另一家医院，心肌分割的 Dice 就下降了，你会先检查时间戳、超声图像，还是两家医院用来评分的轮廓？四篇论文分别提供了回答这个问题所需的一块证据。</p></header>
+<section id="camus"><p class="eyebrow">00–06 分钟</p><h2>先画清楚，心肌是哪一块？</h2>
+<p class="paper">Sarah Leclerc 等，2019，IEEE Transactions on Medical Imaging<br><cite lang="en">Deep Learning for Segmentation Using an Open Large-Scale Dataset in 2D Echocardiography</cite> · <a href="https://arxiv.org/abs/1908.06948">论文原文</a></p>
+<p>CAMUS 收录了 500 位患者的心尖两腔心和四腔心超声。作者用专家在舒张末期和收缩末期勾画的结构，评价自动分割以及由此估计的心室容积和射血分数。一个值得记住的结果是，网络估计容积的表现优于估计射血分数的表现。后者依赖两个时刻的测量，一张图上的轮廓看着合理，还得看两个时刻的误差如何叠加。</p>
+<p>我们的任务只取四腔心切面的左室心肌。想象一条沿心室腔延伸的肌肉带：靠血池的一侧是心内膜，外侧是心外膜。Dice 衡量预测区域和参考区域的重叠程度。如果外侧边界整圈偏出一点，即使模型找准了心室位置，心肌 Dice 也会下降。</p>
+<div class="pause"><b>用 2 分钟画一画</b>画出心室腔和两条边界，只把心外膜向外挪一点。给新增的区域涂色：它在心肌评分里是假阳性还是假阴性？同一次移动会改变心室腔面积吗？</div></section>
+
+<section id="echo"><p class="eyebrow">06–12 分钟</p><h2>逐帧都有轮廓，这些轮廓从哪里来？</h2>
+<p class="paper">Elias Stenhede 等，2026，预印本<br><cite lang="en">EchoXFlow: A Beamspace Echocardiography Dataset for Cardiac Motion, Flow, and Function</cite> · <a href="https://arxiv.org/html/2605.05447v1#S3.SS2">原文第 3.2 节</a></p>
+<p>EchoXFlow 保存了临床检查中的超声采集数据、时间信息和操作者创建或调整的标注。对我们最重要的是二维斑点追踪：软件利用超声纹理随心脏运动的变化，给出一个心动周期内的心肌轮廓。这些轮廓可以逐帧评分，也服务于形变分析。理解这个生成过程，才能解释一个模型到底与哪种参考更一致。</p>
+<p>把它和 CAMUS 并排看。CAMUS 让我们问“模型能否在两个关键时刻重现专家边界”；EchoXFlow 还让我们问“模型的轮廓怎样随追踪参考一起变化”。如果预测总比追踪参考宽，逐帧降低 Dice 的原因可能是宽度偏差，即使心脏收缩的方向和节奏都预测正确。</p>
+<div class="pause"><b>用 2 分钟比较</b>设想两段预测：甲始终比参考宽一点，但随心脏同步运动；乙的宽度接近参考，但收缩慢了一帧。除了平均 Dice，你分别会看什么来区分它们？</div></section>
+
+<section id="time"><p class="eyebrow">12–19 分钟</p><h2>两张图之间过去了多久？</h2>
+<p class="paper">Yulia Rubanova、Ricky T. Q. Chen、David Duvenaud，2019，NeurIPS<br><cite lang="en">Latent Ordinary Differential Equations for Irregularly-Sampled Time Series</cite> · <a href="https://proceedings.neurips.cc/paper_files/paper/2019/hash/42a6845a557bef704ad8ac9cb4461d43-Abstract.html">论文原文</a></p>
+<p>假设两段视频都取五帧。一段均匀覆盖半秒，另一段的前三帧挤在最初几十毫秒。逐帧更新的循环网络在两段里都更新五次。要让它理解两次观测之间隔了多久，需要为“经过的时间”赋予明确作用。</p>
+<p>这篇论文中的 ODE-RNN 给出了一个直观分工。上一张图到达后，模型保存一个隐藏状态；等待下一张图时，状态按学到的规律连续演化；新图到来后，模型再用它修正状态。迁移到心超，问题就变得具体了：较长的空档是否应该改变我们对当前位置的预期？新图像又提供了多少纠正这项预期的证据？</p>
+<div class="pause"><b>用 3 分钟做思想实验</b>固定同五张图、原顺序和目标帧。一次给模型真实时间间隔，一次让它把四段间隔看成相等，再一次打乱间隔。如果三次得到近似的分割，你还需要什么证据，才会说模型从真实时间中获益？</div></section>
+
+<section id="style"><p class="eyebrow">19–25 分钟</p><h2>同一幅图可以有几种合理的标注？</h2>
+<p class="paper">Brennan Nichyporuk 等，2022 年预印本<br><cite lang="en">Rethinking Generalization: The Impact of Annotation Style on Medical Image Segmentation</cite> · <a href="https://arxiv.org/abs/2210.17398">论文原文</a></p>
+<p>作者研究医学图像中的病灶分割。哪些小病灶应纳入标注、模糊区域该画到哪里，可能随研究协议而变。如果把多套标注直接合并，类似的图像特征就可能对应不同的训练答案。作者让同一个模型以标注风格为条件生成分割，也考察了如何用少量样本适应新风格。</p>
+<p>借到心超项目里，可以提出一个假设：模型共用对心脏位置和运动的估计，输出轮廓时再考虑参考协议。一个容易忽略的限制是，CAMUS 和 EchoXFlow 同时换了中心、设备、人群和标注流程。观察到两库的有效心肌带宽不同，仍需证据才能说差异来自哪一项。</p>
+<div class="pause"><b>用 2 分钟选证据</b>如果只能多拿一种资料，你会选另一家医院的更多视频，还是选同一批视频由两套协议分别勾画的轮廓？哪一种更能检验“标注协议改变了评分”？为什么？</div></section>
+
+<section id="discussion"><p class="eyebrow">25–30 分钟</p><h2>跨库 Dice 提高 10%，该归功于什么？</h2>
+<p>设想一个模型同时改了两件事：记忆更新读取真实时间间隔，输出心肌边界时使用目标库的标注协议。最终成绩提高了。请在纸上画一个两行两列的表。</p>
+<ol><li><strong>前 2 分钟：</strong>两行分别用真实间隔和等间隔，两列分别用原轮廓规则和目标协议规则。四格复用同一批患者、图像、抽帧路径和目标时刻。</li>
+<li><strong>接下来 2 分钟：</strong>假设只有换列时 Dice 提高，再假设只有换行时提高。各用一句话解释这两种结果。如果只有同时改两项才有提升，又该怎样描述？</li>
+<li><strong>最后 1 分钟：</strong>选一个辅助指标。要检查轮廓宽度，可以看带符号的面积误差；要检查运动滞后，可以看逐帧面积曲线的峰谷时刻。写下你选的指标能排除哪一种解释。</li></ol>
+<p><strong>补完这句话：</strong>“如果提升主要来自真实时间，那么固定轮廓规则之后，我预计仍会看到 ______。”</p></section>
+    <footer><a href="./">← Med 课程首页</a><a href="#top">返回阅读起点 ↑</a></footer>
+  </main>
+</div>
+</body>
+</html>
