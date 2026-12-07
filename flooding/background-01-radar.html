@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A beginner-friendly background lesson on how a radar satellite sees water, towns and floods, and what coherence means.">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>How does a radar satellite see a flood? · Flooding Background 1</title>
+  <link rel='icon' href='assets/favicon.svg' type='image/svg+xml'>
+  <link rel='stylesheet' href='../assets/course-home.css'>
+  <link rel='stylesheet' href='assets/research-reading.css'>
+
+  <style>
+    .echo-figure { margin: 18px 0 20px; }
+    .echo-figure svg { width: 100%; height: auto; display: block; }
+    .echo-figure figcaption, .radar-figure figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+    .radar-figure { margin: 18px 0 20px; }
+    .compare { position: relative; width: 100%; max-width: 512px; aspect-ratio: 1 / 1; margin-inline: auto; overflow: hidden; border: 1px solid var(--line); }
+    .compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .compare .top { clip-path: inset(0 0 0 50%); }
+    .compare .divider { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--orange, #ba5935); pointer-events: none; }
+    .compare .tag { position: absolute; top: 8px; padding: 2px 8px; font-size: 13px; background: rgba(251,250,247,.88); color: var(--ink); }
+    .compare .tag.left { left: 8px; } .compare .tag.right { right: 8px; }
+    .compare-control { display: block; width: 100%; max-width: 512px; margin: 10px auto 0; }
+    .triptych { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .triptych figure { margin: 0; }
+    .triptych img, .single img { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
+    .triptych figcaption { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+    .single { max-width: 512px; margin: 12px auto 0; }
+    .legend-swatch { display: inline-block; width: 12px; height: 12px; margin: 0 4px 0 10px; vertical-align: -1px; }
+    .layer-table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0 16px; }
+    .layer-table th, .layer-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .layer-table thead { color: var(--muted); font-size: 13px; }
+    .takeaways li + li { margin-top: 8px; }
+    @media (max-width: 560px) { .triptych { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body class="research-reading">
+  <a class="skip-link" href="#main">Skip to reading</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="./">FLOODING <span>/</span> COURSE</a>
+      <nav aria-label="Course navigation">
+        <a href="./#course">Course outline</a>
+        <a href="./kickoff/">Project kickoff</a>
+      </nav>
+    </header>
+
+    <main id="main" class="reading-column" tabindex="-1">
+      <article>
+        <header class="reading-hero">
+          <p class="eyebrow">Flooding · Background 1 of 3</p>
+          <h1>How does a radar satellite see a flood?</h1>
+          <p class="dek">Why water looks dark, why towns look bright, and how comparing two passes of a satellite can reveal a flooded street.</p>
+          <p class="reading-meta">One 15–20 minute session · No coding needed · Real images from our dataset</p>
+        </header>
+
+        <nav class="reading-outline" aria-label="On this page">
+          <a href="#why-radar">Why radar</a>
+          <a href="#echo">Bright and dark</a>
+          <a href="#before-during">Before and during</a>
+          <a href="#towns">Why towns are tricky</a>
+          <a href="#coherence">Coherence</a>
+          <a href="#stack">Eight layers</a>
+          <a href="#takeaways">Take-aways</a>
+        </nav>
+
+        <section id="why-radar">
+          <h2>Floods come with clouds</h2>
+          <p>A normal satellite camera works like your phone camera. It needs sunlight, and it needs a clear sky. Floods usually arrive with storms, so on the day you most want a picture, the camera often sees only the tops of clouds.</p>
+          <p>A <strong>radar satellite</strong> brings its own light. It sends out a pulse of microwaves, which pass through clouds and work at night, and then listens for the echo. Our project uses <strong>Sentinel-1</strong>, a European radar satellite whose images are free. It passes over the same place about every 6 to 12 days.</p>
+          <details class="check">
+            <summary>Think it through · What would a normal camera show during the storm?</summary>
+            <p>Mostly white cloud tops. You could not tell a flooded field from a dry one. That is why almost every flood-mapping project, including ours, starts from radar.</p>
+          </details>
+        </section>
+
+        <section id="echo">
+          <h2>Bright means “lots of echo came back”</h2>
+          <p>A radar image is not a photograph. Each pixel shows <strong>how much of the satellite's own pulse bounced back to it</strong>. One more detail matters: the radar does not look straight down. It looks <em>sideways, at a slant</em>, like a torch held at an angle.</p>
+
+          <figure class="echo-figure">
+            <svg viewBox="0 0 720 230" role="img" aria-label="Three diagrams. Calm water reflects the pulse away like a mirror, so the pixel is dark. A rough field scatters the pulse in many directions, so some returns and the pixel is grey. A building and the ground form a corner that sends the pulse straight back, so the pixel is bright.">
+              <defs>
+                <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#087f89"/></marker>
+                <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ba5935"/></marker>
+              </defs>
+              <!-- panel 1: calm water -->
+              <g>
+                <text x="120" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#20383f">Calm water</text>
+                <line x1="30" y1="45" x2="115" y2="160" stroke="#087f89" stroke-width="3" marker-end="url(#ah)"/>
+                <line x1="120" y1="165" x2="205" y2="50" stroke="#ba5935" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#ahr)"/>
+                <rect x="20" y="165" width="200" height="18" fill="#2b7bb9" opacity=".75"/>
+                <text x="120" y="205" text-anchor="middle" font-size="13" fill="#587078">a mirror: the echo goes away</text>
+                <rect x="95" y="212" width="50" height="14" fill="#111"/>
+                <text x="152" y="224" font-size="12" fill="#587078">dark</text>
+              </g>
+              <!-- panel 2: rough field -->
+              <g transform="translate(240,0)">
+                <text x="120" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#20383f">Rough field</text>
+                <line x1="30" y1="45" x2="115" y2="160" stroke="#087f89" stroke-width="3" marker-end="url(#ah)"/>
+                <line x1="118" y1="160" x2="60" y2="105" stroke="#ba5935" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ahr)"/>
+                <line x1="120" y1="160" x2="125" y2="95" stroke="#ba5935" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ahr)"/>
+                <line x1="122" y1="160" x2="185" y2="110" stroke="#ba5935" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ahr)"/>
+                <path d="M20,172 l10,-8 l10,8 l10,-8 l10,8 l10,-8 l10,8 l10,-8 l10,8 l10,-8 l10,8 l10,-8 l10,8 l10,-8 l10,8 l10,-8 l10,8 l10,-8 l10,8 l10,-8 l10,8 v11 h-200 z" fill="#8aa37a"/>
+                <text x="120" y="205" text-anchor="middle" font-size="13" fill="#587078">frosted glass: some echo returns</text>
+                <rect x="95" y="212" width="50" height="14" fill="#888"/>
+                <text x="152" y="224" font-size="12" fill="#587078">grey</text>
+              </g>
+              <!-- panel 3: building corner -->
+              <g transform="translate(480,0)">
+                <text x="120" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#20383f">Building</text>
+                <rect x="150" y="85" width="50" height="98" fill="#c9c2b6" stroke="#8a8274"/>
+                <line x1="30" y1="45" x2="110" y2="160" stroke="#087f89" stroke-width="3" marker-end="url(#ah)"/>
+                <line x1="112" y1="163" x2="147" y2="128" stroke="#ba5935" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#ahr)"/>
+                <line x1="147" y1="124" x2="62" y2="45" stroke="#ba5935" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#ahr)"/>
+                <rect x="20" y="183" width="200" height="5" fill="#9b8f7d"/>
+                <text x="120" y="205" text-anchor="middle" font-size="13" fill="#587078">a corner: the echo comes straight back</text>
+                <rect x="95" y="212" width="50" height="14" fill="#f2f2f2" stroke="#999"/>
+                <text x="152" y="224" font-size="12" fill="#587078">bright</text>
+              </g>
+            </svg>
+            <figcaption>Teaching illustration. Blue arrow: the pulse from the satellite. Orange dashed arrows: where the echo goes.</figcaption>
+          </figure>
+
+          <dl class="clue-list">
+            <div>
+              <dt>Calm water looks dark</dt>
+              <dd>Smooth water acts like a mirror. The slanted pulse bounces away from the satellite, the way a ball thrown at an angle onto ice keeps going. Almost nothing comes back.</dd>
+            </div>
+            <div>
+              <dt>Fields and forests look grey</dt>
+              <dd>A rough surface acts like frosted glass and scatters the pulse in every direction. Some of it happens to come back.</dd>
+            </div>
+            <div>
+              <dt>Buildings look bright</dt>
+              <dd>A wall and the ground meet in a corner. Throw a ball into the corner of a room and it comes back toward you. The radar pulse does the same, so towns shine.</dd>
+            </div>
+          </dl>
+          <details class="check">
+            <summary>Think it through · A strong wind blows across a flooded field. What happens?</summary>
+            <p>Ripples make the water rough, so it behaves more like frosted glass. It turns grey instead of dark, and a simple “dark means water” rule can miss it. The opposite mistake happens too: very smooth dry surfaces, such as sand or a fresh car park, can look dark without any water.</p>
+          </details>
+        </section>
+
+        <section id="before-during">
+          <h2>Before and during: look for new dark areas</h2>
+          <p>One radar image cannot tell a flooded field from a lake that was always there. So researchers compare an image from <strong>before</strong> the flood with one from <strong>during</strong> it. <strong>New dark areas mean new water.</strong></p>
+
+          <figure class="radar-figure">
+            <div class="compare" id="cmp">
+              <img src="assets/prep01/beledweyne-before.jpg" alt="Radar image before the flood near Beledweyne, Somalia. A thin dark river winds across grey fields. A bright town sits at the bottom." width="512" height="512">
+              <img class="top" src="assets/prep01/beledweyne-during.jpg" alt="Radar image of the same place during the flood. Large patches of the fields have turned dark." width="512" height="512">
+              <span class="divider" aria-hidden="true"></span>
+              <span class="tag left">Before</span><span class="tag right">During</span>
+            </div>
+            <input class="compare-control" type="range" min="0" max="100" value="50" aria-label="Slide to compare the before and during images" oninput="var c=document.getElementById('cmp');c.querySelector('.top').style.clipPath='inset(0 0 0 '+this.value+'%)';c.querySelector('.divider').style.left=this.value+'%';">
+            <figcaption>Drag the slider. Near Beledweyne, Somalia, November 2023 · Sentinel-1 brightness (VV) · about 5–10 km across · from the UrbanSARFloods training set.</figcaption>
+          </figure>
+
+          <details class="check">
+            <summary>Try it · Find the river. Then find the new water.</summary>
+            <p>In the <em>before</em> image, the river is the thin dark line winding across the left half. In the <em>during</em> image, large blocks of the upper left and middle turn dark: those fields are under water. Now compare your guess with the answer map that comes with the dataset.</p>
+            <div class="single">
+              <img src="assets/prep01/beledweyne-answer.jpg" alt="The during image with the answer map on top. Blue covers the flooded fields in the upper left and middle. Orange covers part of the town at the bottom." width="512" height="512">
+            </div>
+            <p class="source-note"><span class="legend-swatch" style="background:#2b7bb9"></span>flooded open ground <span class="legend-swatch" style="background:#e4572e"></span>flooded built-up area. Look at the orange part. The town is labelled as partly flooded, yet it did <em>not</em> turn dark. Why? That is the next section.</p>
+          </details>
+        </section>
+
+        <section id="towns">
+          <h2>Why towns break the simple rule</h2>
+          <p>Put water in a street between two buildings. The ground is now a smooth mirror, and the wall is still standing. Mirror plus wall makes an <em>even better</em> corner, so a flooded street can look <strong>brighter</strong>, not darker. Tall buildings also hide parts of the street from the slanted radar, like the shadow behind a box under a desk lamp.</p>
+          <p>So “new dark means new water” works well in open fields and often fails in towns. This is one reason the kickoff called today's models “nearly blind in towns,” and why our dataset gives flooded towns their own label. Researchers need a different clue there.</p>
+        </section>
+
+        <section id="coherence">
+          <h2>Coherence: do two snapshots still match?</h2>
+          <p>Besides brightness, the radar records a fine, speckled pattern in each echo, a bit like a fingerprint of the ground. Compare that fingerprint from two passes of the satellite:</p>
+          <dl class="clue-list">
+            <div>
+              <dt>Nothing changed</dt>
+              <dd>Photograph a brick wall twice, 12 days apart, from the same spot. Lay one photo over the other and every brick lines up. Buildings behave like this, so their match is high, close to 1.</dd>
+            </div>
+            <div>
+              <dt>Things moved</dt>
+              <dd>Photograph a wheat field in the wind twice. Nothing lines up. Plants, and water, change from pass to pass, so their match is low, close to 0.</dd>
+            </div>
+          </dl>
+          <p>This match score is called <strong>coherence</strong>. The useful trick is to compute it twice: once for two passes <em>before</em> the flood, and once for a pair that spans the flood, one pass before and one during. A village whose match was high before and suddenly drops is a candidate flooded village. Water in the streets scrambles the fingerprint.</p>
+
+          <figure class="radar-figure">
+            <div class="triptych">
+              <figure><img src="assets/prep01/hebei-during.jpg" alt="Brightness during the flood. Dark flooded fields surround bright villages." width="512" height="392"><figcaption>Brightness during the flood</figcaption></figure>
+              <figure><img src="assets/prep01/hebei-coh-before.jpg" alt="Coherence between two passes before the flood. Villages are bright patches, fields are dark." width="512" height="392"><figcaption>Match between two passes <em>before</em></figcaption></figure>
+              <figure><img src="assets/prep01/hebei-coh-during.jpg" alt="Coherence across the flood. Many villages that were bright before are now dark." width="512" height="392"><figcaption>Match <em>across</em> the flood</figcaption></figure>
+            </div>
+            <figcaption>Hebei, China, August 2023 · Sentinel-1 (VV) · from the UrbanSARFloods training set. In the two match images, white means a high match and black a low match.</figcaption>
+          </figure>
+
+          <details class="check">
+            <summary>Try it · Which villages lost their match?</summary>
+            <p>Find the bright blobs in the middle image: those are villages. Now look at the right image. Villages in the upper left stay bright. Many in the middle and lower right fade. Here is the answer map on top of the right image.</p>
+            <div class="single">
+              <img src="assets/prep01/hebei-answer.jpg" alt="The across-the-flood coherence image with the answer map. Orange marks flooded villages, which sit where the match dropped. Blue marks flooded fields." width="512" height="392">
+            </div>
+            <p class="source-note"><span class="legend-swatch" style="background:#2b7bb9"></span>flooded open ground <span class="legend-swatch" style="background:#e4572e"></span>flooded built-up area. The orange villages sit where the match dropped. The fields are low-match in both images, so coherence mostly helps in towns.</p>
+          </details>
+          <details class="check">
+            <summary>Think it through · Is a drop in coherence proof of flooding?</summary>
+            <p>No, it is a clue. Building work, harvested crops or heavy rain can also scramble the fingerprint. Keep one more fact in mind for later. In our dataset, the answer maps for flooded towns were partly <em>made from</em> this same coherence drop. Remember the question from Reading 3, “Who drew the answer map?” We will come back to it.</p>
+          </details>
+        </section>
+
+        <section id="stack">
+          <h2>Eight layers of the same place</h2>
+          <p>Each example in our dataset, UrbanSARFloods, is a square of ground with eight layers stacked on top of each other, like eight transparent sheets. The radar sends and listens in two orientations, called <strong>VV</strong> and <strong>VH</strong>, so every measurement comes in two versions, a bit like two colour channels.</p>
+          <table class="layer-table">
+            <thead><tr><th scope="col">Layers</th><th scope="col">What they show</th><th scope="col">Clue</th></tr></thead>
+            <tbody>
+              <tr><td>0–1</td><td>Match between two passes before the flood (VH, VV)</td><td>What normally stays the same, such as buildings</td></tr>
+              <tr><td>2–3</td><td>Match across the flood (VH, VV)</td><td>A drop can mean water reached a town</td></tr>
+              <tr><td>4–5</td><td>Brightness before the flood (VH, VV)</td><td>Rivers and lakes that were already there</td></tr>
+              <tr><td>6–7</td><td>Brightness during the flood (VH, VV)</td><td>New dark areas mean new water in the open</td></tr>
+            </tbody>
+          </table>
+          <p>The computer receives all eight sheets at once. Next time we will look at how a neural network reads a stack like this and draws a flood map from it. Keep one question in mind: is it a good idea to hand the network the <em>before</em> and <em>during</em> sheets all mixed together in one stack?</p>
+        </section>
+
+        <section id="takeaways">
+          <h2>Three sentences to take away</h2>
+          <ol class="takeaways">
+            <li>Radar brings its own light and sees through clouds. Bright means lots of echo came back. Calm water acts like a mirror, so it looks dark.</li>
+            <li>New dark areas between <em>before</em> and <em>during</em> mean new water in open fields. In towns, walls turn flooded streets into corners, so they can look brighter.</li>
+            <li>Coherence asks whether two snapshots still match. Buildings normally match. A village that suddenly stops matching is a clue that water reached it.</li>
+          </ol>
+          <div class="hand-in">
+            <h3>Before next time</h3>
+            <ul>
+              <li>Explain the three sentences above to someone at home in one minute, without looking.</li>
+              <li>Look at the slider again. Find one place where “new dark means new water” might fool you, and say why.</li>
+            </ul>
+            <p class="source-note">Images: UrbanSARFloods training tiles (Zhao et al., 2024), built from Copernicus Sentinel-1 data. The diagram is a teaching illustration.</p>
+          </div>
+        </section>
+      </article>
+    </main>
+
+    <footer>
+      <a href="./#course">← Back to course outline</a>
+      <a href="./kickoff/">Project kickoff →</a>
+    </footer>
+  </div>
+</body>
+</html>
