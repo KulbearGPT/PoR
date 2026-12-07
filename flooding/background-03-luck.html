@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A beginner-friendly background lesson on how researchers tell a real improvement from luck: random seeds, coin flips, leave-one-flood-out testing and calling your shot.">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>Real skill or luck? · Flooding Background 3</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/course-home.css">
+  <link rel="stylesheet" href="assets/research-reading.css">
+  <style>
+    .sim { border: 1px solid var(--line); border-radius: 6px; padding: 16px; margin: 14px 0 18px; background: #f1f5ef; }
+    .sim-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .sim button { border-radius: 5px; min-height: 44px; padding: 8px 14px; font: inherit; font-size: 15px; border: 1px solid var(--teal); background: var(--teal); color: #fff; cursor: pointer; }
+    .sim button.ghost { background: #fff; color: var(--teal); }
+    .sim button:focus-visible { outline: 3px solid #f0b48f; outline-offset: 2px; }
+    .floods { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 4px; margin: 6px 0 8px; }
+    .floods span { aspect-ratio: 1 / 1; display: grid; place-items: center; font-size: 12px; border: 1px solid var(--line); background: #f3f4f1; color: var(--muted); }
+    .floods span.win { background: #087f89; color: #fff; border-color: #087f89; }
+    .floods span.lose { background: #f1c9b8; color: #7a3a22; border-color: #e2a990; }
+    .sim-readout { font-size: 15px; margin: 4px 0 0; min-height: 1.6em; }
+    .hist { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); align-items: end; gap: 3px; height: 150px; margin-top: 14px; border-bottom: 1px solid var(--ink); }
+    .hist div { background: #9ccbcf; position: relative; min-height: 1px; }
+    .hist div.hi { background: #ba5935; }
+    .hist-labels { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px; font-size: 11px; color: var(--muted); text-align: center; margin-top: 3px; }
+    .rounds { display: grid; gap: 6px; margin: 12px 0 8px; }
+    .round { display: grid; grid-template-columns: 70px repeat(15, minmax(0, 1fr)); gap: 3px; align-items: center; font-size: 13px; color: var(--muted); }
+    .round span.c { aspect-ratio: 1 / 1; background: #cfe3e4; border: 1px solid #9ccbcf; }
+    .round span.c.exam { background: #ba5935; border-color: #ba5935; }
+    .round span.c.gap { margin-left: 4px; }
+    .legend-swatch { display: inline-block; width: 12px; height: 12px; margin: 0 4px 0 10px; vertical-align: -1px; }
+    .takeaways li + li { margin-top: 8px; }
+    @media (max-width: 560px) { .round { grid-template-columns: 52px repeat(15, minmax(0, 1fr)); } .floods span { font-size: 10px; } }
+  </style>
+</head>
+<body class="research-reading">
+  <a class="skip-link" href="#main">Skip to reading</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="./">FLOODING <span>/</span> COURSE</a>
+      <nav aria-label="Course navigation">
+        <a href="./#course">Course outline</a>
+        <a href="./kickoff/">Project kickoff</a>
+      </nav>
+    </header>
+
+    <main id="main" class="reading-column" tabindex="-1">
+      <article>
+        <header class="reading-hero">
+          <p class="eyebrow">Flooding · Background 3 of 3</p>
+          <h1>Real skill or luck?</h1>
+          <p class="dek">Training a network involves chance. Here is how researchers tell a real improvement from a lucky one before they believe it.</p>
+          <p class="reading-meta">One 15–20 minute session · No coding needed · Has a small simulator to play with</p>
+        </header>
+
+        <nav class="reading-outline" aria-label="On this page">
+          <a href="#seed">Same recipe, different result</a>
+          <a href="#coins">Coin flips</a>
+          <a href="#fair">A fair comparison</a>
+          <a href="#rotate">Take turns being the exam</a>
+          <a href="#call">Call your shot</a>
+          <a href="#together">Putting it together</a>
+          <a href="#takeaways">Take-aways</a>
+        </nav>
+
+        <section id="seed">
+          <h2>Same recipe, different result</h2>
+          <p>Training a network involves chance in several places: the random numbers its weights start from, the order in which it sees the examples, and which part of each image it is shown. The number that controls all this chance is called the <strong>seed</strong>. Change the seed and you get a slightly different network, even with exactly the same recipe.</p>
+          <p>We tried this with the dataset's standard model. We trained it once, then trained it again changing <em>only the seed</em>, and tested both on 15 floods they had never seen. The second copy scored <strong>4.8 points higher</strong> on average on flooded open ground, and did better on <strong>10 of the 15 floods</strong>.</p>
+          <details class="check">
+            <summary>Think it through · What did the second copy do better?</summary>
+            <p>Nothing. It is the same model with different luck. If someone had sold it to you as “a new and improved method,” those numbers might have convinced you. This is why every claim of improvement has to beat the size of plain luck first.</p>
+          </details>
+        </section>
+
+        <section id="coins">
+          <h2>Coin flips: how often does luck look like a win?</h2>
+          <p>Imagine two models that are truly equally good. On each flood, one of them happens to score a bit higher, like a coin landing heads or tails. Use the simulator to compare two identical models on 15 floods.</p>
+          <div class="sim" id="sim">
+            <div class="sim-buttons">
+              <button type="button" id="once">Compare once</button>
+              <button type="button" class="ghost" id="many">Repeat 1,000 times</button>
+              <button type="button" class="ghost" id="reset">Reset</button>
+            </div>
+            <div class="floods" id="floods" aria-label="Fifteen floods. Teal means model B scored higher, orange means model A scored higher."></div>
+            <p class="sim-readout" id="readout" aria-live="polite">Press “Compare once”. Teal: the “new” model won that flood. Orange: it lost.</p>
+            <div class="hist" id="hist" aria-hidden="true"></div>
+            <div class="hist-labels" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span></div>
+            <p class="sim-readout" id="hist-readout" aria-live="polite">The bars will show how often each number of wins (0 to 15) turns up by luck alone.</p>
+          </div>
+          <dl class="clue-list">
+            <div><dt>10 or more wins</dt><dd>Happens by luck about <strong>15%</strong> of the time, roughly 1 run in 7. Our second copy of the same model was exactly this kind of lucky.</dd></div>
+            <div><dt>15 out of 15</dt><dd>Happens by luck about <strong>once in 33,000</strong> tries. If you see that, luck is a very poor explanation.</dd></div>
+          </dl>
+          <p>Researchers turn this idea into a <strong>p-value</strong>: “if there were no real difference, how often would luck give a result at least this good?” A small number means luck is a poor explanation.</p>
+        </section>
+
+        <section id="fair">
+          <h2>A fair comparison changes one thing</h2>
+          <p>The slides in Session 2 introduced fair experiments. Here is the checklist we use in this project.</p>
+          <dl class="clue-list">
+            <div><dt>Change one thing</dt><dd>Same data, same training time, same scoring. Only the idea being tested differs. Otherwise you cannot say what caused the difference.</dd></div>
+            <div><dt>Repeat with several seeds</dt><dd>We train every version three times with seeds 0, 1 and 2, and compare seed 0 with seed 0, seed 1 with seed 1, and so on.</dd></div>
+            <div><dt>Run a do-nothing copy</dt><dd>Train the old model again with new seeds and measure how much it “improves” by luck. A new idea has to clearly beat that.</dd></div>
+          </dl>
+        </section>
+
+        <section id="rotate">
+          <h2>Take turns being the exam</h2>
+          <p>Reading 3 said that to find out how a method handles a <em>new</em> flood, you must keep every image from that flood out of training. With only a handful of test floods, one unlucky flood can swing the result. So we let floods take turns being the exam.</p>
+          <div class="rounds" role="img" aria-label="Four rounds. In each round, a different group of three or four floods is the exam, shown in orange, and the remaining floods are used for training, shown in light teal. Every flood is the exam exactly once.">
+            <div class="round"><span>Round 1</span><span class="c exam"></span><span class="c exam"></span><span class="c exam"></span><span class="c exam"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span></div>
+            <div class="round"><span>Round 2</span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c exam"></span><span class="c exam"></span><span class="c exam"></span><span class="c exam"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span></div>
+            <div class="round"><span>Round 3</span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c exam"></span><span class="c exam"></span><span class="c exam"></span><span class="c exam"></span><span class="c"></span><span class="c"></span><span class="c"></span></div>
+            <div class="round"><span>Round 4</span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c exam"></span><span class="c exam"></span><span class="c exam"></span></div>
+          </div>
+          <p class="source-note"><span class="legend-swatch" style="background:#cfe3e4;border:1px solid #9ccbcf"></span>used for training <span class="legend-swatch" style="background:#ba5935"></span>the exam: never seen in that round. Each square is one flood event.</p>
+          <p>After four rounds, every one of the 15 floods has been an unseen exam exactly once. Now we have 15 separate results instead of 3, which is what makes the coin-flip reasoning above possible. Researchers call this <strong>cross-validation</strong>. Within each round, a couple of the training floods are also held back as a practice test for choosing settings, so the exam floods are never used for any choice.</p>
+          <p>We still also report the dataset's official test, four scenes from three floods, so that our numbers can be compared with other papers.</p>
+        </section>
+
+        <section id="call">
+          <h2>Call your shot</h2>
+          <p>A man fires at the side of a barn, then paints a target around the tightest cluster of holes and claims he is a sharpshooter. Researchers can do the same thing by accident: try many scores, many subsets and many versions, then report whichever looks best.</p>
+          <p>The cure is to <strong>call your shot</strong>, like a pool player who names the pocket before striking. Before running an experiment, we write down and save:</p>
+          <ul>
+            <li>exactly which versions we will compare;</li>
+            <li>which score is the main one;</li>
+            <li>what result counts as success, and what counts as failure.</li>
+          </ul>
+          <p>This is called <strong>pre-registration</strong>. When we later look at something we did not plan, we label it clearly as an after-the-fact check, so readers know to trust it a little less.</p>
+          <details class="check">
+            <summary>Think it through · An idea fails its pre-registered test. Should we quietly try a different score until it passes?</summary>
+            <p>No. That is painting the target after shooting. We record the failure honestly. Most ideas in a real project fail, and knowing which ones failed is useful for the next person.</p>
+          </details>
+        </section>
+
+        <section id="together">
+          <h2>Putting it together</h2>
+          <details class="check">
+            <summary>Try it · Would you believe these two claims?</summary>
+            <p><strong>Claim 1.</strong> “Our new idea scores 3 points higher on average and wins on 9 of 15 floods.” Luck alone gives 9 or more wins about 30% of the time, and the do-nothing copy gained 4.8 points. Not convincing.</p>
+            <p><strong>Claim 2.</strong> “Our new idea scores 16 points higher on average, wins on all 15 floods, and the result was called in advance.” Luck gives 15 out of 15 about once in 33,000 tries, and 16 points is far beyond the do-nothing copy's 4.8. Convincing, at least for the kind of answer maps we tested against.</p>
+            <p>Keep claim 2 in mind. You will meet a result like it in the project lessons.</p>
+          </details>
+        </section>
+
+        <section id="takeaways">
+          <h2>Three sentences to take away</h2>
+          <ol class="takeaways">
+            <li>Training involves chance. The same recipe with a different seed can look several points better, so every improvement must beat plain luck.</li>
+            <li>Let every flood take a turn as the unseen exam. Then count wins like coin flips: 15 out of 15 is very hard to get by luck.</li>
+            <li>Call your shot before you look. Decide what counts as success in advance, and report failures honestly.</li>
+          </ol>
+          <div class="hand-in">
+            <h3>Before next time</h3>
+            <ul>
+              <li>Play with the simulator. Find how often luck gives 12 or more wins out of 15.</li>
+              <li>Think of one claim from everyday life, such as an advert, a sports streak or a lucky charm, and ask: what would luck alone produce?</li>
+            </ul>
+            <p class="source-note">Do-nothing copy: the dataset's standard model retrained with seeds 3–5 versus seeds 0–2, compared on 15 held-out flood events (flooded open ground, IoU). Coin-flip figures are exact binomial probabilities.</p>
+          </div>
+        </section>
+      </article>
+    </main>
+
+    <footer>
+      <a href="background-02-network.html">← Background 2 · The network</a>
+      <a href="./#course">Back to course outline →</a>
+    </footer>
+  </div>
+  <script>
+  {
+    const floods = document.getElementById('floods');
+    const readout = document.getElementById('readout');
+    const hist = document.getElementById('hist');
+    const histReadout = document.getElementById('hist-readout');
+    const counts = new Array(16).fill(0);
+    let runs = 0;
+    const blank = () => { floods.innerHTML = Array.from({length: 15}, (_, i) => '<span>' + (i + 1) + '</span>').join(''); };
+    const drawHist = () => {
+      const max = Math.max(1, ...counts);
+      hist.innerHTML = counts.map((c, k) => '<div class="' + (k >= 10 ? 'hi' : '') + '" style="height:' + (100 * c / max).toFixed(1) + '%"></div>').join('');
+      if (runs === 0) { histReadout.textContent = 'The bars will show how often each number of wins (0 to 15) turns up by luck alone.'; return; }
+      const ten = counts.slice(10).reduce((a, b) => a + b, 0);
+      histReadout.textContent = runs.toLocaleString() + ' comparisons so far. 10 or more wins: ' + ten + ' times (' + (100 * ten / runs).toFixed(1) + '%). 15 out of 15: ' + counts[15] + ' times. Orange bars are 10 or more wins.';
+    };
+    const oneRun = () => { let w = 0; const r = []; for (let i = 0; i < 15; i++) { const win = Math.random() < 0.5; r.push(win); if (win) w++; } counts[w]++; runs++; return [w, r]; };
+    document.getElementById('once').addEventListener('click', () => {
+      const [w, r] = oneRun();
+      floods.innerHTML = r.map((win, i) => '<span class="' + (win ? 'win' : 'lose') + '">' + (i + 1) + '</span>').join('');
+      readout.textContent = 'The “new” model won ' + w + ' of 15 floods, and it is the same model. ' + (w >= 10 ? 'Looks impressive, but it is pure luck.' : 'Press again and watch the number change.');
+      drawHist();
+    });
+    document.getElementById('many').addEventListener('click', () => { for (let i = 0; i < 1000; i++) oneRun(); drawHist(); });
+    document.getElementById('reset').addEventListener('click', () => { counts.fill(0); runs = 0; blank(); readout.textContent = 'Press “Compare once”. Teal: the “new” model won that flood. Orange: it lost.'; drawHist(); });
+    blank(); drawHist();
+  }
+  </script>
+</body>
+</html>
