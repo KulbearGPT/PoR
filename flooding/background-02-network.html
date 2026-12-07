@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A beginner-friendly background lesson on how a neural network turns a stack of radar layers into a flood map, and where its starting knowledge comes from.">
+  <meta name="theme-color" content="#fbfaf7">
+  <title>How does a network draw a flood map? · Flooding Background 2</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/course-home.css">
+  <link rel="stylesheet" href="assets/research-reading.css">
+  <style>
+    .diagram { margin: 18px 0 20px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 6px; background: #f1f5ef; }
+    .diagram svg { width: 100%; height: auto; display: block; }
+    .diagram figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+    .pixel-bar { display: flex; height: 34px; border: 1px solid var(--line); margin: 10px 0 6px; }
+    .pixel-bar span { display: block; height: 100%; }
+    .pixel-key { font-size: 14px; color: var(--muted); }
+    .pixel-key b { color: var(--ink); }
+    .legend-swatch { display: inline-block; width: 12px; height: 12px; margin: 0 4px 0 10px; vertical-align: -1px; }
+    .quiz-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 8px 0 15px; }
+    .quiz-pair > div { border-top: 2px solid var(--teal); padding-top: 10px; }
+    .quiz-pair h3 { font-size: 18px; }
+    .takeaways li + li { margin-top: 8px; }
+    @media (max-width: 560px) { .quiz-pair { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body class="research-reading">
+  <a class="skip-link" href="#main">Skip to reading</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="./">FLOODING <span>/</span> COURSE</a>
+      <nav aria-label="Course navigation">
+        <a href="./#course">Course outline</a>
+        <a href="./kickoff/">Project kickoff</a>
+      </nav>
+    </header>
+
+    <main id="main" class="reading-column" tabindex="-1">
+      <article>
+        <header class="reading-hero">
+          <p class="eyebrow">Flooding · Background 2 of 3</p>
+          <h1>How does a network draw a flood map?</h1>
+          <p class="dek">From a stack of radar layers to one colour per pixel, and where a network's starting knowledge comes from.</p>
+          <p class="reading-meta">One 15–20 minute session · No coding needed · Builds on <a href="background-01-radar.html">Background 1</a> and <a href="reading-01-visual-representations.html">Reading 1</a></p>
+        </header>
+
+        <nav class="reading-outline" aria-label="On this page">
+          <a href="#job">The job</a>
+          <a href="#looking">How it looks</a>
+          <a href="#ushape">Shrink, then draw</a>
+          <a href="#learning">Learning from answers</a>
+          <a href="#pretraining">Practice before the exam</a>
+          <a href="#two-ways">Two ways to hand over</a>
+          <a href="#takeaways">Take-aways</a>
+        </nav>
+
+        <section id="job">
+          <h2>The job: one answer for every pixel</h2>
+          <p>Last time we saw that each example is a square of ground with <strong>eight layers</strong>: brightness before and during the flood, and coherence before and across the flood. The network's job is to turn that stack into <strong>one map</strong> in which every pixel gets one of three answers: <em>no flood</em>, <em>flooded open ground</em> or <em>flooded built-up area</em>.</p>
+          <p>Reading 2 called this <strong>segmentation</strong>: not “is there a flood in this picture?” but “which pixels are flooded?”. A square of 512 × 512 pixels means 262,144 small decisions, made all at once.</p>
+          <details class="check">
+            <summary>Think it through · Why not decide each pixel on its own?</summary>
+            <p>One pixel on its own is mostly noise. A dark pixel could be water, a smooth road or radar speckle. A dark pixel inside a large dark patch next to a river is much more likely to be water. The network needs to look at <em>neighbourhoods</em>, not single pixels.</p>
+          </details>
+        </section>
+
+        <section id="looking">
+          <h2>How a network looks: small patterns, then bigger ones</h2>
+          <p>Reading 1 introduced <strong>filters</strong>: small windows that slide over the image and respond to a local pattern, such as an edge or a bright spot. The first layer of a network finds tiny patterns. The next layer combines them into slightly bigger patterns, and so on.</p>
+          <dl class="clue-list">
+            <div><dt>Early layers</dt><dd>Edges, bright dots, smooth dark patches. Like recognising letters.</dd></div>
+            <div><dt>Middle layers</dt><dd>River banks, field boundaries, clusters of bright buildings. Like recognising words.</dd></div>
+            <div><dt>Deep layers</dt><dd>“A town next to a river that has spread into the fields.” Like understanding a sentence.</dd></div>
+          </dl>
+          <p>Nobody writes these patterns by hand. They are stored as numbers called <strong>weights</strong>, and the network finds good values for them by learning.</p>
+        </section>
+
+        <section id="ushape">
+          <h2>Shrink to understand, then expand to draw</h2>
+          <p>To understand a whole neighbourhood, the network repeatedly shrinks the picture, keeping the meaning and dropping fine detail, much like writing a summary. But a flood map must be drawn at full size, with sharp edges. So the second half of the network expands the summary back into a full-size map. The shape looks like a letter U, and the most common version is called a <strong>U-Net</strong>.</p>
+
+          <figure class="diagram">
+            <svg viewBox="0 0 720 300" role="img" aria-label="U-shaped network. On the left, the stack of eight layers is shrunk in steps into a small summary at the bottom. On the right, the summary is expanded in steps into a full-size flood map. Dashed arrows across the U pass fine detail from the left side to the right side.">
+              <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#20383f"/></marker>
+              <marker id="a2o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ba5935"/></marker></defs>
+              <text x="70" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#20383f">8 layers in</text>
+              <g fill="#cfe3e4" stroke="#087f89">
+                <rect x="40" y="35" width="60" height="70"/><rect x="45" y="40" width="60" height="70"/><rect x="50" y="45" width="60" height="70"/>
+              </g>
+              <rect x="150" y="105" width="44" height="50" fill="#9ccbcf" stroke="#087f89"/>
+              <rect x="240" y="165" width="32" height="36" fill="#5fa9b0" stroke="#087f89"/>
+              <rect x="330" y="225" width="60" height="26" fill="#087f89" stroke="#087f89"/>
+              <text x="360" y="275" text-anchor="middle" font-size="13" fill="#587078">small summary: meaning, little detail</text>
+              <rect x="448" y="165" width="32" height="36" fill="#f1c9b8" stroke="#ba5935"/>
+              <rect x="526" y="105" width="44" height="50" fill="#f1c9b8" stroke="#ba5935"/>
+              <rect x="610" y="45" width="60" height="70" fill="#fff" stroke="#ba5935"/>
+              <rect x="618" y="62" width="30" height="20" fill="#2b7bb9"/><rect x="640" y="88" width="20" height="18" fill="#e4572e"/>
+              <text x="640" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#20383f">flood map out</text>
+              <line x1="112" y1="95" x2="146" y2="118" stroke="#20383f" stroke-width="2" marker-end="url(#a2)"/>
+              <line x1="196" y1="145" x2="236" y2="172" stroke="#20383f" stroke-width="2" marker-end="url(#a2)"/>
+              <line x1="274" y1="195" x2="326" y2="228" stroke="#20383f" stroke-width="2" marker-end="url(#a2)"/>
+              <line x1="392" y1="228" x2="444" y2="196" stroke="#20383f" stroke-width="2" marker-end="url(#a2)"/>
+              <line x1="482" y1="170" x2="522" y2="146" stroke="#20383f" stroke-width="2" marker-end="url(#a2)"/>
+              <line x1="572" y1="115" x2="606" y2="94" stroke="#20383f" stroke-width="2" marker-end="url(#a2)"/>
+              <line x1="198" y1="128" x2="520" y2="128" stroke="#ba5935" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a2o)"/>
+              <line x1="276" y1="183" x2="442" y2="183" stroke="#ba5935" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a2o)"/>
+              <text x="360" y="120" text-anchor="middle" font-size="13" fill="#ba5935">fine detail passed across</text>
+              <text x="150" y="255" text-anchor="middle" font-size="13" fill="#587078">shrink (encoder)</text>
+              <text x="570" y="255" text-anchor="middle" font-size="13" fill="#587078">expand (decoder)</text>
+            </svg>
+            <figcaption>Teaching illustration of a U-Net. The left half is called the <strong>encoder</strong>, the right half the <strong>decoder</strong>.</figcaption>
+          </figure>
+          <p>The dashed arrows matter. While shrinking, the network would forget exactly where an edge was. So it passes notes across the U: “there was a sharp edge here.” The decoder uses those notes to draw crisp flood boundaries.</p>
+          <details class="check">
+            <summary>Think it through · Which half do you think matters more for recognising a flooded town?</summary>
+            <p>The encoder decides <em>what</em> is there; the decoder decides exactly <em>where</em>. Recognising “this is a town and something changed” is mostly the encoder's job. Keep this in mind: the encoder is the part that can come with knowledge learned elsewhere.</p>
+          </details>
+        </section>
+
+        <section id="learning">
+          <h2>Learning: draw, compare, adjust a little</h2>
+          <p>As in the slides, learning is a loop. The network draws a map, compares it with the answer map, and nudges its weights so the next map is a little less wrong. After many thousands of examples, the weights settle into useful patterns.</p>
+          <p>One surprise in our dataset: flooded pixels are rare, and flooded <em>towns</em> are very rare.</p>
+          <div class="pixel-bar" role="img" aria-label="Bar showing the share of pixels in the training data: 98.4% no flood, 1.5% flooded open ground, 0.03% flooded built-up area.">
+            <span style="width:98.43%;background:#e8ece9"></span>
+            <span style="width:1.54%;background:#2b7bb9"></span>
+            <span style="width:0.6%;background:#e4572e"></span>
+          </div>
+          <p class="pixel-key"><span class="legend-swatch" style="background:#e8ece9;border:1px solid #ccc"></span><b>98.4%</b> no flood <span class="legend-swatch" style="background:#2b7bb9"></span><b>1.5%</b> flooded open ground <span class="legend-swatch" style="background:#e4572e"></span><b>0.03%</b> flooded built-up area, about 3 pixels in every 10,000 (orange drawn wider so you can see it)</p>
+          <details class="check">
+            <summary>Think it through · A lazy network answers “no flood” for every pixel. How well does it score?</summary>
+            <p>It is right for 98.4% of pixels, which sounds excellent, and it is useless. That is why we never judge a flood map by the share of correct pixels. We use overlap scores such as <strong>IoU</strong> for each flood class (Reading 2), and during training we give mistakes on rare classes a bigger penalty so the network cannot ignore them.</p>
+          </details>
+        </section>
+
+        <section id="pretraining">
+          <h2>Practice before the exam: pretraining</h2>
+          <p>A network can start from random weights and learn everything from our flood examples. That is called training <strong>from scratch</strong>. But our dataset is small for a network: about 9,000 squares from only 18 floods.</p>
+          <p>The alternative is to start from a network that has already practised on a huge pile of satellite images. This is <strong>pretraining</strong> (Reading 1). The catch: almost none of those images come with answer maps. So researchers invent quizzes whose answers can be made automatically.</p>
+          <div class="quiz-pair">
+            <div>
+              <h3>Quiz 1 · Same place or not?</h3>
+              <p>Show the network two views of the same place, for example from different seasons or cropped differently, mixed in with views of other places. It must say which two belong together. To win, it has to learn what makes a place look like itself.</p>
+            </div>
+            <div>
+              <h3>Quiz 2 · Fill in the gaps</h3>
+              <p>Hide three quarters of an image and ask the network to guess what is missing. To win, it has to learn how fields, rivers and towns usually look.</p>
+            </div>
+          </div>
+          <p>This is called <strong>self-supervised</strong> learning: the data supervises itself. One model we use practised quiz 1 on hundreds of thousands of Sentinel-1 radar images from around the world. Its encoder arrives already knowing a lot about how radar images of the ground look.</p>
+          <p>Notice one detail. In these quizzes the network always saw <strong>one image from one date at a time</strong>. It never practised comparing a <em>before</em> image with a <em>during</em> image.</p>
+          <details class="check">
+            <summary>Think it through · Why might pretraining help more when you only have 18 floods?</summary>
+            <p>With few examples, a network trained from scratch has to learn both “what radar images of the ground look like” and “what a flood looks like” from very little. A pretrained encoder already knows the first part, so the flood examples can be spent on the second. Like a student who has read widely before studying for one specific exam.</p>
+          </details>
+        </section>
+
+        <section id="two-ways">
+          <h2>Two ways to hand over <em>before</em> and <em>during</em></h2>
+          <p>Here is the question from last time. We have a <em>before</em> image and a <em>during</em> image. There are two simple ways to give them to the encoder.</p>
+          <figure class="diagram">
+            <svg viewBox="0 0 720 270" role="img" aria-label="Two ways. Stack them: the before and during images are piled into one stack and go through the encoder once. Look separately: the before image and the during image each go through the same encoder, and the two descriptions are then compared.">
+              <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#20383f"/></marker></defs>
+              <text x="170" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#20383f">Way A · Stack them</text>
+              <rect x="40" y="55" width="54" height="54" fill="#bbb" stroke="#555"/><text x="67" y="128" text-anchor="middle" font-size="12" fill="#587078">before</text>
+              <rect x="40" y="150" width="54" height="54" fill="#666" stroke="#555"/><text x="67" y="223" text-anchor="middle" font-size="12" fill="#587078">during</text>
+              <line x1="98" y1="82" x2="130" y2="118" stroke="#20383f" stroke-width="2" marker-end="url(#a3)"/>
+              <line x1="98" y1="177" x2="130" y2="141" stroke="#20383f" stroke-width="2" marker-end="url(#a3)"/>
+              <g><rect x="136" y="104" width="44" height="44" fill="#666" stroke="#555"/><rect x="142" y="110" width="44" height="44" fill="#bbb" stroke="#555"/></g>
+              <text x="164" y="176" text-anchor="middle" font-size="12" fill="#587078">one mixed stack</text>
+              <line x1="192" y1="132" x2="222" y2="132" stroke="#20383f" stroke-width="2" marker-end="url(#a3)"/>
+              <rect x="226" y="108" width="64" height="48" rx="6" fill="#087f89"/><text x="258" y="137" text-anchor="middle" font-size="13" fill="#fff">encoder</text>
+              <text x="258" y="176" text-anchor="middle" font-size="12" fill="#587078">looks once</text>
+              <line x1="360" y1="40" x2="360" y2="240" stroke="#d7dfd8" stroke-width="2"/>
+              <text x="545" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#20383f">Way B · Look separately</text>
+              <rect x="400" y="55" width="54" height="54" fill="#bbb" stroke="#555"/><text x="427" y="128" text-anchor="middle" font-size="12" fill="#587078">before</text>
+              <rect x="400" y="150" width="54" height="54" fill="#666" stroke="#555"/><text x="427" y="223" text-anchor="middle" font-size="12" fill="#587078">during</text>
+              <line x1="458" y1="82" x2="486" y2="82" stroke="#20383f" stroke-width="2" marker-end="url(#a3)"/>
+              <line x1="458" y1="177" x2="486" y2="177" stroke="#20383f" stroke-width="2" marker-end="url(#a3)"/>
+              <rect x="490" y="60" width="64" height="44" rx="6" fill="#087f89"/><text x="522" y="87" text-anchor="middle" font-size="13" fill="#fff">encoder</text>
+              <rect x="490" y="155" width="64" height="44" rx="6" fill="#087f89"/><text x="522" y="182" text-anchor="middle" font-size="13" fill="#fff">encoder</text>
+              <text x="522" y="134" text-anchor="middle" font-size="12" fill="#587078">same weights</text>
+              <line x1="558" y1="82" x2="608" y2="118" stroke="#20383f" stroke-width="2" marker-end="url(#a3)"/>
+              <line x1="558" y1="177" x2="608" y2="141" stroke="#20383f" stroke-width="2" marker-end="url(#a3)"/>
+              <rect x="612" y="108" width="80" height="48" rx="6" fill="#fff" stroke="#ba5935" stroke-width="2"/><text x="652" y="137" text-anchor="middle" font-size="13" fill="#ba5935">compare</text>
+            </svg>
+            <figcaption>Teaching illustration. In both ways, a decoder then draws the flood map.</figcaption>
+          </figure>
+          <dl class="clue-list">
+            <div><dt>Way A · Stack them</dt><dd>Put the <em>before</em> and <em>during</em> layers into one pile and pass it through the encoder once. Simple and common: our dataset's own baseline does this.</dd></div>
+            <div><dt>Way B · Look separately</dt><dd>Pass the <em>before</em> image through the encoder, then the <em>during</em> image through the very same encoder, and compare the two descriptions. Researchers call this a <strong>siamese</strong> design, after twins who share everything.</dd></div>
+          </dl>
+          <details class="check">
+            <summary>Think it through · Which way fits a pretrained encoder better?</summary>
+            <p>Remember how the encoder practised: one image from one date at a time. Way B gives it exactly that. Way A hands it a mixed pile it never saw during practice. Make a guess and write it down. We will test it properly in the project lessons, and the answer turned out to be one of the main findings of this project.</p>
+          </details>
+        </section>
+
+        <section id="takeaways">
+          <h2>Three sentences to take away</h2>
+          <ol class="takeaways">
+            <li>A segmentation network gives every pixel an answer. A U-Net first shrinks the stack to understand it, then expands it to draw the map, passing fine detail across.</li>
+            <li>It learns by drawing, comparing with the answer map and adjusting its weights. Because flooded towns are so rare, we score it with overlap per class, not with the share of correct pixels.</li>
+            <li>Pretraining lets the encoder practise on huge numbers of images with homemade quizzes. Ours practised on one date at a time, which raises a question about how to hand it <em>before</em> and <em>during</em>.</li>
+          </ol>
+          <div class="hand-in">
+            <h3>Before next time</h3>
+            <ul>
+              <li>Explain the U shape to someone at home using the “summary, then drawing” idea.</li>
+              <li>Write down your guess: Way A or Way B, and one reason.</li>
+            </ul>
+            <p class="source-note">Pixel shares from the statistics file that comes with UrbanSARFloods. Diagrams are teaching illustrations.</p>
+          </div>
+        </section>
+      </article>
+    </main>
+
+    <footer>
+      <a href="background-01-radar.html">← Background 1 · Radar</a>
+      <a href="./#course">Course outline →</a>
+    </footer>
+  </div>
+</body>
+</html>
