@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fbfaf7">
+<title>冻结模型，只改三个数 · MED 科研课程
+</title>
+<link rel="stylesheet" href="../next-steps/lesson.css">
+<link rel="stylesheet" href="research.css">
+</head>
+<body><a class="skip" href="#main">跳到正文</a>
+<header class="top"><a href="../index.html">MED / 心超分割</a>
+<nav><a href="index.html">科研课程</a><a href="#practice">动手练习</a>
+</nav>
+</header>
+<div class="layout">
+<aside>
+<nav aria-label="科研课程"><b>科研课程</b><a href="lesson-1.html" ><span>01</span>读两套参考描线</a><a href="lesson-2.html" ><span>02</span>从内膜量出一条带</a><a href="lesson-3.html" aria-current="page"><span>03</span>在六次检查上标定</a><a href="lesson-4.html" ><span>04</span>从图像学习局部几何</a>
+</nav>
+</aside>
+<main id="main">
+<header class="hero">
+<p class="eyebrow">科研课程 · 第 3 课
+</p>
+<h1>冻结模型，只改三个数
+</h1>
+<p class="lead">到了新医院，输入只剩超声。保留模型原来的预测，看看改一改描线的画法能走多远。
+</p>
+</header>
+<section id="read">
+<h2>课前阅读
+</h2>
+<p>读 nnU-Net 项目首页介绍模型怎样从训练数据配置一个分割系统的那一段。现在权重已经固定，每个像素都有腔、壁、心房或背景的标签。想象模型已经找准内缘，但在新设备的参考上，外缘整圈画宽了。画两条同心的弧，把你想移动的那条描粗。<a href="https://github.com/MIC-DKFZ/nnUNet#nnunet">nnU-Net 项目导读</a>
+</p>
+<div class="question">
+<label for="decision">若内缘已经对齐，心肌带却整体偏厚，你先改偏移、宽度还是开口？
+</label>
+<textarea rows="2" id="decision" placeholder="写下你准备在图上验证的判断">
+</textarea><span class="saved" role="status"></span>
+</div>
+</section>
+<section id="observe">
+<h2>三个旋钮分别动哪一段？
+</h2>
+<p>从冻结 nnU-Net 的腔室预测计算距离 d。内缘在 d = o，外缘在 d = o + w。瓣口附近，再根据像素更靠近自动预测的心房还是心肌，给它一个开口提示 g。把课前猜测和下面的三个改动对上。
+</p>
+<figure class="viewer" data-choices='{"fit-start": "fit-start", "fit-offset": "fit-offset", "fit-width": "fit-width", "fit-gate": "fit-gate", "fit-fit": "fit-fit"}'>
+<div class="stage">
+<div><span>超声原图</span><img src="images/echo-raw.png" alt="四腔心超声灰阶图" width="256" height="256" class="original">
+</div>
+<div><span>同帧叠加</span><img src="images/fit-start.png" alt="自动内膜加协议参数生成的心肌带" width="256" height="256" class="overlay">
+</div>
+</div>
+<fieldset>
+<legend>画法
+</legend>
+<div class="options">
+<button type="button" data-axis="0" data-value="fit-start" aria-pressed="true">共同起点
+</button>
+<button type="button" data-axis="0" data-value="fit-offset" aria-pressed="false">只改偏移
+</button>
+<button type="button" data-axis="0" data-value="fit-width" aria-pressed="false">只改宽度
+</button>
+<button type="button" data-axis="0" data-value="fit-gate" aria-pressed="false">只改开口
+</button>
+<button type="button" data-axis="0" data-value="fit-fit" aria-pressed="false">用六次检查拟合
+</button>
+</div>
+</fieldset>
+<figcaption aria-live="polite">起点。偏移 0.0 mm，带宽 10.0 mm，开口偏置 0.0。青实线为画出的带，橙虚线为设备参考。
+</figcaption>
+</figure>
+<details>
+<summary>从硬边界过渡到可拟合的画法
+</summary>
+<p>记 S 为 sigmoid。心肌带的概率是 [S(o + w − d) − S(o − d)] × S(g + b)。两项之差挑出内外缘之间的像素，最后一项控制瓣口。o 和 w 以毫米计，b 是加在开口分数上的偏置。用连续概率计算损失，结束后才按 0.5 画出掩膜。
+</p>
+</details>
+<details>
+<summary>对照课前的选择
+</summary>
+<p>先减小宽度。固定内缘时，宽度只决定外缘。改偏移会把内外两条边一起搬走；开口决定带在瓣口附近保留多少。
+</p>
+</details>
+</section>
+<section id="interpret">
+<h2>用六次检查拟合，再用另外三次检查检验
+</h2>
+<p>六次训练检查各取五帧。宽度组在七个候选宽度里挑平均 Dice 最高的一个。三参数组让预测概率与这三十张参考掩膜对齐，得到一组所有检查共用的数。两组都保留原来的 nnU-Net 权重。
+</p>
+<p>先在 notebook 拟合，再看三次课堂留出检查。编号末尾 be94 的那次，哪种画法更合适？把那一行与论文四腔心的 24 次评估放在一起：原模型 0.693，只调宽度 0.721，拟合三个数 0.732。一个具体检查和一组检查可以给出不同的排序。
+</p>
+</section>
+<section id="practice">
+<h2>在 Colab 动手
+</h2>
+<p>记下拟合出的偏移、宽度和开口偏置，再选一例留出检查，比较三种画法的 Dice。选一段边界，解释为什么这一例的排序会和队列平均相同或不同。
+</p>
+<div class="downloads"><a class="primary" download href="labs/lesson-3.ipynb">下载 Notebook</a><a download href="labs/lesson-3.py">Python 源码</a><a href="data/cases.npz" download>病例与参考 <small>.npz</small></a>
+</div>
+<p>在 <a href="https://colab.research.google.com/">Colab</a> 的「文件 → 上传笔记本」打开下载的 notebook。运行到加载数据的单元格时，按提示选择本课的 .npz 文件。
+</p>
+</section>
+<p class="source"><a href="sources.html">图像、模型与数据来源</a>
+</p>
+<footer><a href="lesson-2.html">← 上一课</a><a href="lesson-4.html">下一课 · 从图像学习局部几何 →</a>
+</footer>
+</main>
+</div>
+<script src="cases.js">
+</script>
+<script src="lesson.js">
+</script>
+</body>
+</html>

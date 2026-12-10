@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fbfaf7">
+<title>心室腔找准了，心肌呢？ · MED 科研课程
+</title>
+<link rel="stylesheet" href="../next-steps/lesson.css">
+<link rel="stylesheet" href="research.css">
+</head>
+<body><a class="skip" href="#main">跳到正文</a>
+<header class="top"><a href="../index.html">MED / 心超分割</a>
+<nav><a href="index.html">科研课程</a><a href="#practice">动手练习</a>
+</nav>
+</header>
+<div class="layout">
+<aside>
+<nav aria-label="科研课程"><b>科研课程</b><a href="lesson-1.html" aria-current="page"><span>01</span>读两套参考描线</a><a href="lesson-2.html" ><span>02</span>从内膜量出一条带</a><a href="lesson-3.html" ><span>03</span>在六次检查上标定</a><a href="lesson-4.html" ><span>04</span>从图像学习局部几何</a>
+</nav>
+</aside>
+<main id="main">
+<header class="hero">
+<p class="eyebrow">科研课程 · 第 1 课
+</p>
+<h1>心室腔找准了，心肌呢？
+</h1>
+<p class="lead">同一个模型描出了左心室的腔和壁。沿着它画的线走一圈，你会先信哪一条？
+</p>
+</header>
+<section id="read">
+<h2>课前阅读
+</h2>
+<p>先看 EchoXFlow 数据卡里 <em>Dense annotations</em> 的「2D LV A4C」，再读 CAMUS 的数据说明。A4C 是心尖四腔心切面。两张图都能叠出内外两条线，但一组记录设备在连续帧上的跟踪，另一组记录专家在指定心动时相画的边界。
+</p>
+<p>在笔记里写下两张参考图的图例，再做下面这个判断。<a href="https://huggingface.co/datasets/Ahus-AIM/EchoXFlow#data-types-see-table-3-of-the-paper-for-details">EchoXFlow 数据卡</a> · <a href="https://www.creatis.insa-lyon.fr/Challenge/camus/databases.html">CAMUS 数据说明</a>
+</p>
+<div class="question">
+<label for="decision">同一帧上，你预计心室腔和心肌哪一个偏差更大？你准备从哪段边界判断？
+</label>
+<textarea rows="2" id="decision" placeholder="写下你准备在图上验证的判断">
+</textarea><span class="saved" role="status"></span>
+</div>
+</section>
+<section id="observe">
+<h2>沿着同一段室壁走一遍
+</h2>
+<p>先看 EchoXFlow 的第 38 帧。点「心室腔」，沿黑色腔室的边走一圈；切到「心肌」，多出来的一条外缘围了多厚的壁？找到你拿不准的一段，再点「揭开参考」。
+</p>
+<figure class="viewer" data-choices='{"echo/wall/pred": "echo-wall-pred", "echo/wall/both": "echo-wall-both", "echo/cavity/pred": "echo-cavity-pred", "echo/cavity/both": "echo-cavity-both", "camus/wall/pred": "camus-wall-pred", "camus/wall/both": "camus-wall-both", "camus/cavity/pred": "camus-cavity-pred", "camus/cavity/both": "camus-cavity-both"}'>
+<div class="stage">
+<div><span>超声原图</span><img src="images/echo-raw.png" alt="四腔心超声灰阶图" width="256" height="256" class="original">
+</div>
+<div><span>轮廓观察</span><img src="images/echo-wall-pred.png" alt="echo 四腔心心肌轮廓自动预测" width="256" height="256" class="overlay">
+</div>
+</div>
+<fieldset>
+<legend>检查
+</legend>
+<div class="options">
+<button type="button" data-axis="0" data-value="echo" aria-pressed="true">EchoXFlow · 设备跟踪
+</button>
+<button type="button" data-axis="0" data-value="camus" aria-pressed="false">CAMUS · 人工描线
+</button>
+</div>
+</fieldset>
+<fieldset>
+<legend>结构
+</legend>
+<div class="options">
+<button type="button" data-axis="1" data-value="wall" aria-pressed="true">心肌
+</button>
+<button type="button" data-axis="1" data-value="cavity" aria-pressed="false">心室腔
+</button>
+</div>
+</fieldset>
+<fieldset>
+<legend>轮廓
+</legend>
+<div class="options">
+<button type="button" data-axis="2" data-value="pred" aria-pressed="true">只看自动预测
+</button>
+<button type="button" data-axis="2" data-value="both" aria-pressed="false">揭开参考
+</button>
+</div>
+</fieldset>
+<figcaption aria-live="polite">exam_2721f1a8ff5e5c90 · 第 38 帧。青实线为 nnU-Net 的心肌轮廓。
+</figcaption>
+</figure>
+<p>再切到 CAMUS，保持相同的结构和显示方式。切换数据集会更换检查；切换结构只改变同一张图上的轮廓。仔细看外缘，两种参考描线容许的厚度相同吗？
+</p>
+</section>
+<section id="interpret">
+<h2>同一个 Dice，分别算给腔和壁
+</h2>
+<p>Dice 比较两块区域重合的面积。腔室大，外沿错开几个像素，大部分腔内像素仍然重合。心肌是一条窄带，同样的位移可能把整段带错开。只报一个总分，会掩盖这种差别。
+</p>
+<details>
+<summary>看完两张图，再对照本帧读数
+</summary>
+<p>EchoXFlow 这帧的腔室为 0.902，心肌为 0.723；CAMUS 对照帧分别为 0.960 和 0.900。在 EchoXFlow 图顶端的心尖，设备的橙线比模型的青线更靠近扇形顶端；沿图右侧向瓣口走，两条外缘也逐渐分开。你先注意到的是哪一处？
+</p>
+</details>
+<p>下一步可以暂时把内缘定位这件事交给设备。若知道内缘和一个宽度就能重画参考，我们就找到了一个能单独检验的原因。
+</p>
+</section>
+<section id="practice">
+<h2>在 Colab 动手
+</h2>
+<p>保存同一帧的两张叠图，一张显示心室腔，一张显示心肌，用两句图注指出哪一段对齐、哪一段分开，并注明参考的来源。
+</p>
+<div class="downloads"><a class="primary" download href="labs/lesson-1.ipynb">下载 Notebook</a><a download href="labs/lesson-1.py">Python 源码</a><a href="data/cases.npz" download>病例与参考 <small>.npz</small></a>
+</div>
+<p>在 <a href="https://colab.research.google.com/">Colab</a> 的「文件 → 上传笔记本」打开下载的 notebook。运行到加载数据的单元格时，按提示选择本课的 .npz 文件。
+</p>
+</section>
+<p class="source"><a href="sources.html">图像、模型与数据来源</a>
+</p>
+<footer><a href="index.html">← 课程目录</a><a href="lesson-2.html">下一课 · 从内膜量出一条带 →</a>
+</footer>
+</main>
+</div>
+<script src="cases.js">
+</script>
+<script src="lesson.js">
+</script>
+</body>
+</html>

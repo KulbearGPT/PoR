@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fbfaf7">
+<title>让解码器决定哪里该厚、哪里该收住 · MED 科研课程
+</title>
+<link rel="stylesheet" href="../next-steps/lesson.css">
+<link rel="stylesheet" href="research.css">
+</head>
+<body><a class="skip" href="#main">跳到正文</a>
+<header class="top"><a href="../index.html">MED / 心超分割</a>
+<nav><a href="index.html">科研课程</a><a href="#practice">动手练习</a>
+</nav>
+</header>
+<div class="layout">
+<aside>
+<nav aria-label="科研课程"><b>科研课程</b><a href="lesson-1.html" ><span>01</span>读两套参考描线</a><a href="lesson-2.html" ><span>02</span>从内膜量出一条带</a><a href="lesson-3.html" ><span>03</span>在六次检查上标定</a><a href="lesson-4.html" aria-current="page"><span>04</span>从图像学习局部几何</a>
+</nav>
+</aside>
+<main id="main">
+<header class="hero">
+<p class="eyebrow">科研课程 · 第 4 课
+</p>
+<h1>让解码器决定哪里该厚、哪里该收住
+</h1>
+<p class="lead">如果误差只出现在心尖，给整圈都加一毫米会怎样？这一课让模型回到图像里，分别决定每个位置该怎么画。
+</p>
+</header>
+<section id="read">
+<h2>课前阅读
+</h2>
+<p>读 DINOv2 论文图 1 的图注。图中相近的颜色来自相近的图块特征。把同一张照片切成小块，模型用一组数描述每块的外观；图中的颜色方便人观察这些数。心超解码器拿到的是这些特征，心肌边界仍要靠带描线的图来学。
+</p>
+<p>DINOv2 看当前帧，提供外观特征；冻结的 ConvLSTM 看截至当前帧的一段视频，给出已有的腔室和心肌预测。回看上一课的三个旋钮，在纸上圈一小段你想单独改的外缘。<a href="https://arxiv.org/pdf/2304.07193#page=2">DINOv2 论文 · 图 1</a>
+</p>
+<div class="question">
+<label for="decision">如果只想把心尖一小段的外缘向外推，保持两侧壁和瓣口原样，上一课的三个数能指定这个位置吗？
+</label>
+<textarea rows="2" id="decision" placeholder="写下你准备在图上验证的判断">
+</textarea><span class="saved" role="status"></span>
+</div>
+</section>
+<section id="observe">
+<h2>同一颗心，两种画法
+</h2>
+<p>保留第 38 帧。先点「内膜位置」找到起画线，再看「局部壁厚」和「开口」。试着找出心尖和两侧壁上颜色不同的两个位置。最后切换两种画法，观察哪一段外缘移动得最多。
+</p>
+<figure class="viewer" data-choices='{"learn-inner": "learn-inner", "learn-width": "learn-width", "learn-gate": "learn-gate", "learn-manual": "learn-manual", "learn-device": "learn-device"}'>
+<div class="stage">
+<div><span>超声原图</span><img src="images/echo-raw.png" alt="四腔心超声灰阶图" width="256" height="256" class="original">
+</div>
+<div><span>同帧的模型输出</span><img src="images/learn-inner.png" alt="解码器在真实图上估计的内膜" width="256" height="256" class="overlay">
+</div>
+</div>
+<fieldset>
+<legend>论文解码器
+</legend>
+<div class="options">
+<button type="button" data-axis="0" data-value="learn-inner" aria-pressed="true">内膜位置
+</button>
+<button type="button" data-axis="0" data-value="learn-width" aria-pressed="false">局部壁厚
+</button>
+<button type="button" data-axis="0" data-value="learn-gate" aria-pressed="false">开口
+</button>
+<button type="button" data-axis="0" data-value="learn-manual" aria-pressed="false">按人工协议画
+</button>
+<button type="button" data-axis="0" data-value="learn-device" aria-pressed="false">按设备协议画
+</button>
+</div>
+</fieldset>
+<figcaption aria-live="polite">青色零等值线为解码器估计的内膜，橙虚线为设备记录的腔室边界。
+</figcaption>
+</figure>
+<p>人工画法在每个位置取它自己的宽度。设备画法沿同一状态取一个公共宽度，也能整体移动内缘、调节开口。距离还有一个尺度，表示靠近边缘时概率过渡得多快。
+</p>
+<details>
+<summary>回到课前圈出的那一段
+</summary>
+<p>三个全局数里没有指定“只改心尖”的位置。解码器可以在心尖单独预测不同的局部壁厚，也能局部修正内膜和开口。人工画法使用局部壁厚，设备画法仍使用一个公共带宽。
+</p>
+</details>
+</section>
+<section id="interpret">
+<h2>训练自己的解码器
+</h2>
+<p>先重放课页上的权重，再从相同结构的初始状态短训。练习包里有六位 CAMUS 患者的人工描线，以及六次 EchoXFlow 训练检查各一帧。外观特征和截至当前帧的五帧预测已经算好，Colab 的 GPU 只需更新解码器及设备参数。
+</p>
+<p>训练前后都看同样三次留出检查，把变化最小的一例也留下来。论文中完整训练系统在 24 次四腔心检查上的 Dice 是 0.750；与上一课的 0.732 相比，输入、监督和解码器一起变了。这组比较回答的是整套方法移到目标数据后能画到什么程度。
+</p>
+</section>
+<section id="practice">
+<h2>在 Colab 动手
+</h2>
+<p>把同一帧按两种协议画出的轮廓并排放好，指出哪一段外缘需要单独调整。记下三次留出检查在训练前后的分数，选一例描述轮廓在哪里变了。
+</p>
+<div class="downloads"><a class="primary" download href="labs/lesson-4.ipynb">下载 Notebook</a><a download href="labs/lesson-4.py">Python 源码</a><a href="data/cases.npz" download>病例与参考 <small>.npz</small></a><a href="data/features.npz" download>冻结特征 <small>.npz</small></a><a href="data/decoder-weights.npz" download>论文解码器权重 <small>.npz</small></a>
+</div>
+<p>在 <a href="https://colab.research.google.com/">Colab</a> 的「文件 → 上传笔记本」打开下载的 notebook。运行到加载数据的单元格时，按提示选择本课的 .npz 文件。第 4 课可在「代码执行程序 → 更改运行时类型」选择 GPU。
+</p>
+</section>
+<p class="source"><a href="sources.html">图像、模型与数据来源</a>
+</p>
+<footer><a href="lesson-3.html">← 上一课</a><a href="index.html">回到课程目录 →</a>
+</footer>
+</main>
+</div>
+<script src="cases.js">
+</script>
+<script src="lesson.js">
+</script>
+</body>
+</html>

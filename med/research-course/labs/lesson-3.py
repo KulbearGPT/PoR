@@ -1,0 +1,127 @@
+# %% [markdown]
+# # 第 3 课　冻结模型，只改三个数
+#
+# 课前问题：若内缘已经对齐，心肌带却整体偏厚，你先改偏移、宽度还是开口？
+#
+# 材料：cases.npz。本地解压后从 labs 目录运行；在 Colab 打开本笔记，出现文件选择框时上传材料。
+#
+# 课前阅读：[nnU-Net 项目介绍](https://github.com/MIC-DKFZ/nnUNet#nnunet)。如果训练好的模型只交给你一张标签图，你可以从哪里量出带宽？
+
+# %% [markdown]
+# 把课前选择写下来，同时预测改动这个参数会移动哪条边。
+
+# %%
+我的参数 = ""
+
+# %%
+from pathlib import Path
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.ndimage import distance_transform_edt as edt
+
+def load_course_file(name):
+    paths = [folder / (name + ".npz") for folder in (Path("."), Path("data"), Path("../data"))]
+    path = next((p for p in paths if p.exists()), None)
+    if path is None:
+        try:
+            from google.colab import files
+        except ImportError:
+            raise FileNotFoundError(f"请把 {name}.npz 放在当前目录或 ../data") from None
+        print(f"请选择 {name}.npz，也可以一次选齐本课用到的文件")
+        files.upload()
+        path = next((p for p in paths if p.exists()), None)
+        if path is None:
+            raise FileNotFoundError(name + ".npz")
+    with np.load(path, allow_pickle=False) as archive:
+        return dict(archive)
+
+def dice(a, b):
+    return (2 * (a & b).sum() + 1) / (a.sum() + b.sum() + 1)
+
+def overlay(ax, image, prediction=None, reference=None):
+    ax.imshow(image, cmap="gray", vmin=0, vmax=255)
+    for mask, color, style in ((reference, "#ffba70", "--"), (prediction, "#43decc", "-")):
+        if mask is not None and mask.any() and not mask.all():
+            ax.contour(mask, levels=[0.5], colors=[color], linewidths=1.2, linestyles=[style])
+    ax.set_axis_off()
+
+cases = load_course_file("cases")
+
+# %%
+def distances(label, spacing):
+    cavity, wall, atrium = label == 1, label == 2, label == 3
+    if not cavity.any() or not wall.any():
+        return np.full(label.shape, 200., dtype="f"), np.zeros(label.shape, dtype="f")
+    d = edt(~cavity, sampling=spacing) - edt(cavity, sampling=spacing)
+    g = edt(~atrium, sampling=spacing) - edt(~wall, sampling=spacing) if atrium.any() else np.full_like(d, 100.)
+    return d.astype("f"), g.astype("f")
+
+from scipy.special import expit
+
+def render(d, g, offset, width, bias):
+    return (expit(offset + width - d) - expit(offset - d)) * expit(g + bias)
+
+# %% [markdown]
+# 下格先锁定六次检查，再最小化软 Dice 损失。距离和瓣口提示都从自动标签计算。
+
+# %%
+from scipy.optimize import minimize
+import torch
+torch.set_num_threads(2)
+
+def fit_protocol(items):
+    # 裁去远离内膜的像素以加速拟合；分母中的参考面积取自整帧。
+    samples = []
+    for d, g, y in items:
+        near = (d > -18) & (d < 45)
+        samples.append((torch.from_numpy(d[near]), torch.from_numpy(g[near]),
+                        torch.from_numpy(y[near].astype("f")), int(y.sum())))
+    def loss_and_gradient(values):
+        params = torch.tensor(values, dtype=torch.float32, requires_grad=True)
+        offset, width, bias = params.unbind()
+        losses = []
+        for d, g, y, area in samples:
+            prob = ((offset + width - d).sigmoid() - (offset - d).sigmoid()) * (g + bias).sigmoid()
+            losses.append(1 - (2 * (prob * y).sum() + 1) / (prob.sum() + area + 1))
+        loss = torch.stack(losses).mean()
+        loss.backward()
+        return loss.item(), params.grad.numpy().astype(float)
+    fit = minimize(loss_and_gradient, [0., 10., 0.], jac=True, method="L-BFGS-B",
+                   bounds=[(-8, 8), (1, 25), (-12, 12)], options={"ftol": 1e-10, "maxiter": 80})
+    return fit.x
+
+train = np.flatnonzero(cases["split"] == "pilot")
+held = np.flatnonzero(cases["split"] == "replication")
+train_ids, counts = np.unique(cases["exam"][train], return_counts=True)
+assert len(train_ids) == 6 and np.all(counts == 5)
+assert set(train_ids).isdisjoint(cases["exam"][held])
+fields = [distances(label, mm) for label, mm in zip(cases["label"], cases["spacing"])]
+params = fit_protocol([(*fields[i], cases["wall"][i]) for i in train])
+print("偏移 mm、带宽 mm、开口偏置", params.round(3))
+
+# %% [markdown]
+# 带宽基线从 2 到 14 mm 中选择；六次检查各贡献五帧。等参数锁定，再打开三次独立课堂检查。
+
+# %%
+widths = np.arange(2, 15, 2)
+def width_mask(i, width):
+    d, g = fields[i]
+    return (d > 0) & (d <= width) & (g >= 0)
+scores = [np.mean([dice(width_mask(i, w), cases["wall"][i]) for i in train]) for w in widths]
+chosen = widths[np.argmax(scores)]
+print("训练检查选出的宽度", chosen, "mm")
+for i in held:
+    raw = cases["label"][i] == 2
+    continuous = render(*fields[i], *params) > .5
+    print(cases["exam"][i], *(round(dice(y,cases["wall"][i]),3) for y in [raw,width_mask(i,chosen),continuous]))
+i = held[-1]
+fig, axs = plt.subplots(1, 3, figsize=(9, 3))
+for ax, p, name in zip(axs, [cases["label"][i]==2, width_mask(i,chosen), render(*fields[i],*params)>.5],
+                       ["Frozen", "Width fit", "Three parameters"]):
+    overlay(ax, cases["image"][i], p, cases["wall"][i])
+    ax.set_title(name)
+plt.tight_layout()
+plt.show()
+
+# %% [markdown]
+# 交回你的三个参数和一例留出检查的三列分数。若某一列下降，回到轮廓上指出发生在哪里。

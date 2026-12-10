@@ -1,0 +1,653 @@
+{
+  "datasets": {
+    "CAMUS": {
+      "credit": "Leclerc et al., IEEE TMI 2019, doi:10.1109/TMI.2019.2900516",
+      "url": "https://www.creatis.insa-lyon.fr/Challenge/camus/",
+      "license": "CC BY-NC-SA 4.0; non-commercial scientific research only. See CAMUS-terms.txt.",
+      "changes": "resized frames, derived overlays and cached model features"
+    },
+    "EchoXFlow": {
+      "credit": "Stenhede et al., NeurIPS 2026 Evaluations and Datasets, doi:10.48550/arXiv.2605.05447",
+      "url": "https://huggingface.co/datasets/Ahus-AIM/EchoXFlow",
+      "license": "CC BY-NC-SA 4.0",
+      "changes": "scan conversion, resizing, aligned contours, open-arc reconstructions and displayed predictions"
+    }
+  },
+  "models": [
+    {
+      "name": "CAMUS-trained wall ConvLSTM",
+      "reference": "results/run02/c1/checkpoint.pt",
+      "sha256": "bffc7a1bb0066a3e16bf9777aaf22733ae38bdbaa63f52d3aecf5a98eb34baea"
+    },
+    {
+      "name": "CAMUS + EchoNet cavity ConvLSTM",
+      "reference": "results/temporal-mechanism/joint-cavity-c1-cpu/checkpoint.pt",
+      "sha256": "d6b1f06ed133543805f7b032ad2ed0a46d90dcc05748cb52093f25994b403aaa"
+    },
+    {
+      "name": "DINOv2 ViT-S/14",
+      "reference": "cache/foundation/dinov2_vits14_pretrain.pth",
+      "sha256": "b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9"
+    },
+    {
+      "name": "released CAMUS nnU-Net",
+      "reference": "cache/camus-cv1/nnunet_camus/model.onnx",
+      "sha256": "639cbecd1049dd413576498aa26e93f1a2d81e73fb8cc8f1c43ba19875bd0a32"
+    },
+    {
+      "name": "paper decoder: b6-all-s42 joint",
+      "reference": "results/temporal-mechanism/supervised-target-history/annotation-budget-v1/b6-all-s42/joint-42.pt",
+      "sha256": "27747a89dba0d7b643edfb7c6f6408c1131764a49449bdf354de6cd7454c84ea"
+    }
+  ],
+  "rows": [
+    {
+      "row": 0,
+      "id": "exam_444a715f6478fa75",
+      "frame": 51,
+      "row_col_spacing_mm": [
+        0.6666666666666667,
+        0.856304840096598
+      ],
+      "group": "pilot",
+      "bmode": "recording_7e8f53c5e59ae8c8",
+      "tracking": "recording_2bf7230483dc2242"
+    },
+    {
+      "row": 1,
+      "id": "exam_444a715f6478fa75",
+      "frame": 64,
+      "row_col_spacing_mm": [
+        0.6666666666666667,
+        0.856304840096598
+      ],
+      "group": "pilot",
+      "bmode": "recording_7e8f53c5e59ae8c8",
+      "tracking": "recording_2bf7230483dc2242"
+    },
+    {
+      "row": 2,
+      "id": "exam_444a715f6478fa75",
+      "frame": 77,
+      "row_col_spacing_mm": [
+        0.6666666666666667,
+        0.856304840096598
+      ],
+      "group": "pilot",
+      "bmode": "recording_7e8f53c5e59ae8c8",
+      "tracking": "recording_2bf7230483dc2242",
+      "class4_history_frames": [
+        61,
+        64,
+        72,
+        73,
+        77
+      ]
+    },
+    {
+      "row": 3,
+      "id": "exam_444a715f6478fa75",
+      "frame": 90,
+      "row_col_spacing_mm": [
+        0.6666666666666667,
+        0.856304840096598
+      ],
+      "group": "pilot",
+      "bmode": "recording_7e8f53c5e59ae8c8",
+      "tracking": "recording_2bf7230483dc2242"
+    },
+    {
+      "row": 4,
+      "id": "exam_444a715f6478fa75",
+      "frame": 103,
+      "row_col_spacing_mm": [
+        0.6666666666666667,
+        0.856304840096598
+      ],
+      "group": "pilot",
+      "bmode": "recording_7e8f53c5e59ae8c8",
+      "tracking": "recording_2bf7230483dc2242"
+    },
+    {
+      "row": 5,
+      "id": "exam_5685ce2a75664c49",
+      "frame": 42,
+      "row_col_spacing_mm": [
+        0.4705882352941176,
+        0.6647488217561845
+      ],
+      "group": "pilot",
+      "bmode": "recording_d1e4201061c0bf48",
+      "tracking": "recording_254e937a16dbd52b"
+    },
+    {
+      "row": 6,
+      "id": "exam_5685ce2a75664c49",
+      "frame": 53,
+      "row_col_spacing_mm": [
+        0.4705882352941176,
+        0.6647488217561845
+      ],
+      "group": "pilot",
+      "bmode": "recording_d1e4201061c0bf48",
+      "tracking": "recording_254e937a16dbd52b"
+    },
+    {
+      "row": 7,
+      "id": "exam_5685ce2a75664c49",
+      "frame": 64,
+      "row_col_spacing_mm": [
+        0.4705882352941176,
+        0.6647488217561845
+      ],
+      "group": "pilot",
+      "bmode": "recording_d1e4201061c0bf48",
+      "tracking": "recording_254e937a16dbd52b",
+      "class4_history_frames": [
+        51,
+        55,
+        58,
+        60,
+        64
+      ]
+    },
+    {
+      "row": 8,
+      "id": "exam_5685ce2a75664c49",
+      "frame": 76,
+      "row_col_spacing_mm": [
+        0.4705882352941176,
+        0.6647488217561845
+      ],
+      "group": "pilot",
+      "bmode": "recording_d1e4201061c0bf48",
+      "tracking": "recording_254e937a16dbd52b"
+    },
+    {
+      "row": 9,
+      "id": "exam_5685ce2a75664c49",
+      "frame": 87,
+      "row_col_spacing_mm": [
+        0.4705882352941176,
+        0.6647488217561845
+      ],
+      "group": "pilot",
+      "bmode": "recording_d1e4201061c0bf48",
+      "tracking": "recording_254e937a16dbd52b"
+    },
+    {
+      "row": 10,
+      "id": "exam_5c2a1781028def2d",
+      "frame": 17,
+      "row_col_spacing_mm": [
+        0.43137254901960786,
+        0.5540796024154457
+      ],
+      "group": "pilot",
+      "bmode": "recording_f892d3aeb1acaf28",
+      "tracking": "recording_0591e13f78b2438f"
+    },
+    {
+      "row": 11,
+      "id": "exam_5c2a1781028def2d",
+      "frame": 26,
+      "row_col_spacing_mm": [
+        0.43137254901960786,
+        0.5540796024154457
+      ],
+      "group": "pilot",
+      "bmode": "recording_f892d3aeb1acaf28",
+      "tracking": "recording_0591e13f78b2438f"
+    },
+    {
+      "row": 12,
+      "id": "exam_5c2a1781028def2d",
+      "frame": 35,
+      "row_col_spacing_mm": [
+        0.43137254901960786,
+        0.5540796024154457
+      ],
+      "group": "pilot",
+      "bmode": "recording_f892d3aeb1acaf28",
+      "tracking": "recording_0591e13f78b2438f",
+      "class4_history_frames": [
+        19,
+        24,
+        26,
+        30,
+        35
+      ]
+    },
+    {
+      "row": 13,
+      "id": "exam_5c2a1781028def2d",
+      "frame": 44,
+      "row_col_spacing_mm": [
+        0.43137254901960786,
+        0.5540796024154457
+      ],
+      "group": "pilot",
+      "bmode": "recording_f892d3aeb1acaf28",
+      "tracking": "recording_0591e13f78b2438f"
+    },
+    {
+      "row": 14,
+      "id": "exam_5c2a1781028def2d",
+      "frame": 53,
+      "row_col_spacing_mm": [
+        0.43137254901960786,
+        0.5540796024154457
+      ],
+      "group": "pilot",
+      "bmode": "recording_f892d3aeb1acaf28",
+      "tracking": "recording_0591e13f78b2438f"
+    },
+    {
+      "row": 15,
+      "id": "exam_75dfaaf6c9f68607",
+      "frame": 38,
+      "row_col_spacing_mm": [
+        0.5098039215686275,
+        0.6548213483091629
+      ],
+      "group": "pilot",
+      "bmode": "recording_dadf69b1952a175f",
+      "tracking": "recording_1b2bd5c0d34c0eb7"
+    },
+    {
+      "row": 16,
+      "id": "exam_75dfaaf6c9f68607",
+      "frame": 48,
+      "row_col_spacing_mm": [
+        0.5098039215686275,
+        0.6548213483091629
+      ],
+      "group": "pilot",
+      "bmode": "recording_dadf69b1952a175f",
+      "tracking": "recording_1b2bd5c0d34c0eb7"
+    },
+    {
+      "row": 17,
+      "id": "exam_75dfaaf6c9f68607",
+      "frame": 58,
+      "row_col_spacing_mm": [
+        0.5098039215686275,
+        0.6548213483091629
+      ],
+      "group": "pilot",
+      "bmode": "recording_dadf69b1952a175f",
+      "tracking": "recording_1b2bd5c0d34c0eb7",
+      "class4_history_frames": [
+        42,
+        45,
+        47,
+        51,
+        58
+      ]
+    },
+    {
+      "row": 18,
+      "id": "exam_75dfaaf6c9f68607",
+      "frame": 68,
+      "row_col_spacing_mm": [
+        0.5098039215686275,
+        0.6548213483091629
+      ],
+      "group": "pilot",
+      "bmode": "recording_dadf69b1952a175f",
+      "tracking": "recording_1b2bd5c0d34c0eb7"
+    },
+    {
+      "row": 19,
+      "id": "exam_75dfaaf6c9f68607",
+      "frame": 78,
+      "row_col_spacing_mm": [
+        0.5098039215686275,
+        0.6548213483091629
+      ],
+      "group": "pilot",
+      "bmode": "recording_dadf69b1952a175f",
+      "tracking": "recording_1b2bd5c0d34c0eb7"
+    },
+    {
+      "row": 20,
+      "id": "exam_8baa9ef267ce68cb",
+      "frame": 19,
+      "row_col_spacing_mm": [
+        0.6666666666666667,
+        0.7643808803516242
+      ],
+      "group": "pilot",
+      "bmode": "recording_8c7579af1c65fec8",
+      "tracking": "recording_34a51abc8482210b"
+    },
+    {
+      "row": 21,
+      "id": "exam_8baa9ef267ce68cb",
+      "frame": 31,
+      "row_col_spacing_mm": [
+        0.6666666666666667,
+        0.7643808803516242
+      ],
+      "group": "pilot",
+      "bmode": "recording_8c7579af1c65fec8",
+      "tracking": "recording_34a51abc8482210b"
+    },
+    {
+      "row": 22,
+      "id": "exam_8baa9ef267ce68cb",
+      "frame": 43,
+      "row_col_spacing_mm": [
+        0.6666666666666667,
+        0.7643808803516242
+      ],
+      "group": "pilot",
+      "bmode": "recording_8c7579af1c65fec8",
+      "tracking": "recording_34a51abc8482210b",
+      "class4_history_frames": [
+        24,
+        28,
+        35,
+        39,
+        43
+      ]
+    },
+    {
+      "row": 23,
+      "id": "exam_8baa9ef267ce68cb",
+      "frame": 54,
+      "row_col_spacing_mm": [
+        0.6666666666666667,
+        0.7643808803516242
+      ],
+      "group": "pilot",
+      "bmode": "recording_8c7579af1c65fec8",
+      "tracking": "recording_34a51abc8482210b"
+    },
+    {
+      "row": 24,
+      "id": "exam_8baa9ef267ce68cb",
+      "frame": 66,
+      "row_col_spacing_mm": [
+        0.6666666666666667,
+        0.7643808803516242
+      ],
+      "group": "pilot",
+      "bmode": "recording_8c7579af1c65fec8",
+      "tracking": "recording_34a51abc8482210b"
+    },
+    {
+      "row": 25,
+      "id": "exam_979fc691692f98b2",
+      "frame": 17,
+      "row_col_spacing_mm": [
+        0.5098039215686275,
+        0.6548213483091629
+      ],
+      "group": "pilot",
+      "bmode": "recording_465ef81cda6193dc",
+      "tracking": "recording_97eb580a44c42648"
+    },
+    {
+      "row": 26,
+      "id": "exam_979fc691692f98b2",
+      "frame": 27,
+      "row_col_spacing_mm": [
+        0.5098039215686275,
+        0.6548213483091629
+      ],
+      "group": "pilot",
+      "bmode": "recording_465ef81cda6193dc",
+      "tracking": "recording_97eb580a44c42648"
+    },
+    {
+      "row": 27,
+      "id": "exam_979fc691692f98b2",
+      "frame": 37,
+      "row_col_spacing_mm": [
+        0.5098039215686275,
+        0.6548213483091629
+      ],
+      "group": "pilot",
+      "bmode": "recording_465ef81cda6193dc",
+      "tracking": "recording_97eb580a44c42648",
+      "class4_history_frames": [
+        21,
+        22,
+        30,
+        33,
+        37
+      ]
+    },
+    {
+      "row": 28,
+      "id": "exam_979fc691692f98b2",
+      "frame": 48,
+      "row_col_spacing_mm": [
+        0.5098039215686275,
+        0.6548213483091629
+      ],
+      "group": "pilot",
+      "bmode": "recording_465ef81cda6193dc",
+      "tracking": "recording_97eb580a44c42648"
+    },
+    {
+      "row": 29,
+      "id": "exam_979fc691692f98b2",
+      "frame": 58,
+      "row_col_spacing_mm": [
+        0.5098039215686275,
+        0.6548213483091629
+      ],
+      "group": "pilot",
+      "bmode": "recording_465ef81cda6193dc",
+      "tracking": "recording_97eb580a44c42648"
+    },
+    {
+      "row": 30,
+      "id": "exam_0e26a7439d2ebe94",
+      "frame": 125,
+      "row_col_spacing_mm": [
+        0.4705882352941176,
+        0.505556765609496
+      ],
+      "group": "replication",
+      "bmode": "recording_5ea052c5bb3f3e30",
+      "tracking": "recording_2438786b5f34e76e",
+      "class4_history_frames": [
+        105,
+        109,
+        118,
+        123,
+        125
+      ]
+    },
+    {
+      "row": 31,
+      "id": "exam_12d71199bbdf01e3",
+      "frame": 37,
+      "row_col_spacing_mm": [
+        0.5490196078431373,
+        0.5490198212334007
+      ],
+      "group": "replication",
+      "bmode": "recording_d9b44d60583f677f",
+      "tracking": "recording_ddfe69f44de9d400",
+      "class4_history_frames": [
+        17,
+        21,
+        24,
+        33,
+        37
+      ]
+    },
+    {
+      "row": 32,
+      "id": "exam_2721f1a8ff5e5c90",
+      "frame": 38,
+      "row_col_spacing_mm": [
+        0.5490196078431373,
+        0.6679737810518401
+      ],
+      "group": "replication",
+      "bmode": "recording_a1c725eab6cc4093",
+      "tracking": "recording_9c52a5abf3a332ba",
+      "class4_history_frames": [
+        20,
+        22,
+        30,
+        34,
+        38
+      ]
+    },
+    {
+      "row": 33,
+      "id": "patient0001",
+      "frame": 19,
+      "row_col_spacing_mm": [
+        0.46801562246400863,
+        0.6605156214209273
+      ],
+      "group": "train",
+      "view": "4CH",
+      "phase": "ES",
+      "class4_history_frames": [
+        0,
+        2,
+        13,
+        18,
+        19
+      ]
+    },
+    {
+      "row": 34,
+      "id": "patient0002",
+      "frame": 14,
+      "row_col_spacing_mm": [
+        0.7026249961927533,
+        0.899937495123595
+      ],
+      "group": "train",
+      "view": "4CH",
+      "phase": "ES",
+      "class4_history_frames": [
+        0,
+        8,
+        10,
+        11,
+        14
+      ]
+    },
+    {
+      "row": 35,
+      "id": "patient0003",
+      "frame": 20,
+      "row_col_spacing_mm": [
+        0.5859218718251213,
+        0.7110468711471185
+      ],
+      "group": "train",
+      "view": "4CH",
+      "phase": "ES",
+      "class4_history_frames": [
+        0,
+        1,
+        6,
+        12,
+        20
+      ]
+    },
+    {
+      "row": 36,
+      "id": "patient0004",
+      "frame": 17,
+      "row_col_spacing_mm": [
+        0.5462187470402569,
+        0.7712031208211556
+      ],
+      "group": "train",
+      "view": "4CH",
+      "phase": "ES",
+      "class4_history_frames": [
+        0,
+        3,
+        7,
+        14,
+        17
+      ]
+    },
+    {
+      "row": 37,
+      "id": "patient0005",
+      "frame": 19,
+      "row_col_spacing_mm": [
+        0.5859218718251213,
+        0.7110468711471185
+      ],
+      "group": "train",
+      "view": "4CH",
+      "phase": "ES",
+      "class4_history_frames": [
+        0,
+        3,
+        4,
+        8,
+        19
+      ]
+    },
+    {
+      "row": 38,
+      "id": "patient0006",
+      "frame": 18,
+      "row_col_spacing_mm": [
+        0.6641249964013696,
+        0.8048906206386164
+      ],
+      "group": "train",
+      "view": "4CH",
+      "phase": "ES",
+      "class4_history_frames": [
+        0,
+        3,
+        11,
+        14,
+        18
+      ]
+    },
+    {
+      "row": 39,
+      "id": "patient0027",
+      "frame": 20,
+      "row_col_spacing_mm": [
+        0.6629218714078888,
+        0.8048906206386164
+      ],
+      "group": "camus-test",
+      "view": "4CH",
+      "phase": "ES"
+    },
+    {
+      "row": 40,
+      "id": "patient0047",
+      "frame": 17,
+      "row_col_spacing_mm": [
+        0.5077187472488731,
+        0.6508906214730814
+      ],
+      "group": "camus-test",
+      "view": "4CH",
+      "phase": "ES"
+    }
+  ],
+  "files": {
+    "cases.npz": "01a8036e801bcf1ae89dd76f715c91fec3adb7c0ab56f7094d4b551e579b448b",
+    "decoder-weights.npz": "5a4e19ae2a2087e62f0bc47bf8904078551a4a1b876790baca00e1b142539410",
+    "features.npz": "7aed369dc787321b89e60d95372afc3d23e3e54b1e27510846ea2acfca311dd2",
+    "open-arc.npz": "d02676f15cabf17e808c389dc6dc62f9b8c1443a06cafcd227732c426205bf3b"
+  },
+  "paper_references": {
+    "reconstruction": "results/temporal-mechanism/wall-ribbon-geometry.json, replication.means.first_mean_width",
+    "calibration": "results/paper-supplement-v1/continuous-fit-time.json and continuous-nnunet/summary.csv",
+    "classroom_display": "exam_2721f1a8ff5e5c90, frame 38; first tracked frame 3. CAMUS patient0027 ES."
+  }
+}

@@ -1,0 +1,61 @@
+.cover {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  background:#10191d;
+  border:1px solid var(--line);
+  border-radius:7px;
+  overflow:hidden;
+  margin:0 0 35px;
+}
+
+.cover img {
+  display:block;
+  background:#070909;
+  width:100%;
+  max-height:245px;
+  object-fit:contain;
+}
+
+.cover figcaption {
+  grid-column:1/-1;
+  background:var(--paper);
+  padding:9px 12px;
+  font-size:13px;
+  color:var(--muted);
+  line-height:1.7;
+}
+
+.credits {
+  max-width:72ch;
+}
+
+.credits section {
+  border-top:1px solid var(--line);
+  padding-top:12px;
+}
+
+.credits h2 {
+  margin:8px 0;
+}
+
+.credits p {
+  line-height:1.9;
+}
+
+.credits a {
+  color:var(--teal);
+  text-decoration:underline;
+  text-underline-offset:.2em;
+}
+
+.intro {
+  padding-bottom:25px;
+}
+
+.cover+h2 {
+  margin-top:24px;
+}
+
+nav {
+  flex-wrap:wrap;
+}

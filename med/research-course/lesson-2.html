@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fbfaf7">
+<title>知道内膜，能画出设备的心肌带吗？ · MED 科研课程
+</title>
+<link rel="stylesheet" href="../next-steps/lesson.css">
+<link rel="stylesheet" href="research.css">
+</head>
+<body><a class="skip" href="#main">跳到正文</a>
+<header class="top"><a href="../index.html">MED / 心超分割</a>
+<nav><a href="index.html">科研课程</a><a href="#practice">动手练习</a>
+</nav>
+</header>
+<div class="layout">
+<aside>
+<nav aria-label="科研课程"><b>科研课程</b><a href="lesson-1.html" ><span>01</span>读两套参考描线</a><a href="lesson-2.html" aria-current="page"><span>02</span>从内膜量出一条带</a><a href="lesson-3.html" ><span>03</span>在六次检查上标定</a><a href="lesson-4.html" ><span>04</span>从图像学习局部几何</a>
+</nav>
+</aside>
+<main id="main">
+<header class="hero">
+<p class="eyebrow">科研课程 · 第 2 课
+</p>
+<h1>知道内膜，能画出设备的心肌带吗？
+</h1>
+<p class="lead">先借用设备已经描好的内膜。沿它向外走几毫米，能走到设备画的外缘吗？
+</p>
+</header>
+<section id="read">
+<h2>课前阅读
+</h2>
+<p>看 SciPy 文档里的 <code>sampling=[2,1]</code>。行与列各走一格，为什么长度会不同？在笔记上画一排格子，假定像素中心间距是 0.5 mm，最后一个腔内格的<strong>中心</strong>记作起点。沿垂直于平直边界的方向向外数，从第一个腔外中心算第 1 格。<a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.distance_transform_edt.html#examples">SciPy 距离变换示例</a>
+</p>
+<div class="question">
+<label for="decision">一排相邻像素中心相距 0.5 mm；从最后一个腔内中心向外数，第 1、3、5 个中心有哪几个落在 2 mm 带内？
+</label>
+<textarea rows="2" id="decision" placeholder="写下你准备在图上验证的判断">
+</textarea><span class="saved" role="status"></span>
+</div>
+</section>
+<section id="observe">
+<h2>从腔边缘向外量
+</h2>
+<p>回到上一课的第 38 帧。给每个腔外像素填上它到最近腔内像素中心的距离；腔内反过来计算，记负号。这样同一个像素值就同时回答了“在哪一侧”和“隔多少毫米”。
+</p>
+<figure class="viewer" data-choices='{"sdf": "sdf", "closed": "closed"}'>
+<div class="stage">
+<div><span>超声原图</span><img src="images/echo-raw.png" alt="四腔心超声灰阶图" width="256" height="256" class="original">
+</div>
+<div><span>由参考腔室计算</span><img src="images/sdf.png" alt="真实心室腔边缘附近带正负号的毫米距离" width="256" height="256" class="overlay">
+</div>
+</div>
+<fieldset>
+<legend>显示
+</legend>
+<div class="options">
+<button type="button" data-axis="0" data-value="sdf" aria-pressed="true">有符号距离
+</button>
+<button type="button" data-axis="0" data-value="closed" aria-pressed="false">沿整圈外扩
+</button>
+</div>
+</fieldset>
+<figcaption aria-live="polite">蓝色为腔内，红色为腔外。只着色距离在 ±16 mm 内的像素。
+</figcaption>
+</figure>
+<p>先在距离图上找到内外两侧，再点「沿整圈外扩」。心肌带由满足 <code>偏移 &lt; d ≤ 偏移 + 宽度</code> 的像素组成。看看瓣口，闭合的腔室轮廓把这里也连了起来；设备追踪的室壁却在瓣口两侧收住。
+</p>
+<figure id="ruler" class="ruler-row">
+<button type="button" class="probe" aria-label="在真实腔室距离图上定位像素。点击或使用方向键逐格移动。"><img src="images/sdf.png" width="256" height="256" alt="第 38 帧的有符号距离"><span class="cross"></span>
+</button>
+<div class="ruler-copy">
+<h3>自己量一个像素
+</h3>
+<p>点击内缘附近，或用方向键逐格移动白圈。找出刚好跨过 2 mm 带外缘的相邻两个中心。
+</p><output aria-live="polite"></output>
+</div>
+</figure>
+<details>
+<summary>核对课前的三格
+</summary>
+<p>三个距离依次为 0.5、1.5、2.5 mm。给定 0 &lt; d ≤ 2 mm，第 1、3 格入带，第 5 格在外。
+</p>
+</details>
+</section>
+<section id="interpret">
+<h2>借首个跟踪帧的一把尺
+</h2>
+<p>在第 3 帧，内外两条描线上的点一一对应。量每一对之间的直线距离，取平均。到了第 38 帧，保留这把尺，沿当时的真实内膜开弧朝外量。两端停在原来的弧端点。
+</p>
+<figure class="viewer" data-choices='{"first": "first", "arc2": "arc2", "arc0": "arc0", "arc3": "arc3", "arc4": "arc4"}'>
+<div class="stage">
+<div><span>超声原图</span><img src="images/first-raw.png" alt="第 3 帧四腔心超声灰阶图" width="256" height="256" class="original">
+</div>
+<div><span>测量与重建</span><img src="images/first.png" alt="首次跟踪帧的两条真实开放描线" width="256" height="256" class="overlay">
+</div>
+</div>
+<fieldset>
+<legend>显示
+</legend>
+<div class="options">
+<button type="button" data-axis="0" data-value="first" aria-pressed="true">看第 3 帧的测量
+</button>
+<button type="button" data-axis="0" data-value="arc2" aria-pressed="false">用首帧均宽画第 38 帧
+</button>
+<button type="button" data-axis="0" data-value="arc0" aria-pressed="false">试 3 mm
+</button>
+<button type="button" data-axis="0" data-value="arc3" aria-pressed="false">试 10 mm
+</button>
+<button type="button" data-axis="0" data-value="arc4" aria-pressed="false">试 14 mm
+</button>
+</div>
+</fieldset>
+<figcaption aria-live="polite">第 3 帧，橙线为跟踪内缘，青线为外缘。在配对顶点量出的平均宽度为 8.81 mm。
+</figcaption>
+</figure>
+<p>论文在 18 次检查的 805 个后续帧上做过这个实验，先在检查内取平均，再对检查等权，得到 0.968。能画得这么近，有两个已知量很重要：首个跟踪时刻的厚度，以及每个待画帧的参考内膜。新视频里，第二个量要由模型找。
+</p>
+</section>
+<section id="practice">
+<h2>在 Colab 动手
+</h2>
+<p>把首帧的测量图和后续帧的重建图并排放好，标出你的平均宽度。旁边写清换成自动分割时需要替换哪一条已知轮廓。
+</p>
+<div class="downloads"><a class="primary" download href="labs/lesson-2.ipynb">下载 Notebook</a><a download href="labs/lesson-2.py">Python 源码</a><a href="data/cases.npz" download>病例与参考 <small>.npz</small></a><a href="data/open-arc.npz" download>首帧描线与开弧 <small>.npz</small></a>
+</div>
+<p>在 <a href="https://colab.research.google.com/">Colab</a> 的「文件 → 上传笔记本」打开下载的 notebook。运行到加载数据的单元格时，按提示选择本课的 .npz 文件。
+</p>
+</section>
+<p class="source"><a href="sources.html">图像、模型与数据来源</a>
+</p>
+<footer><a href="lesson-1.html">← 上一课</a><a href="lesson-3.html">下一课 · 在六次检查上标定 →</a>
+</footer>
+</main>
+</div>
+<script src="cases.js">
+</script>
+<script src="lesson.js">
+</script>
+<script src="ruler-data.js">
+</script>
+<script src="ruler.js">
+</script>
+</body>
+</html>

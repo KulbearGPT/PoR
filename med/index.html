@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="从图像分类开始，学会在心超视频里描出心室，再用实验判断模型有没有改进。">
+  <meta name="description" content="从心室腔和心肌的轮廓开始，比较模型、设备与医生在同一帧上怎样描线。">
   <meta name="theme-color" content="#fbfaf7">
-  <title>心超分割入门 · 课程首页</title>
+  <title>心超分割 · 课程总览</title>
   <link rel="stylesheet" href="../assets/course-home.css">
   <script>
     // Preserve lesson and section links shared before the course had a home page.
@@ -21,7 +21,8 @@
     <header class="site-header">
       <a class="brand" href="./">MED <span>/</span> 心超分割</a>
       <nav aria-label="课程导航">
-        <a href="#lessons">课程</a>
+        <a href="#research-course">科研课程</a>
+        <a href="#lessons">入门课程</a>
         <a href="#research">研究项目</a>
         <a href="#readings">论文导读</a>
       </nav>
@@ -29,12 +30,53 @@
     <main id="main">
       <header class="intro">
         <p class="eyebrow">计算机视觉与心脏超声</p>
-        <h1>心超分割入门</h1>
-        <p class="description">从图像分类开始，学会在心超视频里描出心室，再用实验判断模型有没有改进。</p>
+        <h1>心超分割</h1>
+        <p class="description">从心室腔和心肌的轮廓开始，比较模型、设备与医生在同一帧上怎样描线。</p>
       </header>
 
+      <section id="research-course" aria-labelledby="research-course-title">
+        <div class="section-heading"><h2 id="research-course-title">科研课程</h2><span>第 1–4 课已上线 · 第 5–8 课待更新</span></div>
+        <a class="material-row material-row-short" href="research-course/lesson-1.html">
+          <span class="item-number" aria-hidden="true">01</span>
+          <div class="item-copy">
+            <span class="item-label">科研第 1 课</span>
+            <h3>心室腔找准了，心肌呢？</h3>
+            <p>在同一帧上切换心室腔和心肌，比较自动轮廓、设备描线和人工参考之间的偏差。</p>
+          </div>
+          <span class="item-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="material-row material-row-short" href="research-course/lesson-2.html">
+          <span class="item-number" aria-hidden="true">02</span>
+          <div class="item-copy">
+            <span class="item-label">科研第 2 课</span>
+            <h3>知道内膜，能画出设备的心肌带吗？</h3>
+            <p>沿设备描出的内膜量壁厚，把第一帧量到的宽度用在后面一帧，看外缘能对上多少。</p>
+          </div>
+          <span class="item-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="material-row material-row-short" href="research-course/lesson-3.html">
+          <span class="item-number" aria-hidden="true">03</span>
+          <div class="item-copy">
+            <span class="item-label">科研第 3 课</span>
+            <h3>冻结模型，只改三个数</h3>
+            <p>固定分割模型，在六次检查上调整偏移、宽度和瓣口，再到另外三次检查上比较结果。</p>
+          </div>
+          <span class="item-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="material-row material-row-short" href="research-course/lesson-4.html">
+          <span class="item-number" aria-hidden="true">04</span>
+          <div class="item-copy">
+            <span class="item-label">科研第 4 课</span>
+            <h3>让解码器决定哪里该厚、哪里该收住</h3>
+            <p>用同一帧的图像特征分别画出两种参考协议下的心肌带，观察心尖、侧壁和瓣口的变化。</p>
+          </div>
+          <span class="item-arrow" aria-hidden="true">↗</span>
+        </a>
+        <p class="section-note"><a href="research-course/">科研课程介绍 →</a><a href="research-course/sources.html">图像、模型与数据来源</a></p>
+      </section>
+
       <section id="lessons" aria-labelledby="lessons-title">
-        <div class="section-heading"><h2 id="lessons-title">课程</h2><span>4 课 · 互动演示与动手练习</span></div>
+        <div class="section-heading"><h2 id="lessons-title">入门课程</h2><span>4 课 · 互动演示与动手练习</span></div>
         <a class="material-row material-row-short" href="lessons.html#l1">
           <span class="item-number" aria-hidden="true">01</span>
           <div class="item-copy">
@@ -107,7 +149,7 @@
         </a>
       </section>
     </main>
-    <footer><span>心超分割入门</span></footer>
+    <footer><span>心超分割</span></footer>
   </div>
 </body>
 </html>
