@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>标三次检查，能省下一半标注吗？ · MED 科研课程</title>
+<link rel="stylesheet" href="../next-steps/lesson.css"><link rel="stylesheet" href="research.css"><link rel="stylesheet" href="experiments.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top"><a href="../index.html">MED / 心超分割</a><nav><a href="index.html">科研课程</a><a href="#practice">动手练习</a></nav></header>
+<div class="layout">
+<aside><nav aria-label="科研课程"><b>科研课程</b><a href="lesson-1.html"><span>01</span>读两套参考描线</a>
+<a href="lesson-2.html"><span>02</span>从内膜量出一条带</a>
+<a href="lesson-3.html"><span>03</span>在六次检查上标定</a>
+<a href="lesson-4.html"><span>04</span>从图像学习局部几何</a>
+<a href="lesson-5.html"><span>05</span>从腔室描线借监督</a>
+<a href="lesson-6.html"><span>06</span>分开比较两种改动</a>
+<a href="lesson-7.html" aria-current="page"><span>07</span>数清标注预算</a>
+<a href="lesson-8.html"><span>08</span>换切面，看边界</a></nav></aside>
+<main id="main">
+<header class="hero"><p class="eyebrow">科研课程 · 第 7 课</p><h1>标三次检查，能省下一半标注吗？</h1><p class="lead">你有三十帧的标注工时。把它们用在同一段视频里，和分给六次检查，能教给模型什么不同的东西？</p></header>
+<section id="budget-unit"><h2>三十张图可能只来自一颗心</h2>
+<p>第六课的表上有个很容易顺手点过的开关：用一次、三次还是六次检查训练。这里一次检查是一段有编号的检查记录，里头有很多视频帧。医生多描一帧，确实多做了一份工作；研究者多拿到一帧，却未必多见到一种新的心脏形状。若你的问题是「下次来了另一段检查，模型还能不能画好」，这两种计数就得分开。</p>
+<p>想象连续播放同一段视频。血池会收缩又扩张，暗处与亮处会移动，你能从不同帧学到同一颗心怎样运动。但探头的朝向、这次检查的成像条件和许多解剖特点都相似。换到另一段检查，原来在屏幕上容易辨认的一段侧壁可能变得模糊。只补同一段视频的帧，能给前一种变化更多例子；若要学后一种变化，就有理由把一部分标注分给别的检查。</p>
+<p>先在纸上分两次预算。第一次总额固定为三十帧，比较「一段视频三十帧」和「六段视频各五帧」。第二次改为每段固定五帧，比较「一段五帧、三段十五帧、六段三十帧」。前一道题问怎样分配同样的帧数；本课有数据检验的是后一道。后面的分数可以告诉你增加带标注检查后发生了什么，却不能替前一道题选出同工时下的最优分配。</p>
+</section>
+<section id="read"><h2>课前阅读</h2>
+<p>读 scikit-learn 的 Group K-fold 三受试者例子。找出编号 1 的样本在哪一次划分里一起进入测试。把 subject 换成检查，把 sample 换成视频帧。 <a href="https://scikit-learn.org/stable/modules/cross_validation.html#group-k-fold">scikit-learn · Group K-fold</a></p><div class="question"><label for="decision">只能标三十帧，你会从一次检查取三十帧，还是从六次检查各取五帧？你想让模型学会哪种变化？</label><textarea rows="2" id="decision" placeholder="先记下你对图或实验的判断"></textarea><span class="saved" role="status"></span></div>
+</section>
+<section id="observe"><h2>数一数模型见过几次检查</h2>
+<p>每一行都是一段真实视频，同一检查有五张标注帧。先保持“一次检查”，换一个轮换组。再选“三次检查”，看新增的十帧来自哪里。EchoXFlow 给这里的样本编号是检查号，凭公开编号无法核实两次检查是否属于同一位患者。</p><p>从默认的轮换组 1 开始。选「1 次检查」时，唯一的一行末四位为 98b2，五张图分别来自第 17、27、37、48、58 帧。先从左向右扫这一行，再保持组号不动选「3 次检查」。原来那行还在，又出现 fa75 和 68cb。新增的是另外两段视频中的十帧。如果只把十五张图打散排列，这个区别就很难看出来。</p>
+<div class="experiment switches" id="budget"><fieldset id="train-budget"><legend>训练预算</legend><div class="options"><button type="button" data-choice="0" aria-pressed="true">1 次检查</button><button type="button" data-choice="1" aria-pressed="false">3 次检查</button><button type="button" data-choice="2" aria-pressed="false">6 次检查</button></div></fieldset><label class="picker">轮换组 <select id="rotation"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option><option value="4">5</option><option value="5">6</option></select></label><div class="strips" aria-live="polite"></div></div><p>课前的两种分配都需要描三十帧；前一种更密地采到了同一颗心，后一种看到了不同检查的变化。论文按每次检查五帧来做预算。你可以在 notebook 里跑完六个一例子集、六个三例子集和一个六例全集的标定。</p>
+<h3>先按检查划分，再选帧</h3><p>假设把 98b2 的第 17、27、37 帧拿去训练，把第 48、58 帧拿去考试。代码可以保证训练行号与测试行号完全不同，模型却已经看过同一段视频中的心脏。这样的成绩回答「看过这段视频的早期画面后，还能不能处理后面的帧」。如果要回答「换一次从未见过的检查会怎样」，整行五帧必须一起进入训练或一起留出。检查号能帮助核对这一点；若要更强地保证患者也独立，还需要能关联检查的患者标识。</p><p>再试一个动作：保持三例档，把轮换组 1 切到组 2。fa75 和 68cb 仍在，另一段视频换了。两个训练集共享十帧材料，得出的两次拟合自然相关。到六例档，换任何组号都会看到相同六行。此处标定是确定的数值拟合，相同的训练集合只需要算一次。六种单例、六种指定的三例组合，加一个全集，一共十三份不同输入。这里的六种三例组合是实验预先选的取法，六次里任选三次实际上有二十种可能。</p>
+</section><section id="interpret"><h2>把“三例胜过六例”补成一句完整的话</h2>
+<div class="table-wrap"><table><caption>同预算比较 · 24 次留出四腔心检查 · 心肌 Dice ↑</caption><thead><tr><th scope="col">训练检查</th><th scope="col">三参数标定</th><th scope="col">完整模型</th><th scope="col">完整模型减标定 [95% 区间]</th></tr></thead><tbody><tr><th scope="row">1</th><td>0.717</td><td>0.714</td><td>-0.003 [-0.015, +0.010]</td></tr><tr><th scope="row">3</th><td>0.731</td><td>0.728</td><td>-0.003 [-0.018, +0.011]</td></tr><tr><th scope="row">6</th><td>0.732</td><td>0.750</td><td>+0.018 [+0.001, +0.035]</td></tr></tbody></table></div><p>先读第一行和第二行。用一次或三次检查训练时，标定的平均 Dice 略高，两组配对区间都跨过零。到六次检查，方向发生了变化。现在把“三例完整模型”固定在左边，单独换右边的对手。</p><details><summary>六例对手用早期直接输出时</summary><p>三例完整模型高 0.018，检查配对区间约为 [0.001, 0.035]。</p></details><details><summary>六例对手有相同架构，去掉合成监督时</summary><p>同一个三例模型低 0.015，区间约为 [−0.023, −0.006]。若结论写成“标注量能减半”，这组结果该怎么交代？</p></details><p>把你拟合的参数和三次课堂检查的结果一起保存。正式曲线来自另一批 24 次检查；每个点先在检查内取均值，再让每次检查占同样权重。</p>
+</section>
+<section id="curve"><h2>先读同一训练预算，再比较不同预算</h2>
+<p>从第三课把那个简单方法拿回来：固定已有分割模型，把偏移、宽度和开口这三个数拟合到少量设备描线上。每增加一次检查，拟合时就多五帧约束。只用 98b2 时，三个数约为 1.97、9.57、−5.58；只用 68cb 时，约为 0.75、9.36、−4.61。前两个数用毫米，最后一个数是开口分数的偏置。两套参数都叫「用一次检查标定」，却学出了不同的外缘位置。用相同的三帧作课堂检验，平均 Dice 分别约为 0.691 与 0.728。</p>
+<p>不难想象两种极端情况：只拿一例恰好和新检查很像的训练图，不费多少标注就能得到高分；只拿一例形态特殊的图，三个公共数也许处处不合适。换六种训练组合，是为了看预算相同、恰好挑中的检查不同时结果怎样。把课堂运行的全部十三行保留下来，比从单例档挑最高分、从六例档只取唯一结果再相减，更能说明预算的作用。</p>
+<h3>读曲线时，用手挡住其余横坐标</h3>
+<figure class="budget-plot"><img src="images/budget-curve.png" width="915" height="518" alt="三参数标定和完整模型在一、三、六次训练检查上的平均 Dice 曲线，数值见上表"><figcaption>同一批 24 次留出检查。绿线是三参数标定，棕线是完整模型，每个点是该预算下的平均成绩。</figcaption></figure>
+<p>Notebook 的横轴只取 1、3、6 三个值。纵轴是模型在整批留出四腔心检查上的心肌 Dice。先盯住横轴的 3，竖着读两个点：完整模型约 0.728，三参数标定约 0.731。两者训练时都能用三次设备检查，这样的纵向比较回答「同样预算下选哪种方法」。再沿同一条线从 3 走到 6，方法保留，训练材料增加，这次回答「给这套方法更多检查会怎样」。如果换方法时横坐标也跟着变，得出的就是一个新问题。</p>
+<p>Notebook 还画出了其他方法及阴影。那里的每条带分别描述一条曲线的检查重抽区间，两片阴影能否重叠并不直接给出两种方法差值的区间。两种方法画的是相同的二十四次检查。要比较它们，把同一次检查上的两项结果相减后，再让差值随检查一起重抽，就得到上表最后一列。六例档完整模型减标定约 +0.018；不能再用一个单例档训练组的极端成绩来解释这个平均差。</p>
+<h3>把标注减半之前，先写出被替代的办法</h3>
+<p>现在固定同一个三例完整模型。第一次把它与六例的早期直接输出模型比较，心肌 Dice 高约 0.0178；第二次与六例的同架构、去掉合成监督的模型比较，低约 0.0149。可以把这画成天平：左盘两次摆的是同一件东西，只更换右盘砝码，天平就转了方向。所以「三例能超过六例」这句话还没写完，读者要知道右边原来会采用哪套六例方案。</p>
+<p>这两次跨预算比较都有实际用途。如果一个实验室目前用的是早期直接输出，第一行可以作为改用三例完整模型的比较依据。若对方已经在六例上采用同架构的更强做法，就要看第二行。只报第一行会让第二种读者高估能省下多少。在同一组实验里，两个结论可以同时成立。</p>
+<p>再想一层「省一半」的含义。每例规定五帧时，三例需要十五帧，六例需要三十帧，目标域设备训练帧数确实少一半。但已有源域训练、准备病例、找到指定时相、描腔和壁、复核难例，各自都花时间。这份成绩单记录了检查与帧数，没有记录每项工作耗时。要把结论换算成医生工时，下一轮需要另外记工时，并事先说清可以接受多少精度损失。</p>
+<h3>怎样在 Notebook 中复查自己的分母</h3>
+<p>找到 <code>members</code>，先读这一组有哪些检查，再数 <code>selected</code> 中取出多少行。用三例时应当看到十五行训练材料。再看 <code>held</code>，它在各轮使用相同的另外三次课堂检查，每次一帧。每轮在同一份考卷上打分，才可以把分差追到训练材料。末尾预算曲线另读 <code>paired-results</code> 中的完整档案，那里二十四次检查各占一票，和刚才三帧的平均有不同的分母。</p>
+<p>最后一步，把「未来的检查」再说得具体一些。这里训练和主要检验都在四腔心，参考来自设备。如果下一次探头旋转，看到的是三腔心，训练预算即使还叫六例，输入图像的条件也变了。第八课会拿同一个训练好的模型做这个检验。</p>
+<p>复查结果时还可以做一次简单的加法：六种单例都算过，不等于单例模型在训练中先后见过全部六次检查。它们是六份各自独立拟合的参数。把六份结果取平均可以描述单例预算的典型表现；把六次检查同时放进同一次拟合，得到的才是六例模型。</p></section>
+<section id="practice"><h2>在 Colab 动手</h2>
+<p>在输出里挑两条单例拟合，指出训练量相同而结果不同的一处；再检查为什么十三行里只有一行用了全部六例。最后给同一个三例完整模型各配一个六例对手，写出带比较方向和区间的两句结论。</p><div class="downloads"><a class="primary" download href="labs/lesson-7.ipynb">下载 Notebook</a><a download href="labs/lesson-7.py">Python 源码</a><a download href="data/cases.npz">病例与参考 <small>.npz</small></a><a download href="data/paired-results.npz">逐检查配对结果 <small>.npz</small></a></div><p>在 <a href="https://colab.research.google.com/">Colab</a> 上传 notebook，运行到加载数据时选中本课的 .npz 文件。</p>
+</section>
+<p class="source"><a href="sources.html">图像、模型与数据来源</a></p>
+<footer><a href="lesson-6.html">← 上一课</a><a href="lesson-8.html">下一课 · 换切面，看边界 →</a></footer>
+</main>
+</div>
+<script src="lesson.js"></script><script src="experiments-data.js"></script><script src="experiments.js"></script>
+</body></html>

@@ -1,0 +1,52 @@
+{
+  "local_data": {
+    "cases.npz": "01a8036e801bcf1ae89dd76f715c91fec3adb7c0ab56f7094d4b551e579b448b",
+    "features.npz": "7aed369dc787321b89e60d95372afc3d23e3e54b1e27510846ea2acfca311dd2",
+    "paired-results.npz": "99df2f74c3c76e87d7cb54ad1d96bb94eda8d8eca9709edfc3028df4d7d7ba03",
+    "view-comparison.npz": "f45ab094c4b5f8e7508f70469422e53bbc83a1da4e07c7605439401b84ac94b7"
+  },
+  "records": {
+    "results/temporal-mechanism/supervised-target-history/annotation-budget-v1/design.json": "bcdd6725d6c1bfc5b6eb2ed1d85b336c7bc326480b1f5abec07ff9d8122c2fe8",
+    "results/temporal-mechanism/supervised-target-history/annotation-budget-v1/per-exam.csv": "3d66d4e1d909a632347779edb3318ada62166598137fee47ccbda7df16f674fe",
+    "results/paper-supplement-v1/attribution-cavity-only/means.csv": "00f987bdc9358f09abf0064e532717e6ac68ab04a73cbcadf51dd43032c872f4",
+    "results/paper-supplement-v1/attribution-cavity-only/contrasts.csv": "f07a068d34332819cafb30e8617cd8d12c588832a7139a2c788d669eea0fac9f",
+    "results/paper-supplement-v1/continuous-nnunet/fits.json": "9129306fbb8115312790a96668ba9e17aa89028f324333096179dd85db30badb",
+    "results/paper-supplement-v1/boundary-per-exam.csv": "8ae5c45313e9ab8dceefed837a2e6275291abccf0b68e1839bfbc805ab21dfc4",
+    "results/paper-supplement-v1/continuous-boundary-exams.csv": "b265e4677b0f4b3d2b592fb69a5cd968460b00e76e68639d8ef042940846134f",
+    "results/public-baselines-v1/external-nnunet-paired.csv": "f448ac0744b962e58ebfa86293a70d61dceb0ef9d24322544925334c28f32bce",
+    "results/public-baselines-v1/fewshot-public-summary.csv": "f1350c57a5bbc28251f71320530f0a27825eae708b4f522dc287d8b380c5f31f"
+  },
+  "weights": {
+    "results/temporal-mechanism/supervised-target-history/annotation-budget-v1/b6-all-s42/joint-42.pt": "27747a89dba0d7b643edfb7c6f6408c1131764a49449bdf354de6cd7454c84ea",
+    "cache/camus-cv1/nnunet_camus/model.onnx": "639cbecd1049dd413576498aa26e93f1a2d81e73fb8cc8f1c43ba19875bd0a32",
+    "results/paper-supplement-v1/attribution-cavity-only/b6-all-s42/reg.pt": "e1fab3253a7b6530e910d986bc2d493e78d062d4c77f95cc91c7d1f907894cbc",
+    "results/paper-supplement-v1/attribution-cavity-only/b6-all-s42/structure.pt": "58085707a45c3e1c773ca40cd8b77477b58b25ddb8f1fe8d31afae3bfa99da46",
+    "results/paper-supplement-v1/attribution-cavity-only/b6-all-s42/reg_fixed.pt": "ee838838bb68b812ca759f4c9b0bfdd1dddad2452fc72fe6cb0ba8504466e7ec",
+    "results/paper-supplement-v1/attribution-cavity-only/b6-all-s42/structure_fixed.pt": "65856a58ace36773c9dddb3360f0d97d6b674633168fb759fa9ad15a4777d0ec",
+    "results/public-baselines-v1/fewshot-unets/b6-all-s42/2d.pt": "b982eeb5fb1968887f0a7afe1e40d4b6b379a3fc8e41764ea45af678c6b97510",
+    "results/public-baselines-v1/fewshot-unets/b6-all-s42/3d.pt": "dd0f18d2b39cb5d52761903c448c2e9edacd35f02375d7f96d47ea30d474645a"
+  },
+  "record_keys": {
+    "paired-results.npz": "budget (1,3,6) × six training blocks × 24 held-out A4C examinations; matching ids, seed, pilot membership and calibration parameters in the same file. At budget 6 there are three distinct fits of the learned model and one distinct calibration.",
+    "view-comparison.npz": "3 example frames × 6 methods × three metrics; cohort = 81 examinations × 6 methods × Dice, HD95, ASSD. Original nnU-Net cohort distance fields missing (NaN).",
+    "sources": "CAMUS example for cavity-only teaching from licensed CAMUS subset; research results include analyses with EchoNet-Dynamic. EchoXFlow frames scan-converted, contours aligned, overlays generated. See sources.html."
+  },
+  "examples": {
+    "A4C": {
+      "exam": "exam_78692fd178b223f9",
+      "frame": 41,
+      "method": "six-exam setting, seed 42, I5 route 0 for temporal models"
+    },
+    "A2C": {
+      "exam": "exam_aecc314dfd14ee33",
+      "frame": 35,
+      "method": "six-exam setting, seed 42, I5 route 0 for temporal models"
+    },
+    "A3C": {
+      "exam": "exam_bb4adb07579e5970",
+      "frame": 138,
+      "method": "six-exam setting, seed 42, I5 route 0 for temporal models"
+    }
+  },
+  "selection": "A4C and A2C use middle exam in sorted cohort and middle evaluated route-0 frame; A3C selected among frames with lower Dice and better HD95 for the learned model vs continuous calibration by closest standardized differences to cohort means. A3C learned/2D/3D masks are from the paper scoring run; A4C/A2C are CPU bfloat16 replays. All frame scores recomputed from shipped masks."
+}

@@ -1,0 +1,106 @@
+.experiment {
+  margin: 18px 0;
+  padding: 0;
+  background: #fffefa;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.experiment fieldset {
+  border: 0;
+  padding: 0 16px;
+  margin: 12px 0;
+  min-width: 0;
+}
+.experiment legend {
+  float: left;
+  padding: 4px 12px 4px 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 650;
+}
+.experiment > figcaption, .experiment .readout, .experiment .strips {
+  clear: both;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.experiment > figcaption {
+  font-weight: 500;
+}
+.experiment details {
+  margin: 0 12px 12px;
+  padding: 9px 13px;
+}
+.experiment .readout details {
+  margin: 4px 0;
+}
+.experiment .readout p {
+  margin: 8px 0;
+}
+.experiment .picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 16px 10px;
+  font-size: 14px;
+}
+.readout .picker {
+  margin-left: 0;
+}
+select {
+  font: inherit;
+  color: var(--ink);
+  background: white;
+  border: 1px solid #96b3ac;
+  border-radius: 4px;
+  padding: 4px 7px;
+}
+select:focus-visible {
+  outline: 3px solid var(--orange);
+}
+.strips figure {
+  padding: 0;
+  background: transparent;
+  margin: 0 0 14px;
+}
+.strips figure:last-child {
+  margin-bottom: 0;
+}
+.strips img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 600px;
+}
+.strips figcaption {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.table-wrap, .readout {
+  overflow-x: auto;
+}
+.table-wrap table, .readout table {
+  font-size: 15px;
+  line-height: 1.55;
+}
+.readout table {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .experiment fieldset {
+    padding: 0 9px;
+  }
+  .experiment legend {
+    float: none;
+    padding: 0 0 4px;
+  }
+  .experiment .readout, .experiment .strips {
+    padding: 8px;
+  }
+  .table-wrap table, .readout table {
+    font-size: 13px;
+  }
+}
+
+.budget-plot img { display: block; width: 100%; max-width: 630px; height: auto; }

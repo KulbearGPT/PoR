@@ -1,0 +1,270 @@
+# %% [markdown]
+# # 第 6 课　这点提升，究竟来自哪一步？
+#
+# [课前阅读](https://www.itl.nist.gov/div898/handbook/pri/section3/pri333.htm)。读 NIST 的全因子设计表 3.2 第一行。把两个因素写成“怎样输出心肌”和“训练时加不加固定宽度带”。在纸上画四格，先圈出能回答你问题的两格。
+#
+# 要判断换一种输出画法有没有帮助，你会圈哪两个格子？它们要共享哪些条件？
+#
+# 从课页下载 cases.npz、features.npz、paired-results.npz。本地从 labs 目录运行；在 Colab 上传本笔记，加载数据时选择这些文件。
+
+# %% [markdown]
+# 把课前圈出的两个格子写在这里。
+
+# %%
+我圈的两格 = ""
+
+# %%
+from pathlib import Path
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.ndimage import distance_transform_edt as edt
+
+def load_course_file(name):
+    paths = [folder / (name + ".npz") for folder in (Path("."), Path("data"), Path("../data"))]
+    path = next((p for p in paths if p.exists()), None)
+    if path is None:
+        try:
+            from google.colab import files
+        except ImportError:
+            raise FileNotFoundError(f"请把 {name}.npz 放在当前目录或 ../data") from None
+        print(f"请选择 {name}.npz，也可以一次选齐本课用到的文件")
+        files.upload()
+        path = next((p for p in paths if p.exists()), None)
+        if path is None:
+            raise FileNotFoundError(name + ".npz")
+    with np.load(path, allow_pickle=False) as archive:
+        return dict(archive)
+
+def dice(a, b):
+    return (2 * (a & b).sum() + 1) / (a.sum() + b.sum() + 1)
+
+def overlay(ax, image, prediction=None, reference=None):
+    ax.imshow(image, cmap="gray", vmin=0, vmax=255)
+    for mask, color, style in ((reference, "#ffba70", "--"), (prediction, "#43decc", "-")):
+        if mask is not None and mask.any() and not mask.all():
+            ax.contour(mask, levels=[0.5], colors=[color], linewidths=1.2, linestyles=[style])
+    ax.set_axis_off()
+
+cases = load_course_file("cases")
+
+# %%
+"""A shared uncertain distance field observed through a specified physical wall interval."""
+import math
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+def block(inputs,outputs):
+    return nn.Sequential(nn.Conv2d(inputs,outputs,3,padding=1),nn.GroupNorm(4,outputs),nn.SiLU(),
+                         nn.Conv2d(outputs,outputs,3,padding=1),nn.GroupNorm(4,outputs),nn.SiLU())
+
+
+
+
+
+class VirtualObserver(nn.Module):
+    def __init__(self,width_mm,flexible=False):
+        super().__init__()
+        self.visual=nn.Sequential(nn.Conv2d(384,48,1),nn.GroupNorm(4,48),nn.SiLU())
+        self.low=block(53,48);self.mid=block(53,24);self.high=block(29,16)
+        self.fields=nn.Conv2d(16,5,1)
+        nn.init.zeros_(self.fields.weight);nn.init.zeros_(self.fields.bias)
+        self.flexible=flexible
+        if flexible:
+            self.residual=nn.Sequential(nn.Conv2d(8,12,1),nn.SiLU(),nn.Conv2d(12,1,1))
+            nn.init.zeros_(self.residual[-1].weight);nn.init.zeros_(self.residual[-1].bias)
+        self.protocol=nn.Parameter(torch.tensor([0.,math.log(width_mm),0.]))
+
+    def state(self,image,priors,tokens,coords):
+        raw=torch.cat((image.float()/255,priors.float()/6,coords.float()/16),1)
+        def up(x,s):return F.interpolate(x,size=(s,s),mode="bilinear",align_corners=False)
+        low=self.low(torch.cat((up(self.visual(tokens.float()),48),up(raw,48)),1))
+        middle=self.mid(torch.cat((up(low,96),up(raw,96)),1))
+        high=self.high(torch.cat((up(middle,256),raw),1))
+        move,spread,thickness,gate,appearance=self.fields(high).float().unbind(1)
+        inside,union=coords.float().unbind(1)
+        mu=inside+move
+        sigma=.25+F.softplus(spread)
+        native_width=F.softplus((inside-union).clamp_min(0)+thickness)
+        gate=gate+F.max_pool2d(priors[:,1:2].float(),17,stride=1,padding=8)[:,0]/3
+        return mu,sigma,native_width,gate,appearance
+
+    def observe(self,state,offset,width,gate_bias,device=True):
+        mu,sigma,native,gate,appearance=state
+        a=(offset-mu)/sigma
+        b=(offset+width-mu)/sigma
+        aperture=gate+gate_bias
+        # F(b)-F(a) = sigmoid(b) sigmoid(-a) (1-exp(a-b)).
+        # This expression retains finite gradients for distant pixels.
+        logp=F.logsigmoid(b)+F.logsigmoid(-a)+torch.log(-torch.expm1(-(width/sigma).clamp_min(1e-5)))+F.logsigmoid(aperture)
+        logits=logp-torch.log(-torch.expm1(logp.clamp_max(-1e-6)))
+        if device and self.flexible:
+            cues=torch.stack((a.clamp(-10,10),b.clamp(-10,10),aperture,appearance,native/12,
+                               width.expand_as(mu)/12,sigma,offset.expand_as(mu)/4),1)
+            logits=logits+self.residual(cues)[:,0].float()
+        return a,logits
+
+# %%
+import torch
+from torch.nn import functional as F
+torch.set_num_threads(2)
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+cache = load_course_file("features")
+
+idx = cache["index"]
+# 行号对齐同一帧的图像、五帧观测和毫米距离；网络输入里没有参考描线。
+def inputs(rows):
+    def tensor(a): return torch.as_tensor(a, device=device)
+    return (tensor(cases["image"][idx[rows], None]), tensor(cache["priors"][rows]),
+            tensor(cache["tokens"][rows]), tensor(cache["coords"][rows]))
+
+# %%
+source = np.flatnonzero(cases["split"][idx] == "train")
+target = np.flatnonzero(cases["split"][idx] == "pilot")
+held = np.flatnonzero(cases["split"][idx] == "replication")
+assert set(cases["exam"][idx[held]]).isdisjoint(cases["exam"][idx[np.r_[source, target]]])
+def labels(rows, name):
+    return torch.as_tensor(cases[name][idx[rows]], device=device).float()
+
+def seg(logit, truth):
+    p = logit.sigmoid()
+    return F.binary_cross_entropy_with_logits(logit, truth) + 1 - (2*(p*truth).sum()+1)/(p.sum()+truth.sum()+1)
+
+def signed(c, mm):
+    return edt(~c, sampling=mm) - edt(c, sampling=mm)
+
+# 每个样本只用腔室和行列间距生成毫米距离。用腔室最下行裁去其下方的带。
+cavities = cases["cavity"][idx]
+dd = np.stack([signed(c, mm) for c, mm in zip(cavities, cases["spacing"][idx])])
+field = torch.as_tensor(dd, device=device, dtype=torch.float32)
+last = np.array([np.nonzero(c)[0].max() for c in cavities])
+support = torch.as_tensor(np.arange(dd.shape[1])[None, :, None] <= last[:, None, None], device=device)
+def band(rows, offset, width):
+    return ((field[rows] > offset) & (field[rows] <= offset + width) & support[rows]).float()
+
+# %% [markdown]
+# 匹配解码器有同一个七通道输出层。直接方案读取掩膜分数，结构化方案从距离、宽度和开口算出心肌概率。两行均使用毫米距离输入和距离回归损失。
+
+# %%
+WIDTH = 14.232
+class Matched(VirtualObserver):
+    def __init__(self):
+        super().__init__(WIDTH)
+        self.fields=nn.Conv2d(16,7,1)
+        nn.init.zeros_(self.fields.weight)
+        nn.init.zeros_(self.fields.bias)
+
+    def forward(self,im,pri,tok,coords,arm):
+        coords=coords.float() if arm!="direct" else torch.zeros_like(coords,dtype=torch.float32)
+        raw=torch.cat((im.float()/255,pri.float()/6,coords/16),1)
+        def up(x,size):return F.interpolate(x,size=(size,size),mode="bilinear",align_corners=False)
+        z=self.low(torch.cat((up(self.visual(tok.float()),48),up(raw,48)),1))
+        z=self.mid(torch.cat((up(z,96),up(raw,96)),1))
+        z=self.high(torch.cat((up(z,256),raw),1))
+        move,spread,thick,gate,appearance,native_logit,direct=self.fields(z).float().unbind(1)
+        mu=coords[:,0]+move
+        scale=.25+F.softplus(spread)
+        gate=gate+F.max_pool2d(pri[:,1:2].float(),17,1,8)[:,0]/3
+        state=(mu,scale,thick,gate,appearance)
+        o,lw,b=self.protocol.unbind()
+        inner,wall=self.observe(state,o,lw.clamp(-2,4).exp(),b)
+        pred=wall if arm.startswith("structure") else direct+pri[:,1].float()
+        return -mu/scale,inner,native_logit+pri[:,1].float(),pred,mu
+
+# %% [markdown]
+# 先决定固定宽度监督开或关。两组读取相同冻结特征、批次、标签，并保持相同步数和初始参数。
+
+# %%
+# 圈两格。列是生成固定宽度带与否，行是直接输出或结构化输出。
+fixed = True  # 改成 False，重复同一个输出结构对比
+pair = ("reg_fixed", "structure_fixed") if fixed else ("reg","structure")
+steps = 16
+seed = 42
+rng = np.random.default_rng(seed)
+schedule = [(int(rng.choice(source)), int(rng.choice(target))) for _ in range(steps)]
+
+def fit_cell(arm):
+    torch.manual_seed(seed)
+    net = Matched().to(device)
+    opt = torch.optim.AdamW(net.parameters(), lr=.001, weight_decay=.0001)
+    for s, t in schedule:
+        rows = [s, t]
+        cavity, dev_cavity, manual, wall, mu = net(*inputs(rows), arm)
+        true_c = labels(rows, "cavity")
+        true_w = labels(rows, "wall")
+        loss = seg(cavity[0], true_c[0]) + seg(dev_cavity[1], true_c[1]) + seg(manual[0], true_w[0]) + seg(wall[1], true_w[1])
+        near = field[rows].abs() < 18
+        target_d = torch.stack([field[s], field[t] + net.protocol[0]])
+        loss = loss + F.smooth_l1_loss(mu[near], target_d[near]) / 12
+        if arm.endswith("_fixed"):
+            loss = loss + seg(wall[0], band([s], 0., WIDTH)[0])
+        opt.zero_grad()
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(net.parameters(), 3.)
+        opt.step()
+    with torch.no_grad():
+        return (net(*inputs(held), arm)[3] > 0).cpu().numpy()
+
+control, treatment = (fit_cell(arm) for arm in pair)
+
+# %%
+ref = cases["wall"][idx[held]]
+local_delta = np.array([dice(b,y)-dice(a,y) for a,b,y in zip(control,treatment,ref)])
+for e, d in zip(cases["exam"][idx[held]], local_delta):
+    print(e, f"{d:+.4f}")
+print("本次短训平均差", round(local_delta.mean(), 4))
+for j, row in enumerate(held):
+    i = idx[row]
+    fig, axes = plt.subplots(1, 2, figsize=(6.5, 3.5))
+    for ax, mask, name in zip(axes, [control[j], treatment[j]], list(pair)):
+        overlay(ax, cases["image"][i], mask, ref[j])
+        ax.set_title(f"{name} · {dice(mask, ref[j]):.4f}")
+    fig.suptitle(f"{str(cases['exam'][i])[-4:]} · frame {cases['frame'][i]}")
+    plt.tight_layout()
+    plt.show()
+
+# %% [markdown]
+# 先记下这次谁赢，再读完整的配对结果。
+
+# %%
+只凭一次我会写 = ""
+
+# %%
+archive = load_course_file("paired-results")
+
+def interval(paired):
+    # 每次抽取相同的一批留出检查给两个方法，保留配对。
+    per_exam = np.mean(paired, axis=0)
+    rng = np.random.default_rng(20261206)
+    draws = rng.integers(len(per_exam), size=(10000, len(per_exam)))
+    return np.quantile(per_exam[draws].mean(axis=1), [.025, .975])
+
+def paper_comparison(left, right, budget, other_budget=None):
+    a = list(archive["budgets"]).index(budget)
+    b = list(archive["budgets"]).index(other_budget or budget)
+    differences = archive[left][a] - archive[right][b]
+    lo, hi = interval(differences)
+    print("六组各自的配对差", np.round(differences.mean(axis=1), 4))
+    print(f"平均 {differences.mean():+.4f}，检查配对 95% 区间 [{lo:+.4f}, {hi:+.4f}]")
+    return differences
+
+# %%
+paper_delta = paper_comparison(pair[1],pair[0],6)
+print("本次减去六组平均", round(local_delta.mean()-paper_delta.mean(),4))
+for b in [1,3,6]:
+    j=list(archive["budgets"]).index(b)
+    print("预算", b, "；行：直接、结构化；列：仅真实、有固定带")
+    print(np.round([[archive[k][j].mean() for k in row] for row in
+                    [("reg","reg_fixed"),("structure","structure_fixed")]],4))
+without = paper_comparison("structure","reg",6)
+with_fixed = paper_comparison("structure_fixed","reg_fixed",6)
+interaction = with_fixed - without
+print("两种输出差随监督改变了多少", interaction.mean().round(4), "配对区间", interval(interaction).round(4))
+print("同预算完整系统与配平阶梯的直接头")
+paper_comparison("joint","direct",6)
+print("一例预算，固定带，输出结构的预设比较")
+primary = paper_comparison("structure_fixed","reg_fixed",1)
+print("等效界 ±0.005；整个区间落在界内吗？", np.all(np.abs(interval(primary)) < .005))
+
+# %% [markdown]
+# 交你圈出的两个格子、一次短训的差和六组的差。用同一方向比较另一个监督条件，再决定哪句话可以归给“只换输出”。

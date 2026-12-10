@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>这点提升，究竟来自哪一步？ · MED 科研课程</title>
+<link rel="stylesheet" href="../next-steps/lesson.css"><link rel="stylesheet" href="research.css"><link rel="stylesheet" href="experiments.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top"><a href="../index.html">MED / 心超分割</a><nav><a href="index.html">科研课程</a><a href="#practice">动手练习</a></nav></header>
+<div class="layout">
+<aside><nav aria-label="科研课程"><b>科研课程</b><a href="lesson-1.html"><span>01</span>读两套参考描线</a>
+<a href="lesson-2.html"><span>02</span>从内膜量出一条带</a>
+<a href="lesson-3.html"><span>03</span>在六次检查上标定</a>
+<a href="lesson-4.html"><span>04</span>从图像学习局部几何</a>
+<a href="lesson-5.html"><span>05</span>从腔室描线借监督</a>
+<a href="lesson-6.html" aria-current="page"><span>06</span>分开比较两种改动</a>
+<a href="lesson-7.html"><span>07</span>数清标注预算</a>
+<a href="lesson-8.html"><span>08</span>换切面，看边界</a></nav></aside>
+<main id="main">
+<header class="hero"><p class="eyebrow">科研课程 · 第 6 课</p><h1>这点提升，究竟来自哪一步？</h1><p class="lead">上一课多了一种监督，这一课换一种画法。把两个改动拆开，同样的二十四次检查会给出怎样的答案？</p></header>
+<section id="question"><h2>若一次换了两样东西，差值算给谁？</h2>
+<p>第五课的两组都从同一批超声图出发，只在一组的训练里多算了几张合成心肌带的误差。现在设想又改了模型：以前直接给像素打心肌分，现在先找内膜，决定宽度，再依照开口画出心肌。要是新版本在留出检查上多得了一点 Dice，你会把这点收益记在训练带上，还是记在新的输出方式上？</p>
+<p>先想象你只保留两份模型。第一份用直接输出，只学真实标注；第二份改成按几何规则画带，也增加固定宽度训练带。两份的分数相减，可以回答整套改动能多画好多少。可要解释为什么变好，你手里少了两份关键结果：直接输出也加训练带会怎样？按几何画带却只学真实标注又会怎样？这两份补齐以后，同一个问题就能在两种监督条件下各问一次。</p>
+<p>把四个组合摆成一张桌面上的表。行说明模型怎样给出心肌，列说明训练时看什么目标。把手指从上移到下，得到一次输出方式的比较；从左移到右，得到一次监督的比较。斜着移动会把两件事一起换掉。遇到复杂的模型名称时，先用手指走这一步，再读数字，就容易看出一个实验究竟能回答哪句话。</p>
+</section>
+<section id="read"><h2>课前阅读</h2>
+<p>读 NIST 的全因子设计表 3.2 第一行。把两个因素写成“怎样输出心肌”和“训练时加不加固定宽度带”。在纸上画四格，先圈出能回答你问题的两格。 <a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri333.htm">NIST · 表 3.2</a></p><div class="question"><label for="decision">要判断换一种输出画法有没有帮助，你会圈哪两个格子？它们要共享哪些条件？</label><textarea rows="2" id="decision" placeholder="先记下你对图或实验的判断"></textarea><span class="saved" role="status"></span></div>
+</section>
+<section id="observe"><h2>圈出只差一步的两个格子</h2>
+<p>先用图下方的按钮选定一种训练监督，相当于固定四格表的一列，再并排读这一列的两种输出。它们拥有相同的输入图像、冻结特征和距离回归目标。一行直接给每个像素一个心肌分数，另一行先预测内膜位置与开口，再画出心肌带。切到另一列时，两行一起获得固定宽度的训练目标。</p><p>两种输出都能看到超声灰度、同一份冻结特征和粗略的位置提示，也都要估计到内膜的距离。直接输出的模型学一个分数，分数过阈值就把该像素放进壁里。结构化输出要先决定起点、带宽和瓣口保留程度，再把这些量换成分数。两行的最终产物都是同一大小的掩膜，都能和同一份设备描线算 Dice。这里比较的是到达那张掩膜的最后一段计算。</p><p>再看列。选「仅真实标注」，两行训练时都有腔室与心肌的真实参考；选「加固定宽度带」，两行都再多学一道按指定宽度画带的题。在这一课，额外目标的宽度固定。第五课曾给同一条内缘出过窄、宽两道题，讨论额外监督的来源。这里特意把题目的画法固定，好让你分别看清行和列的作用。</p>
+<figure class="experiment" id="factor-frame"><div class="stage"><div><span>直接输出</span><img data-side="left" src="images/factor-reg.png" alt="直接输出" width="256" height="256"></div><div><span>结构化输出</span><img data-side="right" src="images/factor-structure.png" alt="结构化输出" width="256" height="256"></div></div><fieldset id="factor-supervision"><legend>六例权重</legend><div class="options"><button type="button" data-choice="real" aria-pressed="true">仅真实标注</button><button type="button" data-choice="fixed" aria-pressed="false">加固定宽度带</button></div></fieldset><figcaption aria-live="polite">第 4 课的第 38 帧。两侧橙虚线是同一设备参考，青实线是两个解码器的预测。</figcaption></figure>
+<p>固定在「加固定宽度带」，沿第 38 帧图左边的长侧壁走一遍。原图、橙线、病例都相同，青色外缘在两幅图里经过的位置有多贴近橙线？把按钮切回「仅真实标注」后再问一次。此时两张图背后都换成另一份已经训练好的权重。按钮切的是训练条件，推理时模型面对的仍是同一帧。这一例让你看见轮廓差异，方向是否在别例上也相同，还要看逐检查配对。</p>
+</section><section id="interpret"><h2>同样换输出，差值会换方向吗？</h2>
+<div class="experiment switches" id="factor"><fieldset id="factor-budget"><legend>训练预算</legend><div class="options"><button type="button" data-choice="0" aria-pressed="false">1 次检查</button><button type="button" data-choice="1" aria-pressed="false">3 次检查</button><button type="button" data-choice="2" aria-pressed="true">6 次检查</button></div></fieldset><div class="readout" aria-live="polite"></div></div><p>在六次检查档，先看左列两行之差，再看右列。加固定带前后，换输出的平均差从约 +0.006 变成 −0.005。两个方向都值得保留。你可以在 notebook 里把两次差再相减，同时看这个差的区间。</p><details><summary>完整系统的 +0.020 应该写在哪一行？</summary><p>完整系统相对配平阶梯起点的直接输出高 0.020。沿这条路还加过距离图、改变过监督，并换过人工壁的生成方式。四格中两行都已经有距离图和距离损失，因此两行之间的差才回答本课的问题。</p></details><p>课堂短训沿用第 4 课的 CAMUS 与设备小样本；下面这些区间来自论文的完整训练。论文事先选了“一次检查、加固定带、只换输出”这组对比，把等效界定在 ±0.005。按检查重抽的区间约为 [0.001, 0.014]；把训练组也重抽后约为 [−0.004, 0.017]。要说两种方法在这个界内追平，整个区间应当落在界内。</p>
+</section>
+<section id="contrasts"><h2>亲手在四格里走两遍</h2>
+<p>先把训练预算固定为六次检查。在仅真实标注一列，直接输出是 0.7346，结构化输出是 0.7406。从下行减上行，结构化输出平均高 0.0060。现在把手指移到右列，又从下行减上行：0.7339 减 0.7385，得到 −0.0046。两次减法的方向完全相同，所以符号的变化确实表示这批数据里两行的排序换了。不要在第二列调换减数，让两次结果看起来都为正。</p>
+<p>若问题改成「训练带有没有帮助」，这次要横着走。在直接输出这一行，0.7385 减 0.7346 约为 +0.0039；结构化输出这一行，0.7339 减 0.7406 约为 −0.0067。在这份六例档结果里，回答「加训练带」之前要说明用的是哪一种输出。这个现象也解释了为什么单独报告四格中最高的 0.7406，读者仍然不知道另外三组帮你排除了什么解释。</p>
+<h3>两次差再相减，有什么含义？</h3>
+<p>如果额外监督对两种输出的作用一模一样，左列换到右列时，两行都应提高或降低同样多。两行之间原先相距多少，换列以后还该相距多少。可以把这个预期写成一个能验算的数：有固定带时的输出差，减去没有固定带时的输出差。这里是 −0.0046 减 +0.0060，约为 −0.0106。这是两个因素的交互作用在这些数据上的估计。</p>
+<p>估计值还带着波动。Notebook 给同一检查同时保留四个模型的成绩，先在该检查上做完两次减法，再让整行随检查一起被重抽。这样才能保留「这恰好是一张大家都画得差的图」造成的共同起伏。这次交互差的检查配对区间约为 [−0.0225, +0.0010]。它跨过零。你可以说这份数据的两列平均方向相反；要把方向翻转当成能稳定重复的规律，还需要更精确的估计。</p>
+<h3>短训的两幅图对应哪一列？</h3>
+<p>打开 <code>fixed = True</code> 那一格。默认取右列，<code>reg_fixed</code> 是直接输出，<code>structure_fixed</code> 是按几何画带。这个英文后缀只记录训练时加了固定带。两组从同一套初始参数开始，看相同顺序的图，训练十六步。标签相同还不够：如果一组多更新几十次，连学习时间也成了可能的解释。</p>
+<figure class="paired"><div class="stage"><div><span>直接输出 · 加固定带</span><img src="images/lab-6-control.png" width="256" height="256" alt="短训直接输出在 5c90 上的预测与设备参考"></div><div><span>结构化输出 · 加固定带</span><img src="images/lab-6-treatment.png" width="256" height="256" alt="短训结构化输出在同一帧上的预测与设备参考"></div></div><figcaption>课堂默认右列，第 38 帧。这两张图用课堂新训练的权重；前面的切换图用的是完整实验保存的权重。</figcaption></figure>
+<p>跑完以后，按检查号读三行输出。本次默认短训在 be94、01e3、5c90 上的结构化减直接输出分别约 −0.0635、−0.0431、−0.0678。三帧平均 −0.0581，方向与完整实验右列相同，但幅度相差约 0.0535。只看最末一张图就写「结构化损失六七个点」，会把某一帧、一次短训和完整实验混为一谈。如果想在课堂数据上得到左列，把开关改成 False，从定义配对的代码格往后重跑，两行一起重新开始。</p>
+<h3>要说两种画法足够接近，需要看到什么？</h3>
+<p>先假定在动手前你已经同意，平均 Dice 相差不超过 0.005 就足够接近。这给出了可检验的容许范围，从 −0.005 到 +0.005。举个算术例子，区间若是 [−0.002, +0.003]，相差的可能幅度整个落在容许范围里。如果区间是 [−0.030, +0.030]，尽管也跨零，却仍容得下两个方向上都很大的差。可见「尚难确定谁高」和「已经排除了有意义的差距」需要不同的证据。</p>
+<p>回到原材料事先指定的一例预算、加固定带的比较。配对差约 +0.0071，按检查重抽时上端到 +0.0136。若把训练组也重抽，区间还会改变。这两个区间都越过了事先的 +0.005 上界。你的结论可以停在「这次还不能确认两种输出足够接近」。下一课会把另一个常被藏在模型名字里的条件拿出来：训练时究竟标了几次检查。</p>
+</section>
+<section><h2>遇到新的结果表，怎样认出对照？</h2><p>试着把方法名字遮住，只留下四个训练条件。读到一行写「加了距离输入后高了」，就回去找一个恰好只少距离输入的模型；若四个格子都有距离输入，它们之中就没有那一对。这一课保留了这项输入和距离损失，因为要研究的是最后的输出画法。一个设计能把自己的问题问清楚，也就自然留下它回答不了的其他问题。</p><p>同理，如果老师问「把固定带改成随机宽度，会不会更好」，右列的四格成绩不能直接拿来答。你需要在同一种输出、同一预算下重训两组，分别用固定和可变宽度，保持其他监督一致。写下这一对待比较的条件，比从现成表格里找一个碰巧更高的数字更接近下一步实验。</p>
+</section>
+<section id="practice"><h2>在 Colab 动手</h2>
+<p>从结果表选一列，用「同样的训练监督下，结构化减直接输出」写出差值和区间。把这两格和默认短训对上，再用另一列做同方向的减法，说明哪一个结论依赖你选的监督条件。</p><div class="downloads"><a class="primary" download href="labs/lesson-6.ipynb">下载 Notebook</a><a download href="labs/lesson-6.py">Python 源码</a><a download href="data/cases.npz">病例与参考 <small>.npz</small></a><a download href="data/features.npz">冻结特征 <small>.npz</small></a><a download href="data/paired-results.npz">逐检查配对结果 <small>.npz</small></a></div><p>在 <a href="https://colab.research.google.com/">Colab</a> 上传 notebook，运行到加载数据时选中本课的 .npz 文件。短训可使用 Colab GPU；按同一计划把两组都跑完。</p>
+</section>
+<p class="source"><a href="sources.html">图像、模型与数据来源</a></p>
+<footer><a href="lesson-5.html">← 上一课</a><a href="lesson-7.html">下一课 · 数清标注预算 →</a></footer>
+</main>
+</div>
+<script src="lesson.js"></script><script src="experiments-data.js"></script><script src="experiments.js"></script>
+</body></html>
