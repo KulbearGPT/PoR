@@ -49,8 +49,12 @@
 </div>
 </section>
 <section id="observe">
-<h2>三个旋钮分别动哪一段？
+<h2>保留模型的心肌，还是从腔边重画？
 </h2>
+<p>先看左图。模型已经给每个像素分好了类，取出标为心肌的格子，就有了第一条青线。右图换了一个做法：取同一次预测里的腔室，沿腔边向外量 10 毫米，再用心房和心肌的位置决定在哪里收笔。猜一猜，两条青线还会在心尖相遇吗？</p>
+<figure class="paired"><div class="stage"><div><span>直接取模型的心肌</span><img src="images/echo-wall-both.png" width="256" height="256" alt="模型的心肌标签与设备参考叠在一起"></div><div><span>从自动腔边向外画 10 mm</span><img src="images/width-baseline.png" width="256" height="256" alt="从自动腔室重画的固定宽度心肌带与同一设备参考"></div></div><figcaption>EchoXFlow 第 38 帧。两图的橙虚线是同一份设备参考。看图右侧壁，比较两幅图的青色外缘。</figcaption></figure>
+<p>这就是后面成绩表的前两列：「原模型」直接取心肌标签，「只调宽度」从腔边重画，用六次检查选出的 10 毫米作界限。第三列也从腔边重画，但允许内外缘逐渐过渡，还能移动起点、调节瓣口。下面的按钮专门用来拆开看这第三种画法。</p>
+<h3>三个旋钮分别动哪一段？</h3>
 <p>从冻结 nnU-Net 的腔室预测计算距离 d。内缘在 d = o，外缘在 d = o + w。瓣口附近，再根据像素更靠近自动预测的心房还是心肌，给它一个开口提示 g。把课前猜测和下面的三个改动对上。
 </p>
 <h3>在一条直线上试两个数</h3>
@@ -68,7 +72,7 @@
 <legend>画法
 </legend>
 <div class="options">
-<button type="button" data-axis="0" data-value="fit-start" aria-pressed="true">共同起点
+<button type="button" data-axis="0" data-value="fit-start" aria-pressed="true">三个旋钮的初始设置
 </button>
 <button type="button" data-axis="0" data-value="fit-offset" aria-pressed="false">只改偏移
 </button>
@@ -80,7 +84,7 @@
 </button>
 </div>
 </fieldset>
-<figcaption aria-live="polite">起点。偏移 0.0 mm，带宽 10.0 mm，开口偏置 0.0。青实线为画出的带，橙虚线为设备参考。
+<figcaption aria-live="polite">三参数演示，尚未拟合。偏移 0.0 mm，带宽 10.0 mm，开口偏置 0.0。青实线为画出的带，橙虚线为设备参考。
 </figcaption>
 </figure>
 <details>
@@ -120,7 +124,7 @@
 <p>记下拟合出的偏移、宽度和开口偏置，再选一例留出检查，比较三种画法的 Dice。选一段边界，解释为什么这一例的排序会和队列平均相同或不同。
 </p>
 <h3>从一处偏差反推下一步</h3>
-<p>打开三幅并排的预测图，选一处具体位置。若内缘几乎重合、外缘在长长的一段侧壁上都偏出，记录「宽度」这个候选原因；若偏差只出现在瓣口，先检查心房和室壁标签的相对位置。一个距离提示若来自错分的心房，它再精确地执行公式，也可能在错误的位置收住。拿不到原图证据时，可以写下需要再看哪一幅中间结果。</p>
+<p>在 Notebook 末尾找到你选的检查号。每次检查各有三幅并排图，从左到右对应表里的三列。选一处具体位置。若内缘几乎重合、外缘在长长的一段侧壁上都偏出，记录「宽度」这个候选原因；若偏差只出现在瓣口，先检查心房和室壁标签的相对位置。一个距离提示若来自错分的心房，它再精确地执行公式，也可能在错误的位置收住。拿不到原图证据时，可以写下需要再看哪一幅中间结果。</p>
 <p>最后回到你选中的那段。如果你希望只把心尖的外缘推出去，同时把两侧壁保持原样，三个公共数里没有一个可以指定「只在这个点动」。改完之后去安静的侧壁再看一眼，就能发现这种限制。第四课会保留这里的距离与开口概念，把公共数的一部分换成每个位置各自的预测。</p>
 <div class="downloads"><a class="primary" download href="labs/lesson-3.ipynb">下载 Notebook</a><a download href="labs/lesson-3.py">Python 源码</a><a href="data/cases.npz" download>病例与参考 <small>.npz</small></a>
 </div>

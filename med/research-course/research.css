@@ -339,3 +339,13 @@ footer {
   font-size:14px;
   font-variant-numeric:tabular-nums;
 }
+
+.paired figcaption, .anatomy-key figcaption { margin-top: .55em; }
+.anatomy-key img { display: block; width: min(100%, 294px); height: auto; }
+.anatomy-key figure, .training-case figure { margin: 12px 0; }
+.training-case .stage { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 560px) {
+  .training-case .stage { grid-template-columns: 1fr 1fr; }
+  .training-case .stage > div:last-child { grid-column: 1 / -1; }
+  .training-case .stage > div:last-child img { max-width: 56%; }
+}

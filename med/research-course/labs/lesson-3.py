@@ -114,14 +114,15 @@ for i in held:
     raw = cases["label"][i] == 2
     continuous = render(*fields[i], *params) > .5
     print(cases["exam"][i], *(round(dice(y,cases["wall"][i]),3) for y in [raw,width_mask(i,chosen),continuous]))
-i = held[-1]
-fig, axs = plt.subplots(1, 3, figsize=(9, 3))
-for ax, p, name in zip(axs, [cases["label"][i]==2, width_mask(i,chosen), render(*fields[i],*params)>.5],
-                       ["Frozen", "Width fit", "Three parameters"]):
-    overlay(ax, cases["image"][i], p, cases["wall"][i])
-    ax.set_title(name)
-plt.tight_layout()
-plt.show()
+for i in held:
+    fig, axs = plt.subplots(1, 3, figsize=(9, 3.4))
+    fig.suptitle(f"{str(cases['exam'][i])[-4:]} · frame {cases['frame'][i]}")
+    predictions = [cases["label"][i] == 2, width_mask(i, chosen), render(*fields[i], *params) > .5]
+    for ax, mask, name in zip(axs, predictions, ["Frozen", "Width fit", "Three parameters"]):
+        overlay(ax, cases["image"][i], mask, cases["wall"][i])
+        ax.set_title(name)
+    plt.tight_layout()
+    plt.show()
 
 # %% [markdown]
 # 交回你的三个参数和一例留出检查的三列分数。若某一列下降，回到轮廓上指出发生在哪里。

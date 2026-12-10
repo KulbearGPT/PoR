@@ -72,7 +72,8 @@ plt.show()
 # 测首个跟踪时刻每对对应顶点间的直线距离。把平均值沿后来一帧的真实开弧向外量；运行时试着把 w 改成 3 mm。
 
 # %%
-mean_width = np.linalg.norm(arc["outer0_mm"] - arc["inner0_mm"], axis=1).mean()
+lengths = np.linalg.norm(arc["outer0_mm"] - arc["inner0_mm"], axis=1)
+mean_width = lengths.mean()
 w = mean_width
 outer = arc["inner_xy"] + w * arc["normal_per_mm_xy"]
 fig, axs = plt.subplots(1, 2, figsize=(7, 3.5))
@@ -81,6 +82,16 @@ for ax, im, inner, out in [(axs[0], arc["image0"], arc["inner0_xy"], arc["outer0
     overlay(ax, im)
     ax.plot(*inner.T, color="#ffba70")
     ax.plot(*out.T, color="#43decc")
+# A、B、C 是三对示例顶点，平均宽度使用整条弧的所有配对点。
+for letter, vertex in zip("ABC", [10, 21, 35]):
+    start, end = arc["inner0_xy"][vertex], arc["outer0_xy"][vertex]
+    axs[0].plot(*np.stack([start, end]).T, color="white", marker="o", ms=2, lw=1.3)
+    axs[0].annotate(letter, end, xytext=(3, 3), textcoords="offset points",
+                    color="white", bbox=dict(facecolor="#182523", pad=1, edgecolor="none"))
+    print(f"{letter}   {lengths[vertex]:.2f} mm")
+vertex = 35
+axs[1].annotate("", xy=outer[vertex], xytext=arc["inner_xy"][vertex],
+                arrowprops=dict(arrowstyle="-|>", color="white", shrinkA=0, shrinkB=0, lw=1.6))
 axs[0].set_title(f"First tracked frame · {int(arc['frame0'])}")
 axs[1].set_title(f"Later frame · {cases['frame'][i]} · {w:.2f} mm")
 plt.tight_layout()

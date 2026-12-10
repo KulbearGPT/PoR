@@ -55,7 +55,7 @@
 <section id="observe">
 <h2>同一颗心，两种画法
 </h2>
-<p>保留第 38 帧。先点「内膜位置」找到起画线，再看「局部壁厚」和「开口」。试着找出心尖和两侧壁上颜色不同的两个位置。最后切换两种画法，观察哪一段外缘移动得最多。
+<p>两种画法都从第 38 帧估计出的同一条内膜和同一张开口图出发。<strong>按人工协议画</strong>时，走到心尖就读心尖的宽度，走到侧壁就读侧壁的宽度。<strong>按设备协议画</strong>时，全圈共用 11.33 毫米，还能整体移动起点、调节开口。设想只把局部壁厚图的心尖一段加厚，其余输入都固定。你预计哪种画法的外缘会动？
 </p>
 <h3>在图上分清位置、宽度和保留概率</h3>
 <p>先沿侧壁选一个位置，记住旁边的灰度纹理。切到内膜图时，青线连起估计距离等于零的位置。你可以把它理解为模型认为应该开始向外量的地方。若青线本身跑进血池，后面再大的带宽也只是从一个偏了的起点往外画。此时优先对照内缘；只盯着最醒目的外缘，容易把起点误差认成厚度误差。</p>
@@ -86,8 +86,7 @@
 <figcaption aria-live="polite">青色零等值线为解码器估计的内膜，橙虚线为设备记录的腔室边界。
 </figcaption>
 </figure>
-<p>人工画法在每个位置取它自己的宽度。设备画法沿同一状态取一个公共宽度，也能整体移动内缘、调节开口。距离还有一个尺度，表示靠近边缘时概率过渡得多快。
-</p>
+<figure class="paired"><div class="stage"><div><span>人工协议 · 局部宽度</span><img src="images/protocol-manual.png" width="256" height="256" alt="第 38 帧按逐位置宽度得到的心肌预测"></div><div><span>设备协议 · 公共宽度</span><img src="images/protocol-device.png" width="256" height="256" alt="同一帧按公共宽度和设备偏移得到的心肌预测"></div></div><figcaption>两幅青线都是模型预测。沿同一侧壁比较两幅图的外缘，再回到上面的「按设备协议画」揭开设备参考。这一帧只有设备描线可供核对。</figcaption></figure>
 <details>
 <summary>回到课前圈出的那一段
 </summary>
@@ -103,7 +102,7 @@
 <section id="interpret">
 <h2>训练自己的解码器
 </h2>
-<p>先重放课页上的权重，再从相同结构的初始状态短训。练习包里有六位 CAMUS 患者的人工描线，以及六次 EchoXFlow 训练检查各一帧。包里也保存了当前帧的外观特征，以及模型看过连续五帧后对最后一帧的腔室和心肌预测。这样，Colab 的 GPU 只需更新解码器及设备参数。
+<p>先重放课页上的权重，再从相同结构的初始状态短训。练习包里有六位 CAMUS 患者的人工描线，以及六次 EchoXFlow 训练检查各一帧。包里也保存了当前帧的外观特征，以及模型看过截至当前时刻的五帧后对最后一帧的腔室和心肌预测。这样，Colab 的 GPU 只需更新解码器及设备参数。
 </p>
 <p>训练前后都看同样三次留出检查，把变化最小的一例也留下来。论文中完整训练系统在 24 次四腔心检查上的 Dice 是 0.750；与上一课的 0.732 相比，输入、监督和解码器一起变了。这组比较回答的是整套方法移到目标数据后能画到什么程度。
 </p>
@@ -113,8 +112,13 @@
 <p>从一轮更新来看，代码取一张有人工参考的 CAMUS 图，再取一张有设备参考的 EchoXFlow 图。两张图分别算共享状态。前者的心肌用人工协议输出对人工掩膜算损失，后者用设备协议输出对设备掩膜算损失，两边的腔室也各自参加监督。一个样本只与自己真正拥有的参考比较。共享部分能从两种来源学习，协议特有的参数则帮助描述两类描线的差别。</p>
 <p>误差怎样变成更新？逐像素的二分类损失会惩罚把参考内的格子判成带外，也会惩罚把参考外的格子判成带内。软 Dice 则从整块重叠来看这些预测。窄带像素只占图中一部分，两种损失合用，可以同时关注局部分类与整条带的覆盖。程序把两张图的腔室和心肌四项损失取平均，求梯度，再更新解码器参数。缓存里的图块特征和视频模型输出在这一步只被读取，它们的来源网络没有跟着更新。</p>
 <p>这份短训默认走十六步，每步从两种来源各抽一张。训练前要保留同一个解码器在三次留出检查上的预测，训练结束还在原来三次检查上打分。训练和留出按检查编号分开。若为了让留出分数好看，反复试不同步数再挑最好的一次，这三次检查实际上参与了选择。需要评价最终方案时，就应当另留一批此前没有反复查看的检查。</p>
-<table><caption>配套 Notebook 的一次十六步短训，按检查列出设备心肌 Dice。分数取三位小数。</caption><thead><tr><th>检查</th><th>训练前</th><th>训练后</th><th>配对差</th></tr></thead><tbody><tr><th>be94</th><td>0.569</td><td>0.573</td><td>+0.004</td></tr><tr><th>01e3</th><td>0.712</td><td>0.717</td><td>+0.005</td></tr><tr><th>5c90</th><td>0.669</td><td>0.673</td><td>+0.004</td></tr></tbody></table>
-<p>先读最后一行。这次运行中，5c90 的分数增加约 0.004。这个数字说明同一份参考下，阈值化后的预测区域多贴合了一点；没有告诉你改变发生在心尖还是瓣口。原练习最后画的是训练后的预测。如果想看 0.004 的差别究竟在哪儿，把最后的叠图代码也复制一份放在 <code>before = held_scores()</code> 后、训练循环前，保留两次输出。在同一病例上找同一段边界，对照青线移动的位置。如果看不出轮廓大幅移动，小幅分差本来也不要求肉眼能在整张图上看到明显变化。</p>
+<h3>在同一处室壁看训练前后</h3>
+<p>每组前两图都用青线画预测，用橙虚线画设备参考。两条青线很接近时，先看第三图：青绿色标出训练后新增的心肌像素，粉色标出移出的像素。找到一小段有颜色的边缘，再回前两图看它移向了参考，还是越过了参考。</p>
+<details class="training-case" open><summary>检查 be94 · 第 125 帧</summary><figure class="paired"><div class="stage"><div><span>训练前</span><img src="images/short-be94-before.png" width="256" height="256" alt="be94 同一帧，初始预测与设备参考"></div><div><span>训练 16 步后</span><img src="images/short-be94-after.png" width="256" height="256" alt="be94 同一帧，训练后的预测与相同参考"></div><div><span>像素变化</span><img src="images/short-be94-change.png" width="256" height="256" alt="be94 同一帧，新增与移出的心肌像素"></div></div><figcaption>同一模型、同一设备画法。青绿色为新增，粉色为移出。</figcaption></figure></details>
+<details class="training-case"><summary>检查 01e3 · 第 37 帧</summary><figure class="paired"><div class="stage"><div><span>训练前</span><img src="images/short-01e3-before.png" width="256" height="256" alt="01e3 同一帧，初始预测与设备参考"></div><div><span>训练 16 步后</span><img src="images/short-01e3-after.png" width="256" height="256" alt="01e3 同一帧，训练后的预测与相同参考"></div><div><span>像素变化</span><img src="images/short-01e3-change.png" width="256" height="256" alt="01e3 同一帧，新增与移出的心肌像素"></div></div><figcaption>同一模型、同一设备画法。青绿色为新增，粉色为移出。</figcaption></figure></details>
+<details class="training-case"><summary>检查 5c90 · 第 38 帧</summary><figure class="paired"><div class="stage"><div><span>训练前</span><img src="images/short-5c90-before.png" width="256" height="256" alt="5c90 同一帧，初始预测与设备参考"></div><div><span>训练 16 步后</span><img src="images/short-5c90-after.png" width="256" height="256" alt="5c90 同一帧，训练后的预测与相同参考"></div><div><span>像素变化</span><img src="images/short-5c90-change.png" width="256" height="256" alt="5c90 同一帧，新增与移出的心肌像素"></div></div><figcaption>同一模型、同一设备画法。青绿色为新增，粉色为移出。</figcaption></figure></details>
+<table><caption>本次 16 步短训的心肌 Dice。配对差由未舍入的分数计算。</caption><thead><tr><th>检查</th><th>训练前</th><th>训练后</th><th>配对差</th></tr></thead><tbody><tr><th>be94</th><td>0.5691</td><td>0.5729</td><td>+0.0038</td></tr><tr><th>01e3</th><td>0.7119</td><td>0.7173</td><td>+0.0053</td></tr><tr><th>5c90</th><td>0.6685</td><td>0.6729</td><td>+0.0043</td></tr></tbody></table>
+<p>哪一次检查的分数变化最小？打开它的三幅图，选一个能认出来的位置描述变化。颜色告诉你哪些像素改变了归属；要判断这次移动是否更贴近设备的画法，仍要对照前两图的橙虚线。</p>
 <p>这里有三种不能混用的比较：第 38 帧上两种协议的画法，三次课堂留出检查上的短训前后，以及原材料报告的二十四次检查上的完整方法。前一种问同一状态怎样画出不同轮廓，第二种问这次更新改变了多少，第三种问整套系统在较大评估中的表现。要判断一个组件单独有没有贡献，可以在同样的划分、监督和训练步数下，把那一项冻结或替换，再重新训练比较。仅凭完整系统的分数减去上一课的分数，分不出是哪一项提供了收益。</p></section>
 <section id="practice">
 <h2>在 Colab 动手

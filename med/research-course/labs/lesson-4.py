@@ -126,7 +126,7 @@ paper.eval()
 print(device, "· 当前帧外观网格", cache["tokens"].shape[1:], "· 时间路径示例", cache["route"][0])
 
 # %% [markdown]
-# 同一张图分别按人工协议和设备协议读出。中间一格是人工画法在这张设备图上的预测，右格才叠加该设备的参考。
+# 同一张图分别按人工协议和设备协议读出。中间一格按各处的局部宽度画。右格换成全圈共用的设备宽度，同时应用设备的偏移和开口偏置。这一帧只有设备参考，叠在右格。
 
 # %%
 example = int(np.flatnonzero(cases["exam"][idx] == "exam_2721f1a8ff5e5c90")[0])
@@ -150,7 +150,7 @@ plt.tight_layout()
 plt.show()
 
 # %% [markdown]
-# 现在从头训练同结构解码器。本课每个训练检查取一帧，同时监督心室腔和壁。论文的合成带训练留给下一课；完整模型的缓存权重仅用于上面的重放。
+# 现在从头训练同结构解码器。本课每个训练检查取一帧，同时监督心室腔和壁。上面用过的论文权重只用于重放。
 
 # %%
 # 修改 steps 可看同一训练过程中轮廓怎么移动。每步取一张 CAMUS 和一张 EchoXFlow。
@@ -164,17 +164,18 @@ target = np.flatnonzero(cases["split"][idx] == "pilot")
 test = np.flatnonzero(cases["split"][idx] == "replication")
 assert set(cases["exam"][idx[test]]).isdisjoint(cases["exam"][idx[np.r_[source, target]]])
 
-def held_scores():
+def held_predictions():
     with torch.no_grad():
         _, _, logits = observe_both(net, test)
     masks = logits.cpu().numpy() > 0
-    return [dice(mask, truth) for mask, truth in zip(masks, cases["wall"][idx[test]])]
+    scores = [dice(mask, truth) for mask, truth in zip(masks, cases["wall"][idx[test]])]
+    return masks, scores
 
 def seg_loss(logits, truth):
     p = logits.sigmoid()
     return F.binary_cross_entropy_with_logits(logits, truth) + 1 - (2*(p*truth).sum()+1)/(p.sum()+truth.sum()+1)
 
-before = held_scores()
+before_masks, before_scores = held_predictions()
 for step in range(steps):
     rows = np.array([rng.choice(source), rng.choice(target)])
     state, manual, machine = observe_both(net, rows)
@@ -188,18 +189,29 @@ for step in range(steps):
     loss.backward()
     torch.nn.utils.clip_grad_norm_(net.parameters(), 3.)
     opt.step()
-after = held_scores()
-with torch.no_grad():
-    _, _, trained = observe_both(net, test)
-fig, axs = plt.subplots(1, len(test), figsize=(9, 3))
-for ax, row, logit in zip(axs, test, trained):
+after_masks, after_scores = held_predictions()
+
+def show_changes(ax, image, before, after):
+    overlay(ax, image)
+    colors = np.zeros((*image.shape, 4))
+    colors[after & ~before] = (0.25, 0.87, 0.80, 1)
+    colors[before & ~after] = (0.96, 0.46, 0.68, 1)
+    ax.imshow(colors, interpolation="nearest")
+
+for row, before, after, score0, score1 in zip(test, before_masks, after_masks, before_scores, after_scores):
     i = idx[row]
-    overlay(ax, cases["image"][i], logit.cpu().numpy() > 0, cases["wall"][i])
-    ax.set_title(str(cases["exam"][i])[-4:])
-plt.tight_layout()
-plt.show()
-for e, a, b in zip(cases["exam"][idx[test]], before, after):
-    print(f"{e}   {a:.3f} → {b:.3f}   差 {b-a:+.3f}")
+    image, reference = cases["image"][i], cases["wall"][i]
+    exam = str(cases["exam"][i])[-4:]
+    fig, axes = plt.subplots(1, 3, figsize=(10, 3.6))
+    overlay(axes[0], image, before, reference)
+    overlay(axes[1], image, after, reference)
+    show_changes(axes[2], image, before, after)
+    for ax, title in zip(axes, ["Before", f"After {steps} steps", "Added (teal) / removed (pink)"]):
+        ax.set_title(title)
+    fig.suptitle(f"{exam} · frame {cases['frame'][i]}")
+    plt.tight_layout()
+    plt.show()
+    print(f"{exam}   {score0:.4f} → {score1:.4f}   差 {score1-score0:+.4f}")
 
 # %% [markdown]
-# 交一张双协议对照，用一段局部轮廓解释为什么同一解剖状态会画出两种心肌带。另写下三次留出检查中变化最小的一例。
+# 交一张双协议对照，用一段局部轮廓解释为什么同一解剖状态会画出两种心肌带。从三行输出中找出 Dice 变化最小的一例。在这例的第三幅图挑一小段，看青色新增或粉色移出的像素落在哪里，再回到前两幅图核对它和橙色参考的关系。
