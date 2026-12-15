@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="../../med/next-steps/lesson.css">
 <link rel="stylesheet" href="../../med/research-course/research.css">
 <link rel="stylesheet" href="../../med/research-course/study.css">
-<link rel="stylesheet" href="wildfire.css">
-<script src="wildfire.js" defer></script>
+<link rel="stylesheet" href="wildfire.css?v=2">
+<script src="wildfire.js?v=2" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -38,10 +38,11 @@
 <a href="#read">Before class</a><a href="#class">Meeting</a><a href="#post">After class</a><a href="#practice">Lab</a><a href="#report">Report</a>
 </nav>
 <section id="read" class="phase">
+<p class="path-note">For each Foundations reading, stop at the next heading and use Back to return here.</p>
 <p class="eyebrow">PRE-READING · 45 MIN</p>
 <h2>Four pixels from two fires</h2>
 <h3>Give yourself a budget of two checks <small>15 min</small></h3>
-<p>Open <a href="../lessons.html#w2-imb">Class imbalance</a>. If only ten cells in a thousand light up tomorrow, labeling every cell dark earns 99% accuracy. How many detections would you find that way? A ranking lets you ask a different question. If I can inspect only the first ten cells, how many will have a detection?</p>
+<p>Open <a href="../lessons.html#w2-imb">Class imbalance</a>. If only ten cells in a thousand light up tomorrow, labeling every cell dark earns 99% accuracy. How many detections would you find that way? If you inspect the ten highest scores, how many detections will you find?</p>
 <p>Make four cards. On the front write A1 0.90, A2 0.80, B1 0.70 and B2 0.60. On the back mark A1 and B1 as detections. A and B are different fires. Put the cards in descending order. If each fire gets one visit, which cards win? If one team takes the two highest scores overall, where does it go?</p>
 <h3>Stop at each hit <small>20 min</small></h3>
 <p>Precision at rank k is the number of hits among the first k cards divided by k. With distinct scores you can compute average precision (AP) by writing down precision every time you uncover a hit, then averaging those numbers. Trace the first hit at rank one and the second at rank three. The second fraction counts the earlier hit too.</p>
@@ -55,7 +56,7 @@
   <p id="prediction-hint">Which ranking would you use for one shared team? Predict how lowering every score from fire A might change it.</p>
   <textarea id="prediction" name="prediction" rows="3" aria-describedby="prediction-hint"></textarea>
 </div>
-<p class="saved" role="status">Notes stay in this browser. Export a copy before switching devices.</p>
+<p class="saved" role="status">Notes save in this browser.</p>
 </section>
 <section id="class" class="phase">
 <p class="eyebrow">RESEARCH MEETING · 30 MIN</p>
@@ -79,52 +80,56 @@
 <h3>20–25 min · Put the fire IDs back</h3>
 <p>Label the starting cards A1, A2, B1 and B2. Recreate the shift from your reading. Explain why a shared crew might prefer the new order even though neither fire improved when scored alone.</p>
 <h3>25–30 min · Choose the unit of evaluation</h3>
-<p>Pick a question for the lab. Does each image deserve one vote, or should every eligible pixel compete in one queue? Name the operational choice your ranking represents.</p>
+<p>Pick a question for the lab. Does each image deserve one vote, or should every eligible pixel compete in one queue? Would you send one crew per fire or share a single crew across fires?</p>
 </section>
 <section id="post" class="phase">
 <p class="eyebrow">POST-READING · 90–120 MIN</p>
 <h2>What gets averaged, and when?</h2>
-<p>Allow 90 minutes for the linked reading, diagrams and calculations. The last investigation adds 30 minutes. Set aside separate time for the lab.</p>
+
 <h3>Connect precision to recall <small>30 min</small></h3>
 <p>Read the worked example in <a href="../lessons.html#w2-ap">Average precision</a>. Recall counts the fraction of all positives recovered so far. In the four-card case each hit increases recall by one half. Draw precision against recall and give each rise in recall the precision reached at that step. The two widths are equal here. That gives the same average you computed by stopping at each hit.</p>
 <p>Now tie the middle two scores. A threshold cannot separate them. Include the tied group together and compute precision after the group enters. Explain why letting a spreadsheet put the positive first by chance could overstate performance. Use the notebook’s threshold-based implementation for ties.</p>
 <h3>Separate a logit from its display color <small>30 min</small></h3>
 <p>A logit is a raw model output. It can be negative. The sigmoid function maps it to a value between zero and one. At zero the displayed score is 0.5. At two it is about 0.881. Because the function increases with its input, it preserves ranking in exact arithmetic.</p>
 <p>Add two to the logits of the first image only. All pairs within that image keep their order. Pick one pixel from another image whose logit falls between an old value and its shifted value. That pair changes order in the pooled list. Describe a case where this swap would leave AP unchanged. Compare your prediction with both bars in the notebook.</p>
+<h3>What the second chart compares</h3>
+<p>The first chart follows a single model as you shift its scores. The second chart compares two saved forecasts at their original scores. <code>baseline</code> uses the original fire, weather and terrain inputs. <code>concat</code> adds satellite maps from the same day. In week four you’ll see those maps. Here, look for the part of the image where the two models differ most.</p>
 <h3>Find where errors occur <small>30 min</small></h3>
 <p>Partition the forecast into today’s detected cells, undetected neighbors within one square including diagonals, and the remaining cells. Draw a five-by-five grid with a detection at its center. Outline the surrounding three-by-three square. How many cells belong to each group? Move the detection to a corner and repeat.</p>
-<p>For each group in the notebook record its size, number of next-day positives and AP. Losing one of two positives costs much more recall than losing one of two hundred. A subgroup with no positives cannot tell you how well positives rank. Check how the program handles that case before you average. Which group would you inspect first on a full map?</p>
-<details><summary>Check the masks</summary><p>With a central detection the counts are 1, 8 and 16. At a corner they are 1, 3 and 21. No cell should appear twice. A swap of two positives or two negatives preserves the hit sequence.</p></details>
+<p>For each group in the notebook record its size, number of next-day positives and AP. Losing one of two positives costs much more recall than losing one of two hundred. What does the program print for a zone with zero positives? Which group would you inspect first on a full map?</p>
+<details><summary>Check the masks</summary><p>With a central detection the counts are 1, 8 and 16. At a corner they are 1, 3 and 21. Check that the three groups cover all 25 cells exactly once. A swap of two positives or two negatives preserves the hit sequence.</p></details>
 <details><summary>Optional · Build a counterexample · 30 min</summary><p>Design two fires with unequal numbers of positive pixels. Find a case where the model with higher mean per-image AP has lower pooled AP. You can shift all scores of one fire without changing its internal order. Label every rank and keep both before-and-after lists as evidence.</p></details>
 </section>
 <section id="practice" class="phase">
 <p class="eyebrow">RESEARCH LAB · 50–75 MIN</p>
 <h2>Change one image’s scores</h2>
-<p>Use <code>lesson-2.ipynb</code> and <code>wildfire-mini.npz</code> from your student folder. Keep the original files together. Start with <code>offset = 2</code>.</p>
-<p>Run offset = 2, then −2, saving both plots. Compare the per-image mean and pooled AP. Read the counts under the three zone masks. Report the largest model gap alongside its positive count. Label the units of the shift as logits.</p>
+<p>Use <code>lesson-2.ipynb</code> and <code>wildfire-mini.npz</code> from your student folder. Start with <code>offset = 2</code>.</p>
+<p>Run <code>offset = 2</code> and <code>offset = -2</code>. Use the ranking plots to explain which AP changed. In the zone table, find the largest absolute gap. Report its sign, the zone and the number of positive pixels. Which model ranked those pixels better?</p>
 <details><summary>Run the analysis in Jupyter or Colab</summary>
-<p>In Jupyter, open the notebook in the labs folder. For <a href="https://colab.research.google.com/">Colab</a>, use File → Upload notebook, then select the small NPZ file when prompted. Use a CPU runtime. Run the cells in order and save each plot before changing a setting.</p>
-<p>Without the pack, use the <a href="#demo">practice viewer</a> twice. Record what changed and what stayed fixed. Label the result as a practice example and keep the case question open.</p>
+<p>In Jupyter, open the notebook in <code>labs</code>. In <a href="https://colab.research.google.com/">Colab</a>, choose File → Upload notebook. Run the cells in order on a CPU and select the NPZ file when prompted.</p>
+
 </details>
 <div class="report-row">
   <label for="plan">My experiment</label>
-  <p id="plan-hint">What will you change first? Which comparison stays fixed? What outcome would change your mind?</p>
+  <p id="plan-hint">If you raise all scores on the first map, which fire could lose a place in the pooled ranking?</p>
   <textarea id="plan" name="plan" rows="3" aria-describedby="plan-hint"></textarea>
 </div>
-<h3>Train a U-Net</h3>
+<p><a href="#report">Prepare your 10-minute update →</a></p>
+<details class="extension"><summary>Optional training · Train a U-Net</summary>
 <p>A U-Net combines neighborhood information at several scales. Plot training loss and validation AP. Compare the best validation epoch with the last one, then shift one event’s logits. This training notebook assigns zero to empty images when it reports the per-image mean.</p>
-<p class="key">Training extension · <code>train-2.ipynb</code> · Allow about 1.5 GPU hours for the planned run. Start in quick mode. The larger <code>wildfire-train-v1.h5</code> file is supplied separately. See the training guide in your student folder.</p>
+<p class="key"><code>train-2.ipynb</code> · Allow about 1.5 GPU hours for the planned run. Start in quick mode. The larger <code>wildfire-train-v1.h5</code> file is supplied separately. See the training guide in your student folder.</p>
 <div class="report-row">
   <label for="run">Training log</label>
   <p id="run-hint">Record the run name, seed, epoch, validation score and one question raised by the plot.</p>
   <textarea id="run" name="run" rows="3" aria-describedby="run-hint"></textarea>
 </div>
+</details>
 </section>
 <section id="report" class="phase">
 <p class="eyebrow">WEEKLY RESEARCH UPDATE · 10 MIN</p>
 <h2>Prepare next week’s update</h2>
-<p>Start with the figure you want to discuss. If a run stopped early, show the last useful output, what you checked and where you need help.</p>
-<details><summary>One way to begin</summary><p>“My two fires each put a hit first. When I combined them, the first fire took both visits. After I raised both B scores, each fire got a visit even though neither internal ranking had changed.”</p></details>
+<p>Use the ranking chart to explain the effect of the offset. Then show the zone where the two models differed most.</p>
+<details><summary>Example opening</summary><p>“Both fires had a hit at the top of their own list. In the shared queue, fire A got both visits. Adding 0.15 to B’s scores gave B the second visit.”</p></details>
 <form id="weekly-update" autocomplete="off">
 <div class="report-row">
   <label for="question">Research question</label><small>1 min</small>
@@ -158,7 +163,7 @@
 </div>
 <div class="report-actions"><button type="button" id="export">Download this week’s notes</button>
 <button type="button" id="all">Download all weeks</button></div>
-<p class="saved" role="status">Notes stay in this browser. Export a copy before switching devices.</p>
+<p class="saved" role="status">Notes save in this browser.</p>
 </form></section>
 <footer><a href="lesson-1.html">← Tracking a cell</a><a href="lesson-3.html">Grid artifacts →</a></footer>
 </main></div>

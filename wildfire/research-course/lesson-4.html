@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="../../med/next-steps/lesson.css">
 <link rel="stylesheet" href="../../med/research-course/research.css">
 <link rel="stylesheet" href="../../med/research-course/study.css">
-<link rel="stylesheet" href="wildfire.css">
-<script src="wildfire.js" defer></script>
+<link rel="stylesheet" href="wildfire.css?v=2">
+<script src="wildfire.js?v=2" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -38,14 +38,15 @@
 <a href="#read">Before class</a><a href="#class">Meeting</a><a href="#post">After class</a><a href="#practice">Lab</a><a href="#report">Report</a>
 </nav>
 <section id="read" class="phase">
+<p class="path-note">For each Foundations reading, stop at the next heading and use Back to return here.</p>
 <p class="eyebrow">PRE-READING · 45 MIN</p>
 <h2>Another look at the same ground</h2>
 <h3>Reopen the first map <small>15 min</small></h3>
-<p>Retrieve the row, column and date from your first update. How sure were you that a new detection meant the fire moved? Sketch a time line with two satellite passes several hours apart. Draw a cloud over the first pass and move it away before the second. Now draw a different history where the sky stays clear and the fire moves. Which observations could look identical?</p>
+<p>Open the <a href="#demo">viewer</a> with the same source you used in week one. For a course case, choose <code>cases.json</code> again. On Event 1 the crosshair starts at the cell you kept. Compare the date and coordinates with your first notes. What did you think had happened there?</p>
 <p>Read <a href="../lessons.html#w1-channels">Input channels</a>. A channel is a map of one measurement. Stacking channels gives each location a list of values. Write the row for one cell with elevation, today’s detection and a second sensor’s detection. What would happen if the second map used a different origin?</p>
 <h3>Learn the units before comparing brightness <small>20 min</small></h3>
 <p>Suomi NPP (S-NPP) and NOAA-20 carry VIIRS instruments that can record active fire. They may observe the same location at different times. GOES repeatedly views the region from a geostationary orbit. Here the GOES layer counts half-hour intervals with a detection during a day. A count of six means six intervals contained at least one detection.</p>
-<p>Make three columns for the same cell. Use 0 or 1 in each VIIRS column and a count from 0 through 48 for GOES. Explain why a GOES value of six cannot establish three continuous hours of burning. Mark which column needs an availability flag if the day’s file never arrived.</p>
+<p>Make three columns for the same cell. Use 0 or 1 in each VIIRS column and a count from 0 through 48 for GOES. Draw two ways to place those six detections across a day. In which drawing are all six bins consecutive? Mark which column needs an availability flag if the day’s file never arrived.</p>
 <h3>Choose an issue time <small>10 min</small></h3>
 <p>Imagine the forecast is due at the first overpass. A second image arrives two hours later. Now imagine the forecast is due at the end of the day. List the evidence available under each deadline. Decide whether either forecast can use the full daily GOES count.</p>
 <details><summary>Check the clock</summary><p>A full-day count can include observations made after the first pass. At day’s end you still need to check when the processed count became available. A later observation can be useful for a later forecast.</p></details>
@@ -55,7 +56,7 @@
   <p id="prediction-hint">Which additional observation might change your original guess? Where do you expect a higher score?</p>
   <textarea id="prediction" name="prediction" rows="3" aria-describedby="prediction-hint"></textarea>
 </div>
-<p class="saved" role="status">Notes stay in this browser. Export a copy before switching devices.</p>
+<p class="saved" role="status">Notes save in this browser.</p>
 </section>
 <section id="class" class="phase">
 <p class="eyebrow">RESEARCH MEETING · 30 MIN</p>
@@ -68,7 +69,7 @@
 <figure id="demo" class="demo">
 <figcaption id="origin">Practice example · Generated for this exercise</figcaption>
 <details id="case-file"><summary>Use the course cases from your student folder</summary>
-<p>Choose <code>cases.json</code> from the English lab pack. The browser reads it locally for this page. Reopen it after a reload. The built-in practice examples use invented values.</p>
+<p>Open <code>cases.json</code> from your student folder. The file stays on your device. Reloading the page restores the practice example.</p>
 <label>Local case file <input type="file" accept=".json" id="case"></label>
 <p id="message" role="status"></p><button id="reset" type="button">Return to practice</button></details>
 <div id="controls"></div>
@@ -81,16 +82,17 @@
 <h3>15–20 min · Compare forecasts</h3>
 <p>Hold the sensor fixed and switch the right panel between Baseline and Stacked. The dashed rectangle stays in place. Read its two means and compute stacked minus baseline. Find a small area that moved in the other direction, if there is one.</p>
 <h3>20–25 min · Reveal the next day</h3>
-<p>Select Tomorrow. Which higher scores coincide with detections? Look for a cell where the score rose and the label stayed dark. Explain why a higher mean alone cannot establish a better forecast.</p>
+<p>Select Tomorrow. Which higher scores coincide with detections? Look for a cell where the score rose and the label stayed dark. Pick one cell whose score rose by more than 0.1. Did it light up tomorrow?</p>
 <h3>25–30 min · Specify the comparison</h3>
 <p>If the stacked model saw several new layers, which two runs would isolate NOAA-20? Agree on the latest allowed observation time for both runs.</p>
 </section>
 <section id="post" class="phase">
 <p class="eyebrow">POST-READING · 90–120 MIN</p>
 <h2>Alignment in space and time</h2>
-<p>Allow 90 minutes for the linked reading, diagrams and calculations. The last investigation adds 30 minutes. Set aside separate time for the lab.</p>
+
 <h3>Make a registration error visible <small>30 min</small></h3>
 <p>Create two five-by-five masks with the same three detections. Flip only the second map left to right. List the coordinates that still match by accident. Repeat with a one-column shift instead. One mistake changes orientation and the other changes the origin. Both can create a convincing disagreement.</p>
+<p>In the viewer, the crosshair reads a single cell. The dashed rectangle gives the window mean. Click near the edge and watch which number changes. To reproduce the dashed rectangle in Python, use <code>my_center = None</code>. Setting your own center moves the whole rectangle, so the mean can change.</p>
 <p>Read the Python slice defining the observation window. A single slice is reused across the sensor layers, both predictions and the next-day labels. Draw the top-left and bottom-right cells. Check that the same indices correspond to the same physical area. Why would matching array shapes alone be insufficient if one grid had twice the cell width?</p>
 <h3>Rebuild a day from half-hour bins <small>30 min</small></h3>
 <p>In <a href="../lessons.html#w1-leak">Time and information leakage</a>, find the example of an input that arrives too late. Imagine detections in bins 8, 9, 12 and 35, with bins numbered from zero at midnight. A forecast is due at 06:00. Count only completed half-hour bins, assuming no delivery delay. Repeat with a one-hour delivery delay. Write a separate line for the end-of-day count.</p>
@@ -104,31 +106,34 @@
 <section id="practice" class="phase">
 <p class="eyebrow">RESEARCH LAB · 50–75 MIN</p>
 <h2>Write a caption for each event</h2>
-<p>Use <code>lesson-4.ipynb</code> and <code>wildfire-mini.npz</code> from your student folder. Keep the original files together. Start with <code>i = 0</code>.</p>
-<p>Use i = 0 and your week-one center from the local case map. If you used the practice map, start with my_center = None. Save the observations before revealing the next day. Record both means, their difference and the detected fraction. Set i = 1 and reset my_center to None. Give each caption a date, window and sensor.</p>
+<p>Use <code>lesson-4.ipynb</code> and <code>wildfire-mini.npz</code> from your student folder. Start with <code>i = 0</code>.</p>
+<p>Use <code>my_center = None</code> to check the first window mean against the local viewer. Then enter your week-one case coordinates to center the window on your chosen cell. For <code>i = 1</code>, return to <code>None</code>. Write a caption for each event with the two dates, window and score change.</p>
+<p>The file gives the observation and target dates. For your timing experiment, choose a forecast deadline. Which delivery timestamps would you need to check it?</p>
 <details><summary>Run the analysis in Jupyter or Colab</summary>
-<p>In Jupyter, open the notebook in the labs folder. For <a href="https://colab.research.google.com/">Colab</a>, use File → Upload notebook, then select the small NPZ file when prompted. Use a CPU runtime. Run the cells in order and save each plot before changing a setting.</p>
-<p>Without the pack, use the <a href="#demo">practice viewer</a> twice. Record what changed and what stayed fixed. Label the result as a practice example and keep the case question open.</p>
+<p>In Jupyter, open the notebook in <code>labs</code>. In <a href="https://colab.research.google.com/">Colab</a>, choose File → Upload notebook. Run the cells in order on a CPU and select the NPZ file when prompted.</p>
+
 </details>
 <div class="report-row">
   <label for="plan">My experiment</label>
-  <p id="plan-hint">What will you change first? Which comparison stays fixed? What outcome would change your mind?</p>
+  <p id="plan-hint">Which pass might explain the first dark pixel? Choose a forecast deadline.</p>
   <textarea id="plan" name="plan" rows="3" aria-describedby="plan-hint"></textarea>
 </div>
-<h3>Train with stacked inputs</h3>
+<p><a href="#report">Prepare your 10-minute update →</a></p>
+<details class="extension"><summary>Optional training · Train with stacked inputs</summary>
 <p>Compare two U-Nets on the same validation event. Move the window before revealing the label. Check whether any score increase is shared across the whole map. Name one input you would remove to isolate its contribution.</p>
-<p class="key">Training extension · <code>train-4.ipynb</code> · Allow about 2 GPU hours for the planned run. Start in quick mode. The larger <code>wildfire-train-v1.h5</code> file is supplied separately. See the training guide in your student folder.</p>
+<p class="key"><code>train-4.ipynb</code> · Allow about 2 GPU hours for the planned run. Start in quick mode. The larger <code>wildfire-train-v1.h5</code> file is supplied separately. See the training guide in your student folder.</p>
 <div class="report-row">
   <label for="run">Training log</label>
   <p id="run-hint">Record the run name, seed, epoch, validation score and one question raised by the plot.</p>
   <textarea id="run" name="run" rows="3" aria-describedby="run-hint"></textarea>
 </div>
+</details>
 </section>
 <section id="report" class="phase">
 <p class="eyebrow">WEEKLY RESEARCH UPDATE · 10 MIN</p>
 <h2>Prepare next week’s update</h2>
-<p>Start with the figure you want to discuss. If a run stopped early, show the last useful output, what you checked and where you need help.</p>
-<details><summary>One way to begin</summary><p>“The first pass was dark at my chosen location. A later pass showed a detection there. That gives me a reason to revisit my first story, though I still cannot date the start of the fire from these two passes.”</p></details>
+<p>Show one pair of satellite passes. Give the date, your assumed deadline and the change in the window mean.</p>
+<details><summary>Example opening</summary><p>“S-NPP missed a spot that NOAA-20 picked up that day. I’d check the pass times to see how much time the fire had to move.”</p></details>
 <form id="weekly-update" autocomplete="off">
 <div class="report-row">
   <label for="question">Research question</label><small>1 min</small>
@@ -137,7 +142,7 @@
 </div>
 <div class="report-row">
   <label for="method">What I did</label><small>2 min</small>
-  <p id="method-hint">Which dates, sensor layers and issue time did you use?</p>
+  <p id="method-hint">Which event, dates and sensors did you use? What forecast deadline did you assume?</p>
   <textarea id="method" name="method" rows="3" aria-describedby="method-hint"></textarea>
 </div>
 <div class="report-row">
@@ -162,7 +167,7 @@
 </div>
 <div class="report-actions"><button type="button" id="export">Download this week’s notes</button>
 <button type="button" id="all">Download all weeks</button></div>
-<p class="saved" role="status">Notes stay in this browser. Export a copy before switching devices.</p>
+<p class="saved" role="status">Notes save in this browser.</p>
 </form></section>
 <footer><a href="lesson-3.html">← Grid artifacts</a><a href="lesson-5.html">Matched controls →</a></footer>
 </main></div>

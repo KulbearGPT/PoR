@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="../../med/next-steps/lesson.css">
 <link rel="stylesheet" href="../../med/research-course/research.css">
 <link rel="stylesheet" href="../../med/research-course/study.css">
-<link rel="stylesheet" href="wildfire.css">
-<script src="wildfire.js" defer></script>
+<link rel="stylesheet" href="wildfire.css?v=2">
+<script src="wildfire.js?v=2" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -38,6 +38,7 @@
 <a href="#read">Before class</a><a href="#class">Meeting</a><a href="#post">After class</a><a href="#practice">Lab</a><a href="#report">Report</a>
 </nav>
 <section id="read" class="phase">
+<p class="path-note">For each Foundations reading, stop at the next heading and use Back to return here.</p>
 <p class="eyebrow">PRE-READING · 55 MIN</p>
 <h2>Extra channels or useful information?</h2>
 <h3>Choose the claim before the comparison <small>15 min</small></h3>
@@ -48,14 +49,14 @@
 <p>Make a numerical example. Give all three models AP values between zero and one. Choose numbers that make the aligned gain over shuffled twice as large as the aligned gain over base. Circle the difference you would use to decide whether to add the channels to an existing pipeline.</p>
 <h3>Pair the runs <small>10 min</small></h3>
 <p>A fold specifies a training and evaluation split. A random seed controls choices such as initial weights and batch order. Draw two folds with two seeds each. Place all three methods beside each other within each row. Mark which cells can be subtracted without changing the evaluation set.</p>
-<details><summary>Check one example</summary><p>Base 0.30, aligned 0.32 and shuffled 0.28 give gains of 0.02 and 0.04. Half the second gap comes from shuffled falling below base. The two gains answer different questions.</p></details>
+<details><summary>Check one example</summary><p>Base 0.30, aligned 0.32 and shuffled 0.28 give gains of 0.02 and 0.04. Half the second gap comes from shuffled falling below base. How much did using the wrong map cost?</p></details>
 <p><a href="#prediction">Write your prediction</a></p>
 <div class="report-row">
   <label for="prediction">Before you look</label>
   <p id="prediction-hint">Which two methods will you subtract first? What must be true of the dates and seeds in a pair?</p>
   <textarea id="prediction" name="prediction" rows="3" aria-describedby="prediction-hint"></textarea>
 </div>
-<p class="saved" role="status">Notes stay in this browser. Export a copy before switching devices.</p>
+<p class="saved" role="status">Notes save in this browser.</p>
 </section>
 <section id="class" class="phase">
 <p class="eyebrow">RESEARCH MEETING · 30 MIN</p>
@@ -68,7 +69,7 @@
 <figure id="demo" class="demo">
 <figcaption id="origin">Practice example · Generated for this exercise</figcaption>
 <details id="case-file"><summary>Use the course cases from your student folder</summary>
-<p>Choose <code>cases.json</code> from the English lab pack. The browser reads it locally for this page. Reopen it after a reload. The built-in practice examples use invented values.</p>
+<p>Open <code>cases.json</code> from your student folder. The file stays on your device. Reloading the page restores the practice example.</p>
 <label>Local case file <input type="file" accept=".json" id="case"></label>
 <p id="message" role="status"></p><button id="reset" type="button">Return to practice</button></details>
 <div id="controls"></div>
@@ -78,6 +79,7 @@
 
 <noscript>Enable JavaScript to use the viewer and save your notes.</noscript>
 </figure>
+<p>Under the bars, compare the two runs in the first fold. Each row uses the same seed across all three models. Cover the difference column with your hand, subtract the two AP values yourself and then average your two answers. Match that mean to the first bar. The table follows your choices.</p>
 <h3>15–20 min · Hold the input count fixed</h3>
 <p>Restore aligned on the left. Replace base with shuffled. Find a fold where the magnitude changes. Is the shuffled method better or worse than base in that fold? Verify by directly subtracting the two.</p>
 <h3>20–25 min · Read across folds</h3>
@@ -88,13 +90,14 @@
 <section id="post" class="phase">
 <p class="eyebrow">POST-READING · 120–150 MIN</p>
 <h2>How much credit belongs to alignment?</h2>
-<p>Allow 120 minutes for the linked reading, diagrams and calculations. The last investigation adds 30 minutes. Set aside separate time for the lab.</p>
+
 <h3>Follow a shuffled example <small>40 min</small></h3>
 <p>Trace one eight-day event through the training notebook. Its original layers and targets stay together. The extra layers move as a block from a different event in the same year. Draw arrows for three events in a cycle. Why would a completely random permutation sometimes leave an event paired with itself?</p>
-<p>Keeping the year preserves part of the observation environment. It does not guarantee the same weather, local season or cloud cover. Think of one feature of the donor event a model could still exploit. Read <a href="../lessons.html#w4-conf">Spot the extra change</a> and add a row to your design for a stricter control. What new difficulty would it introduce?</p>
+<p>Two fires in the same year can differ in weather, season and cloud cover. Which clues in the donor maps might still help the model? Read <a href="../lessons.html#w4-conf">Spot the extra change</a> and add a row to your design for a stricter control. What new difficulty would it introduce?</p>
+<p><strong>From eight days to one score.</strong> Each seed trains one copy of each model. At evaluation, pool the eligible pixels across the test images for that fold to get one AP per model. The seed gives you another run of the same comparison. The fold determines which fires appear on the test.</p>
 <h3>Average in the right order <small>40 min</small></h3>
 <p>A pair of seeds gives gains 0.02 and 0.04 on the first fold. Another pair gives 0.05 and 0.03 on the second. Compute each fold mean, then average the two means. Copy the first fold five more times and average every row. Did you create five new tests?</p>
-<p>For each of the six folds in the analysis notebook, compute the two seed differences before taking the mean. Compare your answer to the interactive bars with the local case file open. Then read the larger twelve-fold comparison. Identify which methods are present there. A wider evaluation of one contrast cannot supply a missing method for a different contrast.</p>
+<p>For each of the six folds in the analysis notebook, compute the two seed differences before taking the mean. Compare your answer to the interactive bars with the local case file open. Then read the larger twelve-fold comparison. Identify which methods are present there. Which column would you need to compare Aligned with Shuffled on the other six folds?</p>
 <h3>Treat uncertainty as part of the result <small>40 min</small></h3>
 <p>An interval built from variation across folds depends on what counts as a new observation. The lab prints a nominal 95% interval using the fold means. If the same test year appears in several splits, hard conditions in that year affect multiple rows together. The rows may carry less independent information than their count suggests.</p>
 <p>Draw a number line and mark zero. Copy the interval for aligned minus shuffled. Write what the observed sign says and what the interval leaves plausible. Pick one fold with a small gap. Would collecting another random seed or evaluating another year tell you more about the uncertainty you care about?</p>
@@ -104,31 +107,33 @@
 <section id="practice" class="phase">
 <p class="eyebrow">RESEARCH LAB · 50–75 MIN</p>
 <h2>Build a paired plot</h2>
-<p>Use <code>lesson-5.ipynb</code> and <code>wildfire-mini.npz</code> from your student folder. Keep the original files together. Start with <code>reference = "base"</code>.</p>
-<p>Set reference to "base", then "shuffled". Hand-check both seed differences in one fold. Save the paired plot, label the subtraction and write separate conclusions about adding observations and aligning them. Explain why the twelve-fold table answers only one of those questions.</p>
+<p>Use <code>lesson-5.ipynb</code> and <code>wildfire-mini.npz</code> from your student folder. Start with <code>reference = "base"</code>.</p>
+<p>Run the first score table. For one fold, compute Aligned − Base separately for seeds 0 and 1. Average the two differences. Run the plot cell to check your work. Change <code>reference</code> to <code>"shuffled"</code> and repeat for that fold. Save both plots and give each a one-sentence interpretation. In the twelve-fold table, which contrast can you still check?</p>
 <details><summary>Run the analysis in Jupyter or Colab</summary>
-<p>In Jupyter, open the notebook in the labs folder. For <a href="https://colab.research.google.com/">Colab</a>, use File → Upload notebook, then select the small NPZ file when prompted. Use a CPU runtime. Run the cells in order and save each plot before changing a setting.</p>
-<p>Without the pack, use the <a href="#demo">practice viewer</a> twice. Record what changed and what stayed fixed. Label the result as a practice example and keep the case question open.</p>
+<p>In Jupyter, open the notebook in <code>labs</code>. In <a href="https://colab.research.google.com/">Colab</a>, choose File → Upload notebook. Run the cells in order on a CPU and select the NPZ file when prompted.</p>
+
 </details>
 <div class="report-row">
   <label for="plan">My experiment</label>
-  <p id="plan-hint">What will you change first? Which comparison stays fixed? What outcome would change your mind?</p>
+  <p id="plan-hint">Which comparison tests whether a satellite map came from the right fire?</p>
   <textarea id="plan" name="plan" rows="3" aria-describedby="plan-hint"></textarea>
 </div>
-<h3>Train with a donor event</h3>
+<p><a href="#report">Prepare your 10-minute update →</a></p>
+<details class="extension"><summary>Optional training · Train with a donor event</summary>
 <p>Compare base, aligned and same-year shuffled training. Check that the donor ID always changes. Keep the validation split and training budget fixed. Record paired gains for each seed you ran.</p>
-<p class="key">Training extension · <code>train-5.ipynb</code> · Allow about 3 GPU hours for the planned run. Start in quick mode. The larger <code>wildfire-train-v1.h5</code> file is supplied separately. See the training guide in your student folder.</p>
+<p class="key"><code>train-5.ipynb</code> · Allow about 3 GPU hours for the planned run. Start in quick mode. The larger <code>wildfire-train-v1.h5</code> file is supplied separately. See the training guide in your student folder.</p>
 <div class="report-row">
   <label for="run">Training log</label>
   <p id="run-hint">Record the run name, seed, epoch, validation score and one question raised by the plot.</p>
   <textarea id="run" name="run" rows="3" aria-describedby="run-hint"></textarea>
 </div>
+</details>
 </section>
 <section id="report" class="phase">
 <p class="eyebrow">WEEKLY RESEARCH UPDATE · 10 MIN</p>
 <h2>Prepare next week’s update</h2>
-<p>Start with the figure you want to discuss. If a run stopped early, show the last useful output, what you checked and where you need help.</p>
-<details><summary>One way to begin</summary><p>“I expected the gap against shuffled to measure the whole benefit of the new maps. When I compared shuffled with base, I found a second effect. A wrong map could make the task harder.”</p></details>
+<p>Pick one fold. Work through both seeds, then show how that fold compares with the other five.</p>
+<details><summary>Example opening</summary><p>“In the practice example, Aligned beat Shuffled by 0.04. It beat Base by 0.02. Half that first gap came from giving the model a map of the wrong fire.”</p></details>
 <form id="weekly-update" autocomplete="off">
 <div class="report-row">
   <label for="question">Research question</label><small>1 min</small>
@@ -162,7 +167,7 @@
 </div>
 <div class="report-actions"><button type="button" id="export">Download this week’s notes</button>
 <button type="button" id="all">Download all weeks</button></div>
-<p class="saved" role="status">Notes stay in this browser. Export a copy before switching devices.</p>
+<p class="saved" role="status">Notes save in this browser.</p>
 </form></section>
 <footer><a href="lesson-4.html">← A second view</a><a href="lesson-6.html">Disputed labels →</a></footer>
 </main></div>

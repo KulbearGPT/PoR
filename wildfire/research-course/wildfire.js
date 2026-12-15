@@ -31,8 +31,10 @@
       if (i !== week && (!all || !data.title)) continue;
       lines.push(`Week ${i} · ${data.title || document.querySelector('h1').textContent}`);
       for (const source of ['practice','cases']) {
-        if (data[source]) lines.push(`${source} · row ${data[source][0]}, column ${data[source][1]}`);
+        if (data['observation-'+source]) lines.push(source+' · kept for week four · '+data['observation-'+source]);
+        else if(data[source]) lines.push(source+' · last cell '+data[source].join(', '));
       }
+      if (data.rule) lines.push(describeRule(data.rule));
       for (const field of fields) {
         const v = data[field.id];
         lines.push('', v?.label || field.labels[0].textContent, v?.value || '');
@@ -101,9 +103,18 @@
       maxdiff:0};
   }
   const example = practice();
+  // Illustrative margins for the practice table. The case file supplies measured bounds.
+  example.lower=example.outage.map(v=>missingRows(v));
+  function missingRows(v) {
+    return [v[0][1], ...v[1], ...v[2]].map((x,i)=>x===0?0:x-.003-(i%3)*.002);
+  }
+  example.gainLower=example.outage.map(v=>mean([v[0][0],v[0][2],v[0][3]])-.008);
   let data=example;
   const source = () => data===example ? 'practice' : 'cases';
-  const initial = () => (week===4 ? loadNotes(1) : notes)[source()] || [58,65];
+  function initial() {
+    const first = week===4 ? loadNotes(1) : notes;
+    return first['pin-'+source()] || first[source()] || [58,65];
+  }
   let point = initial();
   function validate(input) {
     function sameShape(a,b) {
@@ -112,6 +123,13 @@
       return Number.isFinite(a);
     }
     if (input?.format!=='wildfire-lab-1' || !sameShape(input,example)) throw Error('case format');
+    const optional={
+      paired:seq(3,()=>seq(6,()=>[0,0])), evidence:seq(4,()=>seq(3136,()=>0)),
+      lower:seq(5,()=>seq(9,()=>0)), gainLower:seq(5,()=>0)
+    };
+    for(const [k,shape] of Object.entries(optional)) {
+      if(k in input && !sameShape(input[k],shape)) throw Error('Invalid '+k);
+    }
     for (const m of input.maps) {
       if (!Number.isInteger(m.event) || !/^\d{4}-\d\d-\d\d$/.test(String(m.day))) throw Error('event');
     }
@@ -198,7 +216,175 @@
       if (d) {e.preventDefault();choose(y+d[0],x+d[1]);}
     };
   }
+  function table(title, headings, rows) {
+    const table = document.createElement('table');
+    table.createCaption().textContent = title;
+    const header = table.createTHead().insertRow();
+    const body = table.createTBody();
+    function cell(parent, value, scope) {
+      const el = document.createElement(scope ? 'th' : 'td');
+      if (scope) el.scope = scope;
+      el.textContent = value;
+      parent.append(el);
+    }
+    headings.forEach(value => cell(header, value, 'col'));
+    rows.forEach(values => {
+      const row = body.insertRow();
+      values.forEach((value,i) => cell(row, value, i===0?'row':''));
+    });
+    const holder = document.createElement('div');
+    holder.className = 'readings';
+    holder.append(table);
+    return holder;
+  }
+  const missing = [[0,1], ...seq(4,i=>[1,i]), ...seq(4,i=>[2,i])];
+  const outages = ['Archive gap','All extras off','Other VIIRS off'];
+  const available = v => mean([v[0][0], v[0][2], v[0][3]]);
+  const ap = v => (v>0?'+':'')+v.toFixed(5);
+  const rowName = ([c,p]) => `${outages[c]} · ${years[p]}`;
+  const describeRule = rule => `Loss limit ${rule.loss}, gain target ${rule.gain}, ${rule.metric} of nine`;
+  const policy = $('policy');
+  if (policy) {
+    const prior = loadNotes(7).rule;
+    const rule = notes.rule || prior || {loss:.005,gain:.010,metric:'worst'};
+    policy.innerHTML = `<fieldset><legend>${week===7?'My week-seven rule':'Revisit my rule'}</legend>
+      <label>Largest loss <input type="number" id="loss" min="0" max="1" step="any" required></label>
+      <label>Minimum gain <input type="number" id="gain" min="0" max="1" step="any" required></label>
+      <label>Judge by <select id="metric"><option value="worst">Worst of nine</option><option value="mean">Mean of nine</option></select></label>
+      <button type="button" id="apply-rule">${week===7?'Save my rule':'Test this rule'}</button>
+      <output id="policy-note"></output></fieldset>`;
+    function fill(r) {
+      for(const id of ['loss','gain','metric']) $(id).value = r[id];
+    }
+    fill(rule);
+    policy.addEventListener('input', audit);
+    $('policy-note').textContent = notes.rule ? 'Saved here · '+describeRule(rule) :
+      prior ? 'From week seven · '+describeRule(prior) : 'Example only. Choose your own limits in AP units.';
+    if (week===8 && prior) {
+      const restore = document.createElement('button');
+      restore.textContent = 'Use week-seven rule';
+      restore.onclick = () => {fill(prior);$('apply-rule').click();};
+      $('policy-note').before(restore);
+    }
+    $('apply-rule').onclick = () => {
+      if (!$('loss').reportValidity() || !$('gain').reportValidity()) return;
+      notes.rule = {loss:$('loss').valueAsNumber,gain:$('gain').valueAsNumber,metric:$('metric').value};
+      save();
+      $('policy-note').textContent = 'Applied · '+describeRule(notes.rule);
+      render();
+    };
+    if(week===8) {
+      const select = document.createElement('select');
+      select.id = 'review-model';
+      method.forEach((name, i) => select.add(new Option(name, i)));
+      select.value='4';
+      select.onchange = render;
+      const label=document.createElement('label');
+      label.append('Compare with baseline ',select);
+      $('audit').before(label);
+    }
+  }
+  function audit() {
+    const index = week===7?state.candidate:Number($('review-model').value);
+    const outlet = week===7?$('evidence-panel'):$('audit');
+    const rule = notes.rule || loadNotes(7).rule || {loss:.005,gain:.01,metric:'worst'};
+    const v=data.outage[index];
+    const gaps=missing.map(([c,p])=>v[c][p]);
+    const gain=available(v);
+    const metric=rule.metric==='mean'?mean(gaps):Math.min(...gaps);
+    const decision=(metric >= -rule.loss && gain >= rule.gain);
+    function line(t) {
+      const p=document.createElement('p');
+      p.textContent=t;outlet.append(p);
+    }
+    outlet.replaceChildren();
+    if ($('loss').valueAsNumber!==rule.loss || $('gain').valueAsNumber!==rule.gain || $('metric').value!==rule.metric) {
+      line(week===7?'Select “Save my rule” to check the new limits.':'Select “Test this rule” to update the comparison.');
+      return;
+    }
+    if (week===7 && !notes.rule) {
+      line('Choose and save a rule above to test the nine differences.');
+      return;
+    }
+    line(`${data===example?'Practice':'Local cases'} · ${method[index]}${week===7?' · '+describeRule(rule):''}`);
+    const weakest = missing[gaps.indexOf(Math.min(...gaps))];
+    const label = rule.metric==='mean'?'Mean AP gap':'Worst AP gap ('+rowName(weakest)+')';
+    line(`${label} ${ap(metric)} · Gain ${ap(gain)}. ${decision?'Both targets met.':[metric < -rule.loss?'Loss exceeds your limit.':'',gain < rule.gain?'Gain falls short.':''].filter(Boolean).join(' ')}`);
+    if(rule.metric==='mean') line('Lowest AP gap · '+rowName(weakest)+' · '+ap(Math.min(...gaps)));
+    if(week===7) return;
+    const bounds = data.lower?.[index], gainBound = data.gainLower?.[index];
+    if(!bounds || gainBound===undefined) {
+      line('This older case file has no confidence bounds. Open the updated cases.json or use the week-eight notebook.');
+      return;
+    }
+    outlet.append(table('AP compared with baseline · Each lower bound must reach '+ap(-rule.loss),
+      ['Outage and period','AP gap','Lower bound','Met limit?'],
+      missing.map((row,j)=>[rowName(row),ap(gaps[j]),ap(bounds[j]),bounds[j]>=-rule.loss?'Yes':'No'])));
+    const low=Math.min(...bounds);
+    line(`Lowest bound · ${rowName(missing[bounds.indexOf(low)])} · ${ap(low)}. Gain bound ${ap(gainBound)}.`);
+    line(`${bounds.filter(b=>b>=-rule.loss).length}/9 bounds meet the loss limit. The gain bound ${gainBound>=rule.gain?'meets':'falls short of'} your target. Decisions use unrounded values.`);
+  }
+  function inspectCell(s,m,index,track) {
+    const panel=$('evidence-panel');
+    const [r,c,h,w]=m.box;
+    if (week===4) {
+      panel.append(table(`Fixed window · row ${r+m.r}, column ${c+m.c} · ${h} × ${w}`,['Baseline mean','Stacked mean','Next-day fraction'],[
+        ['baseline','concat','label'].map(k=>k==='label' && s.forecast!==2?'Reveal tomorrow':mean(m[k].filter((v,j)=>j%56>=c&&j%56<c+w&&Math.floor(j/56)>=r&&Math.floor(j/56)<r+h)).toFixed(4))
+      ]));
+      if (track) {
+        const p=document.createElement('p');
+        p.textContent='Crosshair · One cell. The window above matches my_center = None.';
+        panel.append(p);
+      }
+      return;
+    }
+    const row = [point.join(', '),m.fire[index],s.forecast?m.baseline[index].toFixed(3):'Select Score',s.forecast===2?m.label[index]:'Select Tomorrow'];
+    panel.append(table('Selected cell',['Row, col','Today','Score','Tomorrow'],[row]));
+    const chosen=notes['pin-'+source()];
+    const button=document.createElement('button');
+    button.textContent='Keep for week four';
+    button.onclick=()=>{
+      notes['pin-'+source()]=point.slice();
+      notes['observation-'+source()]=[m.event||'Practice',m.day||'',...row].join(' · ');
+      save();
+      render();
+      $('evidence-panel').querySelector('button').focus({preventScroll:true});
+    };
+    const kept=document.createElement('span');
+    kept.textContent=chosen ? ` Kept ${source()} cell (${chosen.join(', ')}).`:'';
+    panel.append(button,kept);
+  }
+
+  function pairedTable(s,names) {
+    const raw=data.paired;
+    if(!raw && data!==example) return;
+    const scores = raw ? raw.map(a=>a[0]) : data.scores.map((a,i)=>[a[0]-.004*(i+1),a[0]+.004*(i+1)]);
+    const rows=[0,1].map(seed=>[seed,...scores.map(a=>a[seed].toFixed(5)),ap(scores[s.top][seed]-scores[s.ref][seed])]);
+    $('evidence-panel').append(table(`Fold ${data.folds[0]} · ${names[s.top]} − ${names[s.ref]}`,['Seed',...names,'Gap'],rows));
+  }
+
+  function inspectFlag(s,gone) {
+    if(s.mask!==2) return;
+    const m=data.maps[1];
+    const j=gone.indexOf(2);
+    if (j<0) return;
+    const row=m.r+Math.floor(j/56),col=m.c+j%56;
+    const flags=data===example?[0,1,0,1]:data.evidence?.map(e=>e[j]);
+    if(!flags) return;
+    for (const canvas of display.querySelectorAll('canvas')) {
+      const ctx=canvas.getContext('2d');
+      ctx.strokeStyle='#30ffdd';ctx.lineWidth=3;
+      ctx.strokeRect(j%56*8-2,Math.floor(j/56)*8-2,12,12);
+    }
+    const items=['Other VIIRS at this cell','VIIRS within one cell','MODIS within one cell','Cloud'];
+    $('evidence-panel').append(table(`Cyan square · Row ${row}, column ${col} · Today 1, tomorrow 0`,
+      ['Next-day evidence','Flag'], items.map((label,i)=>[label,flags[i]?'Yes':'No'])));
+  }
+  const panel=document.createElement('div');
+  panel.id='evidence-panel';
+  $('reading').after(panel);
   function render() {
+    panel.replaceChildren();
     const s=state;
     $('origin').textContent=data===example ? 'Practice example · Illustrative values' : 'Course cases · Local file';
     controls.replaceChildren();display.replaceChildren();
@@ -229,7 +415,8 @@
         const avg=mean(m[target].filter((v,j)=>j%56>=c && j%56<c+w && Math.floor(j/56)>=r && Math.floor(j/56)<r+h));
         result+=`${track?' · ':''}Window ${target==='label'?'positive fraction':'mean'} ${avg.toFixed(3)}`;
       }
-      key='Each view shows 56 × 56 cells. Yellow marks detections or high scores. The dashed line bounds the fixed window. '+(track?'Click a map or use the arrow keys. Coordinates refer to the full grid. ':'')+(first?'Week four reuses the last cell you select.':'Brighter teal means more GOES half-hours with detections (0–48).');
+      inspectCell(s,m,index,track);
+      key='Each view shows 56 × 56 cells. Yellow marks detections or high scores. The dashed line bounds the fixed window. '+(track?'Click a map or use the arrow keys. Coordinates refer to the full grid. ':'')+(first?'Practice and local cases have separate pins.':'Brighter teal means more GOES half-hours with detections (0–48).');
     }
     if(week===2) {
       display.className='cards';
@@ -275,6 +462,7 @@
       const d=data.scores[s.top].map((v,i)=>v-data.scores[s.ref][i]);
       bars(data.folds.map(f=>'Fold '+f),d);
       result=`${names[s.top]} − ${names[s.ref]} · Mean AP difference ${signed(mean(d))}`;
+      pairedTable(s,names);
       key='Each bar compares one split. In the case file each fold averages two paired seeds. Bar lengths scale to the largest absolute difference shown.';
     }
     if(week===6){
@@ -282,6 +470,7 @@
       const gone=data.maps[1].gone;
       map(gone.map(v=>+!!v),56,'Detected today only',null,-1,false,'gone');
       map(gone.map(v=>v>=4-s.mask?2:+!!v),56,'Flagged cells in orange',null,-1,false,'gone');
+      inspectFlag(s,gone);
       const [removed,kept,ap]=data.tests[s.mask];
       result=`Excluded ${removed} · Retained ${kept} · Pooled AP ${ap.toFixed(4)}`;
       key=data===example?'The maps illustrate flag locations. Scores use a separate ten-cell ranking. Hits are at ranks 2, 4, 6 and 9. Strict removes rank 1. Broad also removes ranks 3 and 7.':'The maps show part of the second event. AP pools all three full 128 × 128 windows. Model scores stay fixed.';
@@ -292,9 +481,13 @@
       const v=data.outage[s.candidate][s.outage];
       bars(years,v);
       result=`${method[s.candidate]} − baseline · Worst AP difference ${signed(Math.min(...v))}`;
-      key='Compare printed values across settings. Bars rescale within each view. The other VIIRS was unavailable in 2016–17.';
+      const p=v.indexOf(Math.min(...v));
+      result+=' · '+years[p]+' · Change from its own Archive '+ap(v[p]-data.outage[s.candidate][0][p]);
+      key='The bars rescale. Compare the printed values for the same period. The other VIIRS was unavailable in 2016–17.';
+      audit();
     }
     if(week===8){
+      audit();
       options('gate',['All missing','Extras available']);
       const label=document.createElement('label');
       label.innerHTML=`Correction <input type="range" min="-20" max="20" value="${s.shift}" step="1">`;

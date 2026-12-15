@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="../../med/next-steps/lesson.css">
 <link rel="stylesheet" href="../../med/research-course/research.css">
 <link rel="stylesheet" href="../../med/research-course/study.css">
-<link rel="stylesheet" href="wildfire.css">
-<script src="wildfire.js" defer></script>
+<link rel="stylesheet" href="wildfire.css?v=2">
+<script src="wildfire.js?v=2" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -38,6 +38,7 @@
 <a href="#read">Before class</a><a href="#class">Meeting</a><a href="#post">After class</a><a href="#practice">Lab</a><a href="#report">Report</a>
 </nav>
 <section id="read" class="phase">
+<p class="path-note">For each Foundations reading, stop at the next heading and use Back to return here.</p>
 <p class="eyebrow">PRE-READING · 55 MIN</p>
 <h2>A straight edge in a moving fire</h2>
 <h3>Read a map as a grid of numbers <small>15 min</small></h3>
@@ -45,7 +46,7 @@
 <p>Compare the outline you drew with the four block averages. The model has a harder task than filling each block with one value. It needs enough local information to recover where inside a block the curve passed. Circle one boundary where your coarse drawing loses that detail.</p>
 <h3>Measure a seam <small>30 min</small></h3>
 <p>Write 1, 2, 2, 3, 9, 8, 8, 9 in a row. Take the absolute difference between neighbors. Write each answer in the gap it measures. There are seven gaps. Mark the one between the fourth and fifth cells as a patch boundary. Divide the jump there by the mean jump in the six other gaps.</p>
-<p>Shift the divider one place right, keeping the numbers still. Repeat the calculation. When the ratio changes, what moved? Make a drawing of what you would expect if a seam appeared every four cells. Then draw one sharp diagonal edge that crosses the same grid at many different positions.</p>
+<p>Shift the divider one place right, keeping the numbers still. Repeat the calculation. Which gap counts as a boundary now? Make a drawing of what you would expect if a seam appeared every four cells. Then draw one sharp diagonal edge that crosses the same grid at many different positions.</p>
 <h3>Blind your first judgment <small>10 min</small></h3>
 <p>Look at forecasts A, B and C in the viewer with the grid hidden. Trace two right-angle turns or long straight edges. Predict which map will have the largest ratio on an aligned grid. Record your ranking before you reveal the model names.</p>
 <details><summary>Check the one-dimensional ratio</summary><p>The gaps are 1, 0, 1, 6, 1, 0, 1. The aligned ratio is 6 ÷ (4/6) = 9. Move the divider one place right and the ratio becomes 1 ÷ (9/6), about 0.67.</p></details>
@@ -55,20 +56,20 @@
   <p id="prediction-hint">Which forecast looks most tiled? What change when you slide the grid would weaken your explanation?</p>
   <textarea id="prediction" name="prediction" rows="3" aria-describedby="prediction-hint"></textarea>
 </div>
-<p class="saved" role="status">Notes stay in this browser. Export a copy before switching devices.</p>
+<p class="saved" role="status">Notes save in this browser.</p>
 </section>
 <section id="class" class="phase">
 <p class="eyebrow">RESEARCH MEETING · 30 MIN</p>
 <h2>Move the ruler, keep the image still</h2>
 <p><strong>0–10 min · Your update</strong></p>
-<p>Show last week’s AP bars. Explain one ranking change and one part of the map you still distrust. Tell me what kind of error pooled AP could hide.</p>
+<p>Show last week’s AP bars. Explain one ranking change and one part of the map you still distrust. Which edge would you inspect first?</p>
 <p><a href="lesson-2.html#report">Open last week’s notes</a> · <a href="#prediction">Revisit your prediction</a></p>
 <h3>10–15 min · Find a change by eye</h3>
 <p>Pick one prediction with the grid hidden. Follow the edge through two turns. Point to a second edge four cells away. Is it parallel? Use the copy on the right to check that the overlay itself has not created the impression.</p>
 <figure id="demo" class="demo">
 <figcaption id="origin">Practice example · Generated for this exercise</figcaption>
 <details id="case-file"><summary>Use the course cases from your student folder</summary>
-<p>Choose <code>cases.json</code> from the English lab pack. The browser reads it locally for this page. Reopen it after a reload. The built-in practice examples use invented values.</p>
+<p>Open <code>cases.json</code> from your student folder. The file stays on your device. Reloading the page restores the practice example.</p>
 <label>Local case file <input type="file" accept=".json" id="case"></label>
 <p id="message" role="status"></p><button id="reset" type="button">Return to practice</button></details>
 <div id="controls"></div>
@@ -88,7 +89,7 @@
 <section id="post" class="phase">
 <p class="eyebrow">POST-READING · 120–150 MIN</p>
 <h2>How a model puts the pixels back</h2>
-<p>Allow 120 minutes for the linked reading, diagrams and calculations. The last investigation adds 30 minutes. Set aside separate time for the lab.</p>
+
 <h3>Trace one patch through a model <small>40 min</small></h3>
 <p>In a patch-based model such as Swin, groups of pixels become feature vectors. Windowed attention lets positions exchange information within a neighborhood. Later layers shift those neighborhoods. At the output, the decoder still needs a value for each original pixel. A coarse representation may preserve the presence of a fire while losing its exact edge.</p>
 <p>On your eight-by-eight sketch, draw a second path that carries fine features directly to the decoder. Identify which small bend it could help recover. Read <a href="../lessons.html#w4-branches">Matched controls</a> and specify a comparison that holds the training dates, inputs, evaluation windows and optimizer schedule fixed while adding that path.</p>
@@ -96,6 +97,7 @@
 <p>The analysis notebook takes differences in raw logits. Colors on screen come from the sigmoid. A change from 8 to 9 looks tiny on that scale, while a change from 0 to 1 looks larger. The raw jumps are identical. Write both jumps next to their displayed values. Which measurements belong in the same ratio?</p>
 <p>On a 32-by-32 window there are 31 gaps per row and 31 per column. For offset zero the boundaries fall after cells 4, 8, 12 and so on, counting from one. Count the boundary gaps in both directions. Read the transpose in the jump function. What would a horizontal-only calculation miss? If every interior gap were zero, report the denominator before interpreting the result.</p>
 <h3>Compare appearance with forecasting skill <small>40 min</small></h3>
+<p>A <strong>fold</strong> tells you which fires the researchers used for training and testing. A <strong>seed</strong> sets the random starting point for a run. Match both before subtracting two model scores. You’ll use this same pairing in week five.</p>
 <p>The four paired rows in the notebook each contain a test split and a training seed. Both columns express AP relative to the same reference model. Subtract the original column from the repaired column within each row. The common reference cancels. For practice use −0.030 and −0.012. What fraction of the original gap has closed?</p>
 <p>A smoother picture can hide a missed thin tongue of fire. Make one plot of jump ratio versus grid offset and a separate table of AP changes. State which one tests for seams and which one measures ranking. If one improves and the other gets worse, describe both before choosing a model.</p>
 <details><summary>Check the two calculations</summary><p>Seven boundary positions in each direction give 7 × 32 × 2 = 448 boundary pairs out of 1,984 pairs. The practice AP gain is 0.018, or 60% of a 0.030 deficit.</p></details>
@@ -104,31 +106,34 @@
 <section id="practice" class="phase">
 <p class="eyebrow">RESEARCH LAB · 50–75 MIN</p>
 <h2>Plot all four offsets</h2>
-<p>Use <code>lesson-3.ipynb</code> and <code>wildfire-mini.npz</code> from your student folder. Keep the original files together. Start with <code>phase = 0</code>.</p>
-<p>Use phase = 0, then 1. Save the curves and move the window from rows 48–79 to rows 44–75, leaving the columns unchanged. Compare the strongest peak and the four paired AP gains. Keep the two types of evidence separate.</p>
+<p>Use <code>lesson-3.ipynb</code> and <code>wildfire-mini.npz</code> from your student folder. Start with <code>phase = 0</code>.</p>
+<p>Run the chart twice, first at <code>phase = 0</code> and then at <code>1</code>. The marker moves along the same curve because the chart already contains all four offsets. Next set <code>top = 44</code> in the crop cell and rerun the crop and chart. You’ve moved the window up four rows. Which curve changed most?</p>
+<p>The four AP pairs come from earlier training runs evaluated on whole test splits. Moving the grid or crop changes your local measurements. Those four stored pairs stay fixed.</p>
 <details><summary>Run the analysis in Jupyter or Colab</summary>
-<p>In Jupyter, open the notebook in the labs folder. For <a href="https://colab.research.google.com/">Colab</a>, use File → Upload notebook, then select the small NPZ file when prompted. Use a CPU runtime. Run the cells in order and save each plot before changing a setting.</p>
-<p>Without the pack, use the <a href="#demo">practice viewer</a> twice. Record what changed and what stayed fixed. Label the result as a practice example and keep the case question open.</p>
+<p>In Jupyter, open the notebook in <code>labs</code>. In <a href="https://colab.research.google.com/">Colab</a>, choose File → Upload notebook. Run the cells in order on a CPU and select the NPZ file when prompted.</p>
+
 </details>
 <div class="report-row">
   <label for="plan">My experiment</label>
-  <p id="plan-hint">What will you change first? Which comparison stays fixed? What outcome would change your mind?</p>
+  <p id="plan-hint">Where did you see a seam? Predict its strongest offset before you draw the grid.</p>
   <textarea id="plan" name="plan" rows="3" aria-describedby="plan-hint"></textarea>
 </div>
-<h3>Restore a fine-scale path</h3>
+<p><a href="#report">Prepare your 10-minute update →</a></p>
+<details class="extension"><summary>Optional training · Restore a fine-scale path</summary>
 <p>Train the small Swin models with and without a convolutional detail path. Compare jump ratios for each offset and the validation AP at each model’s selected epoch.</p>
-<p class="key">Training extension · <code>train-3.ipynb</code> · Allow about 3 GPU hours for the planned run. Start in quick mode. The larger <code>wildfire-train-v1.h5</code> file is supplied separately. See the training guide in your student folder.</p>
+<p class="key"><code>train-3.ipynb</code> · Allow about 3 GPU hours for the planned run. Start in quick mode. The larger <code>wildfire-train-v1.h5</code> file is supplied separately. See the training guide in your student folder.</p>
 <div class="report-row">
   <label for="run">Training log</label>
   <p id="run-hint">Record the run name, seed, epoch, validation score and one question raised by the plot.</p>
   <textarea id="run" name="run" rows="3" aria-describedby="run-hint"></textarea>
 </div>
+</details>
 </section>
 <section id="report" class="phase">
 <p class="eyebrow">WEEKLY RESEARCH UPDATE · 10 MIN</p>
 <h2>Prepare next week’s update</h2>
-<p>Start with the figure you want to discuss. If a run stopped early, show the last useful output, what you checked and where you need help.</p>
-<details><summary>One way to begin</summary><p>“I marked an edge before I saw the grid. Sliding the grid changed the ratio even though the image stayed still. My second crop tests whether the same alignment keeps showing up.”</p></details>
+<p>Lay the two crops side by side. Trace the same edge on both and show its peak on the offset plot.</p>
+<details><summary>Example opening</summary><p>“I drew the edge before I turned on the grid. Moving the grid one square changed the ratio. I tried a second crop to see if the peak stayed at the same offset.”</p></details>
 <form id="weekly-update" autocomplete="off">
 <div class="report-row">
   <label for="question">Research question</label><small>1 min</small>
@@ -162,7 +167,7 @@
 </div>
 <div class="report-actions"><button type="button" id="export">Download this week’s notes</button>
 <button type="button" id="all">Download all weeks</button></div>
-<p class="saved" role="status">Notes stay in this browser. Export a copy before switching devices.</p>
+<p class="saved" role="status">Notes save in this browser.</p>
 </form></section>
 <footer><a href="lesson-2.html">← Ranking forecasts</a><a href="lesson-4.html">A second view →</a></footer>
 </main></div>

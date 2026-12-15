@@ -38,3 +38,27 @@ main h3 small { display:inline-block; font-size: .8em; padding-left: .3em; }
   .phases {gap:2px; font-size:clamp(11px,3.1vw,14px);}
   .demo details {padding:8px;}
 }
+
+.path-note,.handoff,#evidence-panel,#audit,#policy {font-size:15px;line-height:1.55}
+.path-note {color:var(--muted);margin-top:0}
+.readings {overflow:auto;margin:14px 0}
+.readings table {margin:0;width:100%;font-size:14px;line-height:1.45;overflow-wrap:normal}
+.readings td,.readings th {padding:8px 6px;text-align:right}
+.readings td:first-child,.readings th:first-child {text-align:left}
+.readings caption {margin-bottom:6px}
+#policy fieldset {display:flex;gap:12px;flex-wrap:wrap;align-items:end;min-width:0;margin:16px 0;padding:14px;border:1px solid var(--line);background:#fffefa}
+#policy legend {font-weight:bold;color:var(--teal)}
+#policy label {display:grid;gap:4px;flex:1 0 125px}
+#policy input,#policy select,#review-model {font:inherit;width:100%;padding:8px;border:1px solid #aabdb5;color:var(--ink);background:white;border-radius:4px}
+#review-model {width:auto;max-width:100%}
+#policy output {width:100%}
+#apply-rule,#evidence-panel button {color:white;background:var(--teal)}
+#evidence-panel span {display:inline-block;padding:4px}
+.interval svg {display:block;width:min(100%,510px);margin:12px auto}
+.extension .report-row {background:var(--paper)}
+@media(max-width:520px){
+ .readings table {font-size:12px}
+ .readings th,.readings td {padding:6px 3px}
+ .readings th {overflow-wrap:normal}
+ #policy input,#policy select,#review-model {font-size:16px}
+}

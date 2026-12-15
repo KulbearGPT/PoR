@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="../../med/next-steps/lesson.css">
 <link rel="stylesheet" href="../../med/research-course/research.css">
 <link rel="stylesheet" href="../../med/research-course/study.css">
-<link rel="stylesheet" href="wildfire.css">
-<script src="wildfire.js" defer></script>
+<link rel="stylesheet" href="wildfire.css?v=2">
+<script src="wildfire.js?v=2" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -38,6 +38,7 @@
 <a href="#read">Before class</a><a href="#class">Meeting</a><a href="#post">After class</a><a href="#practice">Lab</a><a href="#report">Report</a>
 </nav>
 <section id="read" class="phase">
+<p class="path-note">For each Foundations reading, stop at the next heading and use Back to return here.</p>
 <p class="eyebrow">PRE-READING · 45 MIN</p>
 <h2>When zero has two meanings</h2>
 <h3>Read the availability column <small>15 min</small></h3>
@@ -47,7 +48,9 @@
 <p>Keep the original model inputs on the desk. Place cards for the second VIIRS, GOES and MODIS beside them. On the first pass leave all available cards in place. On the second remove every extra group. On the third remove only the second VIIRS. Include each removed group’s availability flag.</p>
 <p>Make a table with a column per test period and one row per condition. In which period might removing the second VIIRS make no difference? Explain why a comparison between two different years would change more than just sensor access.</p>
 <h3>Write your rule early <small>10 min</small></h3>
-<p>Imagine a method gains 0.020 AP when all observations are present and loses 0.012 in the worst outage. Pick the largest loss you would accept and the smallest useful gain. Will you judge a mean, the worst period or both? Sign and date the rule before you reveal the second method.</p>
+<p>Imagine a gain of 0.020 AP with extra sensors and a loss of 0.012 during the worst outage. A tolerance of 0.010 means you accept a drop of at most one hundredth of an AP point on a 0–1 scale. Write it as a positive number. That sets the lower limit at −0.010. Would you reject the model for that one period, or average over the nine checks?</p>
+<div id="policy"></div>
+<p>Choose your rule before opening the bars. The loss limit applies to the nine missing-data comparisons. The gain target applies to the mean over three archive periods with extra observations. We use equal weights within each set. A value exactly on either limit qualifies under your rule.</p>
 <details><summary>Check the input states</summary><p>An observed zero is (value 0, available 1). Missing can be encoded as (value 0, available 0). Removing a sensor that is already absent should leave correctly encoded inputs unchanged.</p></details>
 <p><a href="#prediction">Write your prediction</a></p>
 <div class="report-row">
@@ -55,7 +58,7 @@
   <p id="prediction-hint">What is the largest AP loss you will tolerate? State the conditions that must pass your rule.</p>
   <textarea id="prediction" name="prediction" rows="3" aria-describedby="prediction-hint"></textarea>
 </div>
-<p class="saved" role="status">Notes stay in this browser. Export a copy before switching devices.</p>
+<p class="saved" role="status">Notes save in this browser.</p>
 </section>
 <section id="class" class="phase">
 <p class="eyebrow">RESEARCH MEETING · 30 MIN</p>
@@ -65,10 +68,11 @@
 <p><a href="lesson-6.html#report">Open last week’s notes</a> · <a href="#prediction">Revisit your prediction</a></p>
 <h3>10–15 min · Read one year group</h3>
 <p>Start with Stacked and Archive. Find 2016–17. A bar compares the selected method with the original-input baseline on that period. Which direction represents a loss? Read the actual number before estimating its length.</p>
+<p><strong>What stays in the model?</strong> Stacked feeds the original and extra channels into one network. Frozen fallback keeps a copy of the original model and learns a correction. A switch called a <em>gate</em> blocks that correction when every extra group is absent. The original channels are still available. A single group remaining can keep the gate open.</p>
 <figure id="demo" class="demo">
 <figcaption id="origin">Practice example · Generated for this exercise</figcaption>
 <details id="case-file"><summary>Use the course cases from your student folder</summary>
-<p>Choose <code>cases.json</code> from the English lab pack. The browser reads it locally for this page. Reopen it after a reload. The built-in practice examples use invented values.</p>
+<p>Open <code>cases.json</code> from your student folder. The file stays on your device. Reloading the page restores the practice example.</p>
 <label>Local case file <input type="file" accept=".json" id="case"></label>
 <p id="message" role="status"></p><button id="reset" type="button">Return to practice</button></details>
 <div id="controls"></div>
@@ -88,47 +92,53 @@
 <section id="post" class="phase">
 <p class="eyebrow">POST-READING · 120–150 MIN</p>
 <h2>Which kind of missingness did you test?</h2>
-<p>Allow 120 minutes for the linked reading, diagrams and calculations. The last investigation adds 30 minutes. Set aside separate time for the lab.</p>
+
 <h3>Track who supplied the label <small>40 min</small></h3>
-<p>A satellite name alone cannot tell you whether the input is independent of the reference. Suppose NOAA-20 supplies the official map for a year. Which satellite would count as the other VIIRS that year? Draw a two-column provenance log for each year. Record the source of the official map and the source used as an additional measurement.</p>
-<p>Read the availability plot in the notebook. A fraction near one refers to the selected samples. It does not establish that every place had a cloud-free view. Explain what you would check before comparing availability across years with different fire seasons or different event selection.</p>
+<p>Suppose NOAA-20 supplies the official map for a year. Which satellite would count as the other VIIRS that year? Draw a two-column provenance log for each year. Record the source of the official map and the source used as an additional measurement.</p>
+<p>Read the availability plot in the notebook. A fraction near one refers to the selected samples. A sensor can deliver a file on a cloudy day. Explain what you would check before comparing availability across years with different fire seasons or different event selection.</p>
 <h3>Separate history from simulation <small>40 min</small></h3>
 <p>Natural gaps come with real differences in location, year and observation practice. Simulated outages let you take the very same images and remove a group at evaluation. If a stacked model loses ground on earlier years, make a list of three possible causes. Which one can the controlled removal test directly?</p>
 <p>Read <a href="../lessons.html#w3-aug">Training with hidden inputs</a>. Sensor dropout sometimes hides a complete group during training so that the model gets practice using the remaining channels. Draw a three-bit mask for the three groups. List all eight possible patterns. In the training notebook each group is independently hidden with probability 0.25. Calculate how often all three are deliberately hidden.</p>
 <h3>Read nine checks without losing the denominator <small>40 min</small></h3>
-<p>The archive supplies one test period with a historical absence. The two simulated conditions each cover four periods. Make nine boxes, one for each evaluation. These boxes share test material, so nine checks do not represent nine independent draws. Write your tolerance above the boxes.</p>
-<p>The displayed differences use AP of a candidate minus AP of the original-input model. To measure the effect of an outage on a single candidate within one period, subtract its archive bar from its outage bar. The same baseline cancels. Repeat with another period. When would this subtraction fail to isolate the change?</p>
+<p>The archive supplies one test period with a historical absence. The two simulated conditions each cover four periods. Make nine boxes, one for each evaluation. Connect the boxes that use the same test fires. Write your tolerance above the boxes.</p>
+<p>Each bar shows <strong>candidate AP − baseline AP</strong> within the same period. To measure the effect of turning sensors off, subtract the candidate’s Archive bar from its outage bar for that period. Try it on paper before reading the worked example.</p>
+<details><summary>One period, two different losses</summary>
+<p>Suppose the original model scores 0.400, a stacked model scores 0.430 with its usual inputs and 0.390 when extras disappear. The outage bar is 0.390 − 0.400 = −0.010. The stacked model’s own change is 0.390 − 0.430 = −0.040. The first tells you what you give up relative to the original model. The second measures reliance on extra inputs.</p>
+<p>Now subtract the two bars, −0.010 − (+0.030). You get the same −0.040 because the baseline is identical in both. With different test fires or a different baseline you would lose this cancellation.</p></details>
+<p>Write down the period, the condition and both differences. Bring your rule and the lowest row to <a href="lesson-8.html#decision">week eight</a>. That lesson asks whether the observed gap is precise enough to trust.</p>
 <details><summary>Check the mask calculation</summary><p>The probability of hiding every group is 0.25³ = 1/64. The probability of deliberately hiding none is 0.75³, about 42%. Actual missingness can remove more observations before this experiment begins.</p></details>
 <details><summary>Optional · Compare two selection rules · 30 min</summary><p>Construct four outage differences with a positive average and one loss beyond your limit. Write a recommendation under an average-only rule and another under a worst-period rule. Choose the rule you would keep and explain whose use case it reflects.</p></details>
 </section>
 <section id="practice" class="phase">
 <p class="eyebrow">RESEARCH LAB · 50–75 MIN</p>
 <h2>Save an outage chart</h2>
-<p>Use <code>lesson-7.ipynb</code> and <code>wildfire-mini.npz</code> from your student folder. Keep the original files together. Start with <code>method = 0</code>.</p>
-<p>Start with method = 0. Record the least favorable period, write the rule and then run method = 4. Save both figures. Show one historical and one simulated gap. Name the reference for every reported change.</p>
+<p>Use <code>lesson-7.ipynb</code> and <code>wildfire-mini.npz</code> from your student folder. Start with <code>method = 0</code>.</p>
+<p>In the notebook, copy the three values from <a href="#policy">your rule</a>. Run Stacked (called Concat in the archive), then set <code>method = 4</code> for Frozen fallback. Save both charts. Underline the worst period and the two changes in that row. Report which candidate meets your rule and why.</p>
 <details><summary>Run the analysis in Jupyter or Colab</summary>
-<p>In Jupyter, open the notebook in the labs folder. For <a href="https://colab.research.google.com/">Colab</a>, use File → Upload notebook, then select the small NPZ file when prompted. Use a CPU runtime. Run the cells in order and save each plot before changing a setting.</p>
-<p>Without the pack, use the <a href="#demo">practice viewer</a> twice. Record what changed and what stayed fixed. Label the result as a practice example and keep the case question open.</p>
+<p>In Jupyter, open the notebook in <code>labs</code>. In <a href="https://colab.research.google.com/">Colab</a>, choose File → Upload notebook. Run the cells in order on a CPU and select the NPZ file when prompted.</p>
+
 </details>
 <div class="report-row">
   <label for="plan">My experiment</label>
-  <p id="plan-hint">What will you change first? Which comparison stays fixed? What outcome would change your mind?</p>
+  <p id="plan-hint">Which sensor will you switch off first? Which period will you use for comparison?</p>
   <textarea id="plan" name="plan" rows="3" aria-describedby="plan-hint"></textarea>
 </div>
-<h3>Practice missing inputs</h3>
+<p><a href="#report">Prepare your 10-minute update →</a></p>
+<details class="extension"><summary>Optional training · Practice missing inputs</summary>
 <p>Train stacked models with and without whole-sensor dropout. Compare normal inputs, other VIIRS off and all extras off. State whether the same model wins under all three conditions.</p>
-<p class="key">Training extension · <code>train-7.ipynb</code> · Allow about 3 GPU hours for the planned run. Start in quick mode. The larger <code>wildfire-train-v1.h5</code> file is supplied separately. See the training guide in your student folder.</p>
+<p class="key"><code>train-7.ipynb</code> · Allow about 3 GPU hours for the planned run. Start in quick mode. The larger <code>wildfire-train-v1.h5</code> file is supplied separately. See the training guide in your student folder.</p>
 <div class="report-row">
   <label for="run">Training log</label>
   <p id="run-hint">Record the run name, seed, epoch, validation score and one question raised by the plot.</p>
   <textarea id="run" name="run" rows="3" aria-describedby="run-hint"></textarea>
 </div>
+</details>
 </section>
 <section id="report" class="phase">
 <p class="eyebrow">WEEKLY RESEARCH UPDATE · 10 MIN</p>
 <h2>Prepare next week’s update</h2>
-<p>Start with the figure you want to discuss. If a run stopped early, show the last useful output, what you checked and where you need help.</p>
-<details><summary>One way to begin</summary><p>“The average gain met my target, but I had promised to check the worst period. I kept the test fires fixed and removed a sensor. That comparison changed which method I would choose.”</p></details>
+<p>Put the worst period beside your original limit. Show how the result changes when you switch models.</p>
+<details><summary>Example opening</summary><p>“With my usual inputs I’d choose the stacked model. When I switched off the extra sensors, the worst period cost more than I was willing to lose.”</p></details>
 <form id="weekly-update" autocomplete="off">
 <div class="report-row">
   <label for="question">Research question</label><small>1 min</small>
@@ -142,7 +152,7 @@
 </div>
 <div class="report-row">
   <label for="evidence">What I found</label><small>2 min</small>
-  <p id="evidence-hint">Give an average and a worst-period difference.</p>
+  <p id="evidence-hint">Give your gain target, loss limit and choice of mean or worst case. Which period came closest to changing your decision?</p>
   <textarea id="evidence" name="evidence" rows="3" aria-describedby="evidence-hint"></textarea>
 </div>
 <div class="report-row">
@@ -162,7 +172,7 @@
 </div>
 <div class="report-actions"><button type="button" id="export">Download this week’s notes</button>
 <button type="button" id="all">Download all weeks</button></div>
-<p class="saved" role="status">Notes stay in this browser. Export a copy before switching devices.</p>
+<p class="saved" role="status">Notes save in this browser.</p>
 </form></section>
 <footer><a href="lesson-6.html">← Disputed labels</a><a href="lesson-8.html">Exact fallback →</a></footer>
 </main></div>
