@@ -3,7 +3,7 @@
 #
 # 课前问题：如果只想把心尖一小段的外缘向外推，保持两侧壁和瓣口原样，上一课的三个数能指定这个位置吗？
 #
-# 材料：cases.npz、features.npz、decoder-weights.npz。本地解压后从 labs 目录运行；在 Colab 打开本笔记，出现文件选择框时上传材料。
+# 从课页下载 cases.npz、features.npz、decoder-weights.npz。在本机，把数据和笔记本放在同一目录。在 Colab 打开笔记本，出现文件选择框时选齐这些数据文件。
 #
 # 课前阅读：[DINOv2 论文图 1](https://arxiv.org/pdf/2304.07193#page=2)。DINOv2 看当前帧，提供外观特征；冻结的 ConvLSTM 看截至当前帧的一段视频，给出已有的腔室和心肌预测。试着在图上圈出一段想单独调整的壁。
 
@@ -141,6 +141,9 @@ def observe_both(net, rows):
 with torch.no_grad():
     state, manual, machine = observe_both(paper, [example])
 i = idx[example]
+print("对应的五帧", cache["route"][example])
+print("特征行", example, "→ 病例行", i, "→ 帧号", cases["frame"][i])
+print(f"设备画法的公共宽度 {float(paper.protocol[1].clamp(-2,4).exp().detach()):.2f} mm")
 fig, axs = plt.subplots(1, 3, figsize=(10, 3.5))
 overlay(axs[0], cases["image"][i], state[0][0].cpu().numpy() <= 0, cases["cavity"][i])
 overlay(axs[1], cases["image"][i], manual[0].cpu().numpy() > 0)
@@ -212,6 +215,9 @@ for row, before, after, score0, score1 in zip(test, before_masks, after_masks, b
     plt.tight_layout()
     plt.show()
     print(f"{exam}   {score0:.4f} → {score1:.4f}   差 {score1-score0:+.4f}")
+    added, removed = after & ~before, before & ~after
+    print(f"新增 {added.sum()} 格，其中 {np.sum(added & reference)} 格在设备参考内")
+    print(f"移出 {removed.sum()} 格，其中 {np.sum(removed & ~reference)} 格在设备参考外")
 
 # %% [markdown]
-# 交一张双协议对照，用一段局部轮廓解释为什么同一解剖状态会画出两种心肌带。从三行输出中找出 Dice 变化最小的一例。在这例的第三幅图挑一小段，看青色新增或粉色移出的像素落在哪里，再回到前两幅图核对它和橙色参考的关系。
+# 在第 38 帧上指出两种画法的外缘从哪里分开。从三行输出中找出 Dice 变化最小的一例。在这例的第三幅图挑一小段，看青色新增或粉色移出的像素落在哪里，再回到前两幅图核对它和橙色参考的关系。

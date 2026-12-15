@@ -5,7 +5,7 @@
 #
 # 要判断换一种输出画法有没有帮助，你会圈哪两个格子？它们要共享哪些条件？
 #
-# 从课页下载 cases.npz、features.npz、paired-results.npz。本地从 labs 目录运行；在 Colab 上传本笔记，加载数据时选择这些文件。
+# 从课页下载 cases.npz、features.npz、paired-results.npz。在本机，把数据和笔记本放在同一目录。在 Colab 打开笔记本，出现文件选择框时选齐这些数据文件。
 
 # %% [markdown]
 # 把课前圈出的两个格子写在这里。
@@ -210,8 +210,9 @@ control, treatment = (fit_cell(arm) for arm in pair)
 # %%
 ref = cases["wall"][idx[held]]
 local_delta = np.array([dice(b,y)-dice(a,y) for a,b,y in zip(control,treatment,ref)])
-for e, d in zip(cases["exam"][idx[held]], local_delta):
-    print(e, f"{d:+.4f}")
+print("检查　直接输出　结构化输出　后者减前者")
+for e, a, b, y, delta in zip(cases["exam"][idx[held]], control, treatment, ref, local_delta):
+    print(f"{str(e)[-4:]}　{dice(a,y):.5f}　{dice(b,y):.5f}　{delta:+.5f}")
 print("本次短训平均差", round(local_delta.mean(), 4))
 for j, row in enumerate(held):
     i = idx[row]
@@ -224,7 +225,7 @@ for j, row in enumerate(held):
     plt.show()
 
 # %% [markdown]
-# 先记下这次谁赢，再读完整的配对结果。
+# 写下 fixed 的值和三帧平均差。在完整实验里找到同一列，比较差值的方向和大小。
 
 # %%
 只凭一次我会写 = ""
@@ -242,6 +243,7 @@ def interval(paired):
 def paper_comparison(left, right, budget, other_budget=None):
     a = list(archive["budgets"]).index(budget)
     b = list(archive["budgets"]).index(other_budget or budget)
+    print(f"{budget} 例 {left} 减 {other_budget or budget} 例 {right}")
     differences = archive[left][a] - archive[right][b]
     lo, hi = interval(differences)
     print("六组各自的配对差", np.round(differences.mean(axis=1), 4))
@@ -267,4 +269,4 @@ primary = paper_comparison("structure_fixed","reg_fixed",1)
 print("等效界 ±0.005；整个区间落在界内吗？", np.all(np.abs(interval(primary)) < .005))
 
 # %% [markdown]
-# 交你圈出的两个格子、一次短训的差和六组的差。用同一方向比较另一个监督条件，再决定哪句话可以归给“只换输出”。
+# 把四格表填好。先算 C − A 和 D − B，再算 (D − B) − (C − A)。交互差的区间包含零吗？

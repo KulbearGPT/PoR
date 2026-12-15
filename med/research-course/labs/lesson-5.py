@@ -5,7 +5,7 @@
 #
 # 只给你腔室描线和一把毫米尺，生成的心肌带里，哪条边有医生的依据，哪条边由你指定？
 #
-# 从课页下载 cases.npz、features.npz、paired-results.npz。本地从 labs 目录运行；在 Colab 上传本笔记，加载数据时选择这些文件。
+# 从课页下载 cases.npz、features.npz、paired-results.npz。在本机，把数据和笔记本放在同一目录。在 Colab 打开笔记本，出现文件选择框时选齐这些数据文件。
 
 # %% [markdown]
 # 先把判断写在下一格。后面三张图都取自 CAMUS 的同一帧，先预测把宽度改大时哪条边会移动。
@@ -204,8 +204,9 @@ treatment = fit_cavity_experiment(True)
 # %%
 ref = cases["wall"][idx[held]]
 local_delta = np.array([dice(b,y)-dice(a,y) for a,b,y in zip(control,treatment,ref)])
-for e, d in zip(cases["exam"][idx[held]], local_delta):
-    print(e, f"{d:+.4f}")
+print("检查　原有监督　增加训练带　后者减前者")
+for e, a, b, y, delta in zip(cases["exam"][idx[held]], control, treatment, ref, local_delta):
+    print(f"{str(e)[-4:]}　{dice(a,y):.5f}　{dice(b,y):.5f}　{delta:+.5f}")
 print("本次短训平均差", round(local_delta.mean(), 4))
 for j, row in enumerate(held):
     i = idx[row]
@@ -236,6 +237,7 @@ def interval(paired):
 def paper_comparison(left, right, budget, other_budget=None):
     a = list(archive["budgets"]).index(budget)
     b = list(archive["budgets"]).index(other_budget or budget)
+    print(f"{budget} 例 {left} 减 {other_budget or budget} 例 {right}")
     differences = archive[left][a] - archive[right][b]
     lo, hi = interval(differences)
     print("六组各自的配对差", np.round(differences.mean(axis=1), 4))
@@ -243,6 +245,14 @@ def paper_comparison(left, right, budget, other_budget=None):
     return differences
 
 # %%
+# 固定第 1 个训练组，先在同一检查上减，再沿 24 次检查求平均。
+budget_index = list(archive["budgets"]).index(6)
+before = archive["no_echo_virtual"][budget_index, 0]
+after = archive["joint"][budget_index, 0]
+print("第 1 组　留出检查序号　原有监督　增加训练带　后者减前者")
+for j, (a, b) in enumerate(zip(before, after), 1):
+    print(f"{j:2d}　{a:.5f}　{b:.5f}　{b-a:+.5f}")
+print(f"第 1 组平均差 {(after-before).mean():+.5f}")
 paper_delta = paper_comparison("joint", "no_echo_virtual", 6)
 print("24 次检查中，训练组平均配对差为正的次数", (paper_delta.mean(axis=0) > 0).sum())
 print("短训差减去论文六组平均差", round(local_delta.mean() - paper_delta.mean(), 4))
@@ -251,4 +261,4 @@ for b in [1,3]:
     paper_comparison("joint","no_echo_virtual",b)
 
 # %% [markdown]
-# 交你生成的两条带、短训配对差、论文六组的平均差。六例档只有三个不同的训练种子，六组按预算设计将它们各用两次。指出数据来源和评估规模，重写你的结论。
+# 用前两行核对减法。再比较课堂三帧和论文 24 次检查的平均差。六例档有三个不同的初始化，每个结果在六组里各出现两次。

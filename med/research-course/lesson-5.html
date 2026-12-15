@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
 <title>只有腔室描线，怎么教模型画心肌？ · MED 科研课程</title>
 <link rel="stylesheet" href="../next-steps/lesson.css"><link rel="stylesheet" href="research.css"><link rel="stylesheet" href="experiments.css">
-<link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="study.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -29,7 +29,7 @@
 </nav>
 
 <section id="read" class="phase">
-<p class="eyebrow">Pre-reading · 40 分钟</p>
+<p class="eyebrow">课前阅读 · 40 分钟</p>
 <h2>只有血池描线，哪些误差还能算？</h2>
 
 <h3 id="missing-wall">把上次的四项损失逐项检查 <small>10 分钟</small></h3>
@@ -51,31 +51,31 @@
 </section>
 
 <section id="class" class="phase">
-<p class="eyebrow">In class · 30 分钟</p>
+<p class="eyebrow">课堂讨论 · 30 分钟</p>
 <h2>多给一道训练题，模型学到了什么？</h2>
-<p><strong>前 10 分钟 · 学生先讲</strong>　展示上一课的数据流图。压缩到一张图讲清哪些参数被更新，再用训练差异最小的一例说明你怎样查了一段边界。</p>
+<p><strong>前 10 分钟 · 讲一处轮廓变化</strong>　拿出上周的数据流图，指出训练时更新了哪些参数。在 Dice 变化最小的那例上，找一处粉色像素。它原来在参考内还是参考外？</p>
 <p><a href="lesson-4.html#report">打开上周的汇报提纲</a> · <a href="#prediction">回看课前判断</a></p>
-<p><strong>接下来 15 分钟 · 一起读图</strong>　讲完后，你应该能区分已有标注与规则生成的目标，认出实验中唯一新增的监督，并解释一个平均差的方向。</p>
+<p><strong>接下来 15 分钟 · 隐藏人工外缘</strong>　只看内缘，画出 5 毫米和 12 毫米两条带。模型从这两条带里能学到什么？</p>
 
 <h3 id="observe">10–15 分钟　看一眼被遮住的外缘</h3>
 <p>左图只留腔室描线。先在右图把 5 mm 改成 12 mm，盯住心尖的内缘。等你确定哪一条线留在原处，再揭开人工心肌，沿两侧找一段实际壁厚与固定带不同的地方。</p>
 <figure class="experiment" id="bands"><div class="stage"><div><span>CAMUS 腔室描线</span><img data-side="left" src="images/cavity-lesson5.png" alt="CAMUS 腔室描线" width="256" height="256"></div><div><span>同帧的心肌带</span><img data-side="right" src="images/band5-lesson5.png" alt="同帧的心肌带" width="256" height="256"></div></div><fieldset id="band-choice"><legend>看哪条外缘</legend><div class="options"><button type="button" data-choice="5" aria-pressed="true">向外 5 mm</button><button type="button" data-choice="12" aria-pressed="false">向外 12 mm</button><button type="button" data-choice="manual" aria-pressed="false">揭开人工心肌</button></div></fieldset><figcaption aria-live="polite">patient0004。右图橙虚线为腔室描线，青实线为 5 mm 训练带。</figcaption></figure>
 
 <h3>15–20 分钟　找出两次训练唯一不同的地方</h3>
-<p>课堂里先把六位 CAMUS 训练患者分成两半。前三位保留腔和壁，后三位只把腔交给训练程序。两组都看这六位患者，也都看同一批设备训练图。给前三位生成的训练带，两组照常使用；只有实验组会在后三位的腔室外面也画训练带。新增的监督意味着同一张已有图能多算一项误差，并没有多出三个新患者。</p>
+<p>把六位 CAMUS 训练患者分成两半。前三位保留腔室和心肌标注，后三位只保留腔室。两组模型看到相同的六位患者和同一批设备训练图，也都用前三位的内缘生成训练带。实验组多做一步，用后三位的内缘也生成训练带。</p>
 <p>两组都学前三位的心肌，也都看后三位的腔室。指出哪一组会因为后三位的训练带画错而多承担一项损失。若让另一组连后三位的图都看不到，比较里还会多出什么变化？</p>
 
 <h3 id="interpret">20–25 分钟　只看一次训练，可能会怎样写结论？</h3>
 <p>接下来换成论文的完整实验。课堂里遮住了三位患者的外缘。论文里换用 EchoNet，这批材料本来就只给了腔室描线。</p>
-<p>两组模型都看相同的源域图像，都学习腔室，都收到 CAMUS 生成的带。只让其中一组再利用 EchoNet 腔室生成带。到同一批 EchoXFlow 留出检查上比较，分差才对应这份额外监督。先猜加带后分数会升还是会降。选一次训练配对，读出差值，再展开六组。</p>
+<p>两组都学腔室，也都用 CAMUS 的内缘生成训练带。实验组还用 EchoNet 的内缘生成训练带。两组都在同样的 24 次 EchoXFlow 检查上打分。用「增加训练带」减「原有监督」，你预计差值是正还是负？</p>
 <div class="experiment switches" id="paired"><fieldset id="pair-budget"><legend>训练预算</legend><div class="options"><button type="button" data-choice="0" aria-pressed="false">1 次检查</button><button type="button" data-choice="1" aria-pressed="false">3 次检查</button><button type="button" data-choice="2" aria-pressed="true">6 次检查</button></div></fieldset><div class="readout" aria-live="polite"></div></div>
-
+<details><summary>怎样从一次检查算到第一组的平均差？</summary><p>选「6 次检查」和「训练组 1」。在第 1 次留出检查上，0.72501 − 0.71361 ≈ +0.01140。第 2 次是 0.81923 − 0.82699 ≈ −0.0078。两次的方向相反。Notebook 会列出这一组的 24 行。把每行未舍入的差相加再除以 24，得到约 +0.0043。</p></details>
 <h3>25–30 分钟　定下课后的核查顺序</h3>
 <p>先选好差值方向「加额外训练带减原有监督」。课后先记录课堂短训的三个差，再看完整实验。若符号不同，你准备先检查哪一项训练条件？</p>
 </section>
 
 <section id="post" class="phase">
-<p class="eyebrow">Post-reading · 120–150 分钟</p>
+<p class="eyebrow">课后阅读 · 120–150 分钟</p>
 <h2>从一条合成带到二十四次检查的配对差</h2>
 <p>前 120 分钟包括读原文、看图和动笔复核。最后一道选读题约需 30 分钟。Notebook 实验另计。</p>
 
@@ -88,26 +88,26 @@
 <p>毫米也有来历。课堂 CAMUS 样本存着行、列间距，同样宽五毫米的带在两张图里未必占同样多的格子。正式实验中的 EchoNet 宽度借用了另一批数据的典型间距，因此它指定的是训练用的尺度。要把它解释成某位患者的壁厚，还得知道这段视频的实际间距，并找到相应的外缘。这个区别会跟着我们进入后面的成绩表。</p>
 
 <h3 id="target-check">揭开人工外缘，核对几何假设 <small>30 分钟</small></h3>
-<p>回到 patient0004 的第 17 帧。先不训练，用人工心肌检查我们出的两道题。五毫米带有 1,977 格，其中 1,721 格落在人工心肌里；十二毫米带有 4,876 格，其中 4,347 格落在人工心肌里。想一想，带变宽以后，是只有对的格子变多了吗？用带内总数减去重合数，两次分别多画了 256 和 529 格。十二毫米多盖住了真正的室壁，也在一些地方越过了外缘。</p>
-<p>这幅图有人工参考，因而能算刚才的重合。但是程序在生成两张带时只读了腔室及像素间距。你可以自己核对：在 Notebook 里找到 <code>band</code>，顺着它看到 <code>field</code> 与 <code>support</code> 的来历，再找人工心肌何时第一次出现在那组叠图里。如果生成函数已经偷偷读了外缘，这个遮盖练习就失去了意义。真正只有腔室标注的数据没有最后那张人工图，不能照抄这两个重合数作为它们的准确性。</p>
+<p>回到 patient0004 的第 17 帧。先不训练，用人工心肌检查我们出的两道题。五毫米带有 1,977 格，其中 1,721 格落在人工心肌里；十二毫米带有 4,876 格，其中 4,347 格落在人工心肌里。想一想，带变宽以后，是只有对的格子变多了吗？用带内总数减去重合数，两次分别多画了 256 和 529 格。在图上找出宽带越过人工外缘的那一段。</p>
+<p>在 Notebook 里找到 <code>band</code>，往回查 <code>field</code> 和 <code>support</code>。生成带时用的是腔室掩膜和像素间距。到核对重合格数时才揭开 CAMUS 人工心肌。换到只标了腔室的 EchoNet，哪一步还能做？</p>
 <p>还有一种很实际的查错办法：在同一张图把宽度从五毫米改为十二毫米，同时保持偏移为零、瓣口裁剪相同。原来入带的格子都应保留，只会新增外侧的格子。要是窄带里的一些格子反而消失，先检查两次是否取了不同帧，或把行、列间距颠倒了。通过这个小检验，再拿两种宽度训练，就能把画带程序的问题与模型学习的问题分开查。</p>
-<p>这一帧的人工心肌共 5,022 格。只用人工总数和两次重合数，算出两种宽度各漏了多少格。你还记得第一课里，多画和漏画能不能同时发生吗？</p>
+<p>这一帧的人工心肌共 5,022 格。只用人工总数和两次重合数，算出两种宽度各漏了多少格。哪一种带漏得少，哪一种多画得少？</p>
 <details><summary>手算检查</summary>
 <p>窄带漏掉 5,022 − 1,721 = 3,301 格，宽带漏掉 675 格。宽带减少了漏画，同时增加了多画。要判断另一位患者是否也有这个现象，需要另一幅有人工外缘的图。</p></details>
 
 <h3 id="paired-training">把辅助损失接到同一次训练上 <small>30 分钟</small></h3>
 <p>翻到 Notebook 的 <code>schedule</code>。每步取哪几张图、这一步要求偏移多少、画窄带还是宽带，在两次运行前就已经排好。<code>fit_cavity_experiment(False)</code> 和 <code>fit_cavity_experiment(True)</code> 从同样的初始参数出发，分别训练十八步。若第二组碰巧多看到一张很难的图，末尾两条轮廓的差别就可能来自抽样。把顺序固定后，才能追问多出来的那项监督在这一次运行里改变了什么。</p>
 <figure class="paired"><div class="stage"><div><span>保留原有监督</span><img src="images/lab-5-control.png" width="256" height="256" alt="未给后三位额外训练带时的设备心肌预测"></div><div><span>给后三位也生成带</span><img src="images/lab-5-treatment.png" width="256" height="256" alt="增加训练带后同一帧的设备心肌预测"></div></div><figcaption>课堂短训，检查 5c90 第 38 帧。橙虚线始终是设备参考，青线是短训模型的预测。</figcaption></figure>
-<p>先找一个能在两图上对准的点，例如瓣口端点，再沿同一侧向心尖看。图上难以辨别的微小变化可以留到像素计算。在这次运行里，实验组减对照组的心肌 Dice 差分别为 −0.0010、−0.0012 和 −0.0037；三例平均约 −0.0020。这个差的方向由减法顺序决定。一次训练的结果足够描述「这次加上之后发生了什么」，还不够估计下次换一批检查、另起一组权重后通常会发生什么。</p>
+<p>在两幅图上找到同一个瓣口端点，沿这一侧走到心尖。再看 be94 一行，增加训练带后 Dice 从 0.57415 变成 0.57317，差约 −0.00098。另两行的差约为 −0.00125 和 −0.00367。把三个差相加再除以 3，这次短训平均约 −0.0020。</p>
 <p>打开 <code>if extra_targets</code>。这条分支让后三位图的指定宽度预测也对照合成带计算损失。主任务与额外任务共用一部分参数，所以额外误差可以改变最终的预测。若把这项损失的权重放大十倍，更新方向也可能更受几何题支配。记录一个你预计会改善的部位和一个可能恶化的部位。</p>
 
 <h3>先按检查配对，再看训练之间的差异 <small>35 分钟</small></h3>
 <p>假设一段边界清楚的视频，两组都容易画好；换一段有阴影的视频，两组都掉分。若拿第一组在清楚视频上的成绩减第二组在阴影视频上的成绩，两组方法即使完全相同也能得到一个差。正式实验让两组都画同样的二十四次四腔心检查。对每次检查，先把该有的两份成绩排在同一行，再相减。这样，每个差都回答「面对同一份参考，多给监督的一组改变了多少」。</p>
-<p>一次训练配对可以得到二十四行差；换一组训练取样或初始化，又得到二十四行。网页先让你看一个训练组在二十四次检查上的平均，再展开所有训练组。以六次训练检查档为例，前三组的平均差为 +0.0043、+0.0017、+0.0249。第三组明显更大。如果只挑第三组去写报告，会把偶然有利的一次训练当成典型结果。这里三种初始化按原实验设计各使用两次，六列并不代表六个独立随机种子。</p>
+<p>一个训练组在 24 次检查上得到 24 个差。换一组初始权重，再算 24 个差。选「6 次检查」，前三组的平均差分别为 +0.0043、+0.0017、+0.0249。展开六组，找出重复的三个数。为什么后三组和前三组一样？</p>
 <p>把同一检查上的训练组差值先平均，就有二十四个数。练习接着从这二十四个数里有放回地抽二十四个，算一次平均，重复一万次。某一检查可被重复抽到，也可在这一轮缺席。重抽平均数中间的 95% 给出这里的检查配对区间。六例档平均 +0.0103，区间为 [+0.0033, +0.0172]。它反映更换评估检查带来的波动，仍以已有训练结果为条件。</p>
 <details><summary>为什么六次检查档会出现重复数字？</summary><p>小预算用了六种轮换子集。到六例档，六种取法都包含同样六次检查，论文有三个不同初始化的训练结果。为了与前两档逐组配对，每个结果在表中出现两次。区间按 24 次留出检查成对重抽。</p></details>
-<p>回到课堂的 −0.0020。这里遮住的是 CAMUS 的外缘，只跑十八步，并且只在三次检查各一帧上打分；完整实验额外利用的是 EchoNet 描线，评估也换成了二十四次检查。两次观察都可以如实记录。若想追查方向为什么不同，下一次应固定训练步数、训练来源或评估集中的其余条件，每次有意只换一项。第六课会遇到两个改动同时出现的情形。</p>
-<p>六例档还有一个值得自己查的数。先把训练组平均，回到二十四次检查的个体差，其中十九次为正，其余并没有得到同样的改善。平均数描述的是这一组检查的整体变化。若老师追问「那五次为什么没变好」，下一步应找这些检查的配对叠图和追踪质量，检查错误集中在内膜、外缘还是瓣口。只凭存档里的分数无法定位那一段，也无法断定缺少外缘标注正是原因。</p>
+<p>课堂短训用了 18 步，遮住 CAMUS 外缘，在三次检查上各评一帧。论文用 EchoNet 生成额外训练带，在 24 次检查上评估。要追查平均差为什么从负变正，可以先固定训练步数和评估检查，只换训练带的来源。你还要怎样让两组看到同样的图？</p>
+<p>在六例训练条件下，先对各训练组取平均，24 次留出检查中有 19 次的差为正。想知道其余 5 次出了什么问题，你会调出哪两张图？在图上先看内缘、外缘还是瓣口？</p>
 <p>在<a href="../lessons.html#l4-seeds">随机种子练习</a>里换一次初始化。假如训练过的权重只有一份，就算对留出检查重抽一万次，能否知道重新训练会多变多少？把「换评估检查」和「换训练随机种子」分别写在两个区间的草图上。</p>
 <details><summary>选读 · 30 分钟，把指令和掩膜打乱</summary>
 <p>固定训练图像、目标掩膜总数和宽度取值，只打乱「要求的宽度」与「拿来评分的掩膜」的对应。先写出你预计哪个差会减小，再展开下面的原实验结果。比较「有无额外训练目标」和「配对是否正确」两项问题，各自需要哪两组训练？</p></details>
@@ -115,52 +115,52 @@
 </section>
 
 <section id="practice">
-<p class="eyebrow">Research homework · 实验时间另计</p>
-<h2>在 Colab 动手</h2>
-<p>保留同一帧的 5 mm 与 12 mm 叠图，指出一个会改变归属的位置。然后把短训和完整实验写成两句图注，各注明训练带来自哪里、在哪批检查上评分、哪一组减哪一组。</p><p>在第一组图记下两种宽度的重合格数。再运行两组短训，在 <code>单次结论</code> 先写一句话。最后才读 <code>paper_delta</code>，把课堂三帧和完整实验二十四次检查的结论并排放好。</p>
-<div class="downloads"><a class="primary" download href="labs/lesson-5.ipynb">下载 Notebook</a><a download href="labs/lesson-5.py">Python 源码</a><a download href="data/cases.npz">病例与参考 <small>.npz</small></a><a download href="data/features.npz">冻结特征 <small>.npz</small></a><a download href="data/paired-results.npz">逐检查配对结果 <small>.npz</small></a></div><p>在 <a href="https://colab.research.google.com/">Colab</a> 上传 notebook，运行到加载数据时选中本课的 .npz 文件。短训可使用 Colab GPU；按同一计划把两组都跑完。</p>
+<p class="eyebrow">动手实验 · 时间另计</p>
+<h2>在同一次检查上比较两组训练</h2>
+<p>保留 5 毫米和 12 毫米的两张叠图，标出一个归属改变的像素。运行两组短训，在 <code>单次结论</code> 写下三帧平均差。再读第 1 组的 24 行分数，手算两行，用 <code>paper_delta</code> 核对完整实验的六组平均差。</p>
+<div class="downloads"><a class="primary" download href="labs/lesson-5.ipynb">下载 Notebook</a><a download href="labs/lesson-5.py">Python 源码</a><a download href="data/cases.npz">病例与参考 <small>.npz</small></a><a download href="data/features.npz">冻结特征 <small>.npz</small></a><a download href="data/paired-results.npz">逐检查配对结果 <small>.npz</small></a></div><p>在 <a href="https://colab.research.google.com/">Colab</a> 上传 Notebook。从第一格开始运行，出现文件选择框时选齐本课的 .npz 文件。两组短训可使用同一台 Colab GPU。</p>
 </section>
 
 <section id="report" class="phase">
-<p class="eyebrow">Weekly research update · 10 分钟</p>
-<h2>用两句图注解释相反的方向</h2>
-<p>下次课开始时，用下面六个问题讲这周的实验。如果还有一步没跑通，带上最后一次成功的输出，讲讲你试过哪些办法，还想一起查什么。</p>
-<details><summary>汇报可以怎样开头？</summary>
-<p>「用 CAMUS 遮住外缘做短训，我算到的平均差约为 −0.0020。完整实验换成 EchoNet 的额外监督，六例档平均差为正。两次实验的训练和检验材料都换过，我想先固定其中一项再比较。」</p>
+<p class="eyebrow">下次课汇报 · 10 分钟</p>
+<h2>把短训和完整实验放在一起看</h2>
+<p>给两组实验各写一句图注，注明新增的训练带来自哪里、在哪几次检查上评分、哪一组减哪一组。下节课从这两句图注开始。</p>
+<details><summary>两幅图注分别用哪个平均数？</summary>
+<p>课堂短训用三帧的平均差。完整实验先在同一次检查内平均各训练组的差，再对 24 次检查取平均。翻开第一组的 24 行，哪一行和整组的方向相反？</p>
 </details>
 <form id="weekly-update" autocomplete="off">
 <div class="report-row">
-  <label for="update-question">研究问题 <span lang="en">Research question</span></label>
+  <label for="update-question">研究问题</label>
   <small>1 分钟</small>
   <p id="hint-question">新增的训练带想补哪一项缺失信息？</p>
   <textarea id="update-question" name="question" rows="2" aria-describedby="hint-question"></textarea>
 </div>
 <div class="report-row">
-  <label for="update-method">我做了什么 <span lang="en">What I did</span></label>
+  <label for="update-method">我做了什么</label>
   <small>2 分钟</small>
   <p id="hint-method">列出两组都看见什么，只有实验组多算哪项损失。</p>
   <textarea id="update-method" name="method" rows="2" aria-describedby="hint-method"></textarea>
 </div>
 <div class="report-row">
-  <label for="update-evidence">我看到了什么 <span lang="en">What I found</span></label>
+  <label for="update-evidence">我看到了什么</label>
   <small>2 分钟</small>
   <p id="hint-evidence">保留 5 与 12 毫米叠图，报告短训和完整实验的配对差。</p>
   <textarea id="update-evidence" name="evidence" rows="2" aria-describedby="hint-evidence"></textarea>
 </div>
 <div class="report-row">
-  <label for="update-problem">我遇到的问题 <span lang="en">What surprised me</span></label>
+  <label for="update-problem">我遇到的问题</label>
   <small>2 分钟</small>
-  <p id="hint-problem">哪一个结果和预期不同？</p>
+  <p id="hint-problem">第一组里，哪次检查的差和整组平均差方向相反？</p>
   <textarea id="update-problem" name="problem" rows="2" aria-describedby="hint-problem"></textarea>
 </div>
 <div class="report-row">
-  <label for="update-attempt">我的解释和尝试 <span lang="en">My hypothesis and attempt</span></label>
+  <label for="update-attempt">我的解释和尝试</label>
   <small>2 分钟</small>
   <p id="hint-attempt">你检查过取样顺序、训练来源或评估规模中的哪一项？</p>
   <textarea id="update-attempt" name="attempt" rows="2" aria-describedby="hint-attempt"></textarea>
 </div>
 <div class="report-row">
-  <label for="update-next">下一步和想讨论的问题 <span lang="en">Next step</span></label>
+  <label for="update-next">下一步和想讨论的问题</label>
   <small>1 分钟</small>
   <p id="hint-next">怎样只改变一个条件，检验你最想追查的解释？</p>
   <textarea id="update-next" name="next" rows="2" aria-describedby="hint-next"></textarea>
@@ -176,6 +176,6 @@
 <footer><a href="lesson-4.html">← 上一课</a><a href="lesson-6.html">下一课 · 分开比较两种改动 →</a></footer>
 </main>
 </div>
-<script src="lesson.js"></script><script src="experiments-data.js"></script><script src="experiments.js"></script>
-<script src="study.js"></script>
+<script src="lesson.js"></script><script src="experiments-data.js"></script><script src="experiments.js?v=2"></script>
+<script src="study.js?v=2"></script>
 </body></html>

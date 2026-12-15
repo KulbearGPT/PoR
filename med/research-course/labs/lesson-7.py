@@ -5,7 +5,7 @@
 #
 # 只能标三十帧，你会从一次检查取三十帧，还是从六次检查各取五帧？你想让模型学会哪种变化？
 #
-# 从课页下载 cases.npz、paired-results.npz。本地从 labs 目录运行；在 Colab 上传本笔记，加载数据时选择这些文件。
+# 从课页下载 cases.npz、paired-results.npz。在本机，把数据和笔记本放在同一目录。在 Colab 打开笔记本，出现文件选择框时选齐这些数据文件。
 
 # %% [markdown]
 # 写下同样三十帧要分给几次检查，以及你的理由。
@@ -131,6 +131,9 @@ for b, budget in enumerate(archive["budgets"]):
         if not np.allclose(subsets[members][0],saved,atol=.05):
             print("与论文参数不同：",members,saved.round(3))
 assert len(subsets)==13
+for budget in (1, 3, 6):
+    scores = [score for members, (_, score) in subsets.items() if len(members) == budget]
+    print(f"{budget} 例训练，{len(scores)} 种组合，课堂三帧平均 Dice 范围 {min(scores):.4f} 至 {max(scores):.4f}")
 
 # %% [markdown]
 # 画论文的预算曲线。每条线各点均按相同的 24 次评估检查计算，阴影是按检查重抽样的区间。
@@ -153,10 +156,14 @@ plt.show()
 for b in [1,3,6]:
     print("完整模型 减 三参数标定；训练检查", b)
     paper_comparison("joint","continuous",b)
+print("完整实验，24 次留出检查的平均 Dice")
+for name, k in [("joint", 3), ("joint", 6), ("continuous", 6), ("budget_direct", 6), ("no_virtual", 6)]:
+    pos = list(archive["budgets"]).index(k)
+    print(f"{k} 例 {name}　{archive[name][pos].mean():.5f}")
 print("三例完整模型 减 六例早期直接输出")
 paper_comparison("joint","budget_direct",3,6)
 print("三例完整模型 减 六例同架构无合成")
 paper_comparison("joint","no_virtual",3,6)
 
 # %% [markdown]
-# 交三行标定预算的结果。用“三例的谁，和六例的谁，在什么切面和指标上”这句话写两遍，给两组对照各配一个区间。
+# 从十三次拟合里挑两个单例，比较三帧平均分。换到完整实验，固定三例完整模型，说清两次换了谁和它比较。

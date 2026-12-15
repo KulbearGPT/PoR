@@ -58,12 +58,12 @@ function bands() {
     result.block.forEach((_, j) => select.add(new Option('训练组 ' + (j + 1), j)));
     label.append(select);
     const one = document.createElement('p');
-    const update = () => one.textContent = '这组在 24 次检查上的平均配对差为 ' + signed(result.block[select.selectedIndex], 4) + ' Dice。';
+    const update = () => one.textContent = '增加训练带减原有监督，24 次检查平均 ' + signed(result.block[select.selectedIndex], 4) + ' Dice。';
     select.addEventListener('change', update);
     update();
     const expand = document.createElement('details');
     const toggle = document.createElement('summary');
-    toggle.textContent = '揭开完整六组';
+    toggle.textContent = '查看六组和配对区间';
     const report = document.createElement('p');
     report.textContent = '各组差值依次为 ' + result.block.map(x => signed(x, 4)).join('、') +
       '。六组平均 ' + signed(result.avg, 4) + '，检查配对 95% 区间 [' +
@@ -92,10 +92,19 @@ function factorial() {
       const gap = archive.gaps[name][b];
       return signed(gap.avg, 4) + ' [' + gap.ci.map(x => signed(x, 3)).join(', ') + ']';
     };
-    result.replaceChildren(makeTable('A4C 心肌 Dice ↑，同一批 24 次留出检查',
+    result.replaceChildren(makeTable(archive.budgets[b]+' 次训练检查 · 24 次留出检查 · A4C 心肌 Dice ↑',
       ['输出方式','仅真实标注','加固定宽度带'],
-      [['直接输出',col('reg'),col('reg_fixed')],['结构化输出',col('structure'),col('structure_fixed')],
-       ['两行之差与区间',difference('real'),difference('fixed')]]));
+      [['直接输出','A　'+col('reg'),'B　'+col('reg_fixed')],['结构化输出','C　'+col('structure'),'D　'+col('structure_fixed')],
+       ['结构化减直接输出', 'C − A　'+difference('real'), 'D − B　'+difference('fixed')]]));
+    const check = document.createElement('details');
+    const heading = document.createElement('summary');
+    heading.textContent = '核对两列之差';
+    const explanation = document.createElement('p');
+    const left = archive.gaps.real[b].avg, right = archive.gaps.fixed[b].avg;
+    explanation.textContent = '右列减左列。(' + signed(right,4) + ') − (' + signed(left,4) + ') ≈ ' +
+      signed(right-left,4) + '。用未舍入的数计算，方括号内是每列的配对 95% 区间。';
+    check.append(heading, explanation);
+    result.append(check);
   }
   buttons('factor-budget', b => show(Number(b)));
   show(2);
@@ -119,7 +128,10 @@ function budgets() {
       item.append(img,label);
       gallery.push(item);
     });
-    region.replaceChildren(...gallery);
+    const count = document.createElement('p');
+    count.textContent = gallery.length + ' 次训练检查 × 每次 5 帧 = ' + (gallery.length * 5) + ' 帧' +
+      (size === 2 ? '。六个轮换组都用这六次检查。' : '。');
+    region.replaceChildren(count, ...gallery);
   }
   buttons('train-budget', b => { size = Number(b); update(); });
   select.addEventListener('change',update);
@@ -138,7 +150,18 @@ function compareViews() {
     imageIn(box,'right',view+'-'+method,view+' 的'+names[method]+'与设备参考');
     box.querySelector('figcaption').textContent = archive.exam[v]+' · 第 '+archive.frame[v]+' 帧。橙虚线为设备参考，青实线为'+names[method]+'。';
     const [dice,hd,assd] = archive.values[v][m];
-    panel('scores').querySelector('p').textContent = '本帧 Dice '+dice.toFixed(3)+'，HD95 '+hd.toFixed(2)+' mm，ASSD '+assd.toFixed(2)+' mm。';
+    const details = panel('scores');
+    const prev = details.querySelector('table');
+    if (prev) prev.remove();
+    const first = archive.values[v][archive.methods.indexOf('continuous')];
+    const last = archive.values[v][archive.methods.indexOf('joint')];
+    const rows = ['Dice ↑','HD95 ↓','ASSD ↓'].map((label, k) => {
+      const digits = k ? 2 : 4;
+      return [label, first[k].toFixed(digits), last[k].toFixed(digits), signed(last[k]-first[k],digits)];
+    });
+    details.append(makeTable(view+' 第 '+archive.frame[v]+' 帧 · 学习模型减三参数标定 · 距离单位为毫米',
+      ['指标','标定','学习模型','差值'],rows));
+    panel('scores').querySelector('p').textContent = names[method]+' · Dice '+dice.toFixed(4)+'，HD95 '+hd.toFixed(2)+' mm，ASSD '+assd.toFixed(2)+' mm。';
   }
   buttons('which-view', key => { view = key; show(); });
   buttons('which-method', key => { method = key; show(); });

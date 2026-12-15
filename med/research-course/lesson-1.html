@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../next-steps/lesson.css">
 <link rel="stylesheet" href="research.css">
 <link rel="stylesheet" href="lesson-1.css">
-<link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="study.css?v=2">
 </head>
 <body><a class="skip" href="#main">跳到正文</a>
 <header class="top"><a href="../index.html">MED / 心超分割</a>
@@ -44,9 +44,9 @@
 </nav>
 
 <section id="read" class="phase">
-<p class="eyebrow">Pre-reading · 45 分钟</p>
+<p class="eyebrow">课前阅读 · 45 分钟</p>
 <h2>上课前，先选一段你拿不准的边界</h2>
-<p>准备一张纸，把下面的超声图简略画一遍。读完时，你要能在图上指出血池、心肌和瓣口，解释参考线从哪里来，再提出一个想当面核对的问题。时间包括看图、读英文选段和自己动笔。</p>
+<p>在纸上画出左心室，标出血池、心肌和瓣口。哪一段外缘最难下笔？在那儿打个问号，课上对照两种描线看看。</p>
 
 <h3 id="anatomy">先认出腔、壁和瓣口 <small>10 分钟</small></h3>
 <p>心尖四腔心切面（A4C）是在一张二维图上同时看左右心房、左右心室的视角。这里先找左心室。在本课展示的方向上，可以沿着左心室从上方较尖的一端，一路看到下方通向左心房的开口。尖的那端是心尖，另一端的二尖瓣位于心房和心室之间。找左心室时，可以先找血液所在的暗区，再沿两侧组织往心尖走。屏幕左右是这幅图的方位，描述边界时说「靠近心尖」或「靠近瓣口」，换到另一张图也容易找到同一个部位。</p>
@@ -73,7 +73,7 @@
 <li><strong>EchoXFlow</strong>　在数据卡里找到 <em>2D LV A4C</em>。看原文第 3.2 节，找出哪个过程让一段视频里的每一帧都有轮廓。<a href="https://huggingface.co/datasets/Ahus-AIM/EchoXFlow#data-types-see-table-3-of-the-paper-for-details">数据卡</a> · <a href="https://arxiv.org/html/2605.05447v1#S3.SS2">Annotations</a></li>
 </ul>
 <details><summary>对照自己的两行笔记</summary>
-<p>CAMUS 的专家在指定时相手工描线，本课比较 ED 或 ES 上的结构。EchoXFlow 的二维心肌轮廓来自斑点追踪（speckle tracking），检查操作者参与创建或调整标注，软件沿时间跟踪图像纹理。一个心动周期里有很多帧参考，不能由此推断医生独立重画了每一帧。</p></details>
+<p>CAMUS 的专家在指定时相手工描线，本课比较 ED 或 ES 上的结构。EchoXFlow 的二维心肌轮廓来自斑点追踪（speckle tracking），检查操作者参与创建或调整标注，软件沿时间跟踪图像纹理。相邻帧的轮廓因此常常沿用同一次描线的选择。</p></details>
 
 <h3>从一条线到一片区域 <small>10 分钟</small></h3>
 <p>在刚才的草图上加一层方格。第一遍，给血池内的格子涂色。第二遍，只涂内外缘之间的心肌。每格用 1 表示选中，0 表示其余位置，这就是这个结构的二值掩膜（mask）。给每个像素决定类别的任务叫图像分割（segmentation）。</p>
@@ -86,15 +86,15 @@
 </textarea><span class="saved" role="status"></span>
 </div>
 
-<p class="handoff">课前读到这里。带上草图和两行来源笔记，开场时先说说你最拿不准的一段。</p>
+<p class="handoff">带上草图和两行来源笔记。上课先指给老师看，你在哪儿打了问号？</p>
 </section>
 
 <section id="class" class="phase">
-<p class="eyebrow">In class · 30 分钟</p>
+<p class="eyebrow">课堂讨论 · 30 分钟</p>
 <h2>把你的判断放回第 38 帧</h2>
-<p><strong>前 10 分钟 · 学生先讲</strong>　用 3 分钟指图，说明血池在哪儿、你怎么找瓣口。再用 4 分钟讲两套参考是怎样画出来的。最后 3 分钟说出你的预测和疑问，指一指你想核对的那段壁。第一次见面用今天的预习作汇报。</p>
+<p><strong>前 10 分钟 · 讲你的草图</strong>　用 3 分钟指出血池和瓣口，4 分钟对照两套参考的来源，最后 3 分钟解释你对那段边界的判断。若有两种画法都说得通，就都画出来。</p>
 <p><a href="#prediction">回看课前判断</a> · <a href="#anatomy">回看解剖标记</a></p>
-<p><strong>接下来 15 分钟 · 一起读图</strong>　讲完后，你应该能在图上分清内外缘，说清橙线的来源，并用一个算例解释心肌 Dice 为什么对位移更敏感。</p>
+<p><strong>接下来 15 分钟 · 看第 38 帧</strong>　把预测往右挪一格，心室腔和心肌的分数会掉得一样多吗？</p>
 <h3>10–15 分钟　先找内缘，再找外缘</h3>
 <p>先在下图只看心室腔，沿青线从图右侧中段走到心尖。切换到「心肌」，内侧那条线还在原来的位置吗？找到多出来的外缘，指着它说出模型把哪一片组织算进了壁里。</p>
 <div id="observe">
@@ -157,11 +157,11 @@
 <details><summary>核对手算和第 38 帧的读数</summary>
 <p>右移一格，五格剩四格重合，Dice 为 0.80。两格只剩一格重合，Dice 为 0.50。相同的位移占窄带的比例更大。第 38 帧上，腔室 Dice 为 0.902，心肌为 0.723。十格算例能解释窄带为什么敏感，实际偏差在哪儿要看叠图。</p></details>
 <h3>25–30 分钟　下一步，先固定哪条边？</h3>
-<p>在第 38 帧的心尖，设备的橙线比模型的青线更靠近扇形顶端。如果把整条心肌带加宽，心尖内缘的位置会变吗？一起选定一个观点，用课后的像素计数和另一张图去检验。下次汇报时带上这一步的结果，或实验卡住的位置。</p>
+<p>第 38 帧的心尖处，设备橙线比模型青线更靠近扇形顶端。如果只把外缘往外推，内缘会怎样？在图上圈出一处偏差，课后用像素计数检验你的猜测。</p>
 </section>
 
 <section id="post" class="phase">
-<p class="eyebrow">Post-reading · 90–120 分钟</p>
+<p class="eyebrow">课后阅读 · 90–120 分钟</p>
 <h2>心肌总面积更大，还会漏掉一段壁吗？</h2>
 <p>先用 90 分钟读完下面四段，时间包括读原文、手算和检查自己的解释。还有半小时可以做最后的实验设计题。Notebook 实验另计。</p>
 
@@ -170,7 +170,7 @@
 <p>读入门课「像素级标签」一节，停在下一节全卷积网络之前。回到本课，设想在血池中央扎一个针孔，三张纸在这个位置分别记录了什么？再把针孔移到室壁中央。把答案写成两行。<a href="../lessons.html#l2-mask">入门课 · 像素级标签</a></p>
 <details><summary>为什么模型标签为 2，心肌掩膜却写 1？</summary>
 <p>在练习包的自动标签图里，1 表示腔室，2 表示心肌。取出「标签等于 2」的格子时，条件成立记 1，其余记 0。所以一个被模型判为心肌的点，原始类别是 2，心肌掩膜为 1，腔室掩膜为 0。它在灰度原图里仍只有亮度。参考掩膜要另读，才能知道模型和参考是否同意。</p></details>
-<p>练习包已经把参考和图像配到同一帧。自己做视频项目时，这也是一个要检查的步骤。想象收缩中的心室：把较早时刻的较大轮廓叠到稍晚的图上，线可能整圈跑到腔外。仅凭这样一张叠图，很容易以为模型画得偏窄。先对检查编号和帧号，再讨论模型的误差，顺序会影响你得出的解释。</p>
+<p>先对检查号和帧号。心室收缩时，早一帧的腔室可能比晚一帧大。把早一帧的参考叠到晚一帧的预测上，哪怕模型画得很准，也会显得整圈偏窄。</p>
 
 <h3>两位医生在同一帧上会画出同一条线吗？ <small>25 分钟</small></h3>
 <p>打开 Leclerc 等人的 CAMUS 论文。先读摘要中从 <em>500 patients</em> 到 <em>50 patients</em> 的说明，再在正文搜索 <em>inter-observer</em> 和 <em>intra-observer</em>。在纸上画两列，左列记谁在比较，右列记这项比较能回答什么。<a href="https://arxiv.org/pdf/1908.06948">CAMUS · 论文 PDF</a></p>
@@ -187,7 +187,7 @@
 <details id="read-overlay"><summary>对照一种读图顺序</summary>
 <p>先留在同一次检查，把参考藏起来。盯住原图上的一个位置，例如图右侧中段血池与组织交界的地方。再看预测线是否经过那里。接着揭开参考，只比较这一小段。两条内缘重合、两条外缘分开，与两条内缘已经分开，是两种不同的现象。前一种提示可以试试只改壁厚；后一种即使壁厚合适，也要先把起画的位置找回来。</p>
 <p>如果边界模糊，照实写「在这段灰度过渡里，我分不清外缘该走哪一排像素」。超声图里相邻组织的亮度可能接近，局部亮点也不总是连成完整的界面。你可以先依据相邻两段的走向判断，再把参考打开，看标注者或设备怎样经过这段过渡。预测与参考分开是能从图上观察到的事实；哪条线更符合真实解剖，是另一道需要额外依据的问题。</p>
-<p>现在才换检查。在同一帧上从「心室腔」切到「心肌」，图像内容保持相同，可以比较两种结构。切换到 CAMUS 时，患者、图像和参考来源一起改变。这对例图能帮助你发现一种值得追查的偏差，但靠这两张图，不能把分差归因到标注协议、成像设备或某位患者中的任何一项。若要专门检验协议的作用，理想的补充材料是同一批图按两套规则分别描线。</p>
+<p>在第 38 帧上切换「心室腔」和「心肌」，两次看的是同一幅图。切到 CAMUS，患者、图像和参考来源都换了。如果想单独看描线规则的影响，可以请同一位医生按两套规则各描一遍同一帧，再把两条线叠起来。</p>
 </details>
 
 <h3>从重合数算出多画和漏画 <small>25 分钟</small></h3>
@@ -215,14 +215,14 @@
 </details>
 </section>
 <section id="practice">
-<p class="eyebrow">Research homework · 实验时间另计</p>
+<p class="eyebrow">动手实验 · 时间另计</p>
 <h2>换一帧，检验你的解释
 </h2>
 <p>先用默认的第 38 帧核对课堂读数。然后从练习列出的检查里另选一例，保留它的心室腔和心肌两张叠图。下次汇报打开这组图，指出哪一段对齐、哪一段分开，并注明参考来源。
 </p>
 <div class="downloads"><a class="primary" download href="labs/lesson-1.ipynb">下载 Notebook</a><a download href="labs/lesson-1.py">Python 源码</a><a href="data/cases.npz" download>病例与参考 <small>.npz</small></a>
 </div>
-<p>在 <a href="https://colab.research.google.com/">Colab</a> 的「文件 → 上传笔记本」打开下载的 notebook。运行到加载数据的单元格时，按提示选择本课的 .npz 文件。
+<p>在 <a href="https://colab.research.google.com/">Colab</a> 的「文件 → 上传笔记本」打开下载的 Notebook。从第一格开始运行，出现文件选择框时选齐本课的 .npz 文件。
 </p>
 <h3>在 Notebook 里找到图和分数的来历</h3>
 <p>打开练习后，先找 <code>example</code>。这是数组里的行号。它和检查编号、视频帧号属于三种索引：一行课程数据存的是某次检查的某一帧，行号只负责把原图、预测与参考一起取出来。课上读过的第 38 帧指视频中的时间位置，别直接把 38 当成要填进数组的行号。可选的检查、帧和行号列在第二次读图的代码格前。</p>
@@ -231,48 +231,48 @@
 </section>
 
 <section id="report" class="phase">
-<p class="eyebrow">Weekly research update · 10 分钟</p>
+<p class="eyebrow">下次课汇报 · 10 分钟</p>
 <h2>下次见面，先讲你选的那张图</h2>
-<p>把两张叠图放在旁边。先说这周想弄清什么，接着讲你实际试过的办法。若实验卡住了，带上最后一次成功的输出和出错的位置，说明你已经排查了什么。</p>
-<details><summary>第一课的汇报可以怎样开头？</summary>
-<p>「我原来以为模型把整圈心肌画得太厚。第 38 帧上，预测确实比参考多了 1,261 格。可如果只是外侧多了一圈，参考应该全部被盖住。数完以后，我发现它还漏了 1,152 格。所以我又找了一次检查，想看看偏差从内缘就开始了，还是到外缘才出现。」</p>
-<p>接下来展示你自己选的检查。对着同一段室壁讲哪条线分开、哪条线贴合。如果你怀疑误差来自内缘，下一步可以试试借用设备的内缘，只让程序决定向外画多少。这也是第二课要做的实验。</p>
+<p>把你另选的那次检查的腔室图和心肌图并排放好。指着同一段壁，讲一处多画和一处漏画。如果实验卡住了，从最后一张能画出来的图讲起。</p>
+<details><summary>用第 38 帧核对你的解释</summary>
+<p>预测比参考多了 1,261 格。假如只是外缘均匀多画一圈，预测应该覆盖整片参考心肌，漏画数应为 0。实际漏了 1,152 格。打开你选的图，漏掉的格子靠近内缘还是外缘？</p>
+<p>下节课先固定内缘，看看只改变宽度能纠正哪一部分偏差。</p>
 </details>
 <form id="weekly-update" autocomplete="off">
 <div class="report-row">
-  <label for="update-question">研究问题 <span lang="en">Research question</span></label>
+  <label for="update-question">研究问题</label>
   <small>1 分钟</small>
-  <p id="hint-question">上周想验证什么？当时你预计会看到什么？</p>
+  <p id="hint-question">你在草图上圈了哪一段？原来以为哪条线会偏？</p>
   <textarea id="update-question" name="question" rows="2" aria-describedby="hint-question"></textarea>
 </div>
 <div class="report-row">
-  <label for="update-method">我做了什么 <span lang="en">What I did</span></label>
+  <label for="update-method">我做了什么</label>
   <small>2 分钟</small>
   <p id="hint-method">用了哪次检查、哪一帧？比较时改变了什么，哪些条件相同？</p>
   <textarea id="update-method" name="method" rows="2" aria-describedby="hint-method"></textarea>
 </div>
 <div class="report-row">
-  <label for="update-evidence">我看到了什么 <span lang="en">What I found</span></label>
+  <label for="update-evidence">我看到了什么</label>
   <small>2 分钟</small>
-  <p id="hint-evidence">指着一张图或一行数值说明结果。参考从哪里来？</p>
+  <p id="hint-evidence">选一个结构，给出重合、多画、漏画的格数。橙线是谁画的？</p>
   <textarea id="update-evidence" name="evidence" rows="2" aria-describedby="hint-evidence"></textarea>
 </div>
 <div class="report-row">
-  <label for="update-problem">我遇到的问题 <span lang="en">What surprised me</span></label>
+  <label for="update-problem">我遇到的问题</label>
   <small>2 分钟</small>
   <p id="hint-problem">哪里和预期不同？哪段边界看不清，或哪一步没跑通？</p>
   <textarea id="update-problem" name="problem" rows="2" aria-describedby="hint-problem"></textarea>
 </div>
 <div class="report-row">
-  <label for="update-attempt">我的解释和尝试 <span lang="en">My hypothesis and attempt</span></label>
+  <label for="update-attempt">我的解释和尝试</label>
   <small>2 分钟</small>
-  <p id="hint-attempt">有哪些可能原因？已经试了什么办法？结果支持哪种解释？</p>
+  <p id="hint-attempt">你切到心室腔后，刚才的偏差还在吗？</p>
   <textarea id="update-attempt" name="attempt" rows="2" aria-describedby="hint-attempt"></textarea>
 </div>
 <div class="report-row">
-  <label for="update-next">下一步和想讨论的问题 <span lang="en">Next step</span></label>
+  <label for="update-next">下一步和想讨论的问题</label>
   <small>1 分钟</small>
-  <p id="hint-next">下一次只改什么？什么结果会让你改变想法？想请老师一起判断什么？</p>
+  <p id="hint-next">假设设备给出准确的内缘，你最想再看哪一处？</p>
   <textarea id="update-next" name="next" rows="2" aria-describedby="hint-next"></textarea>
 </div>
 
@@ -293,6 +293,6 @@
 <script src="lesson.js">
 </script>
 <script src="lesson-1.js"></script>
-<script src="study.js"></script>
+<script src="study.js?v=2"></script>
 </body>
 </html>

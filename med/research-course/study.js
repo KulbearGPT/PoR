@@ -34,8 +34,62 @@ report.addEventListener('input', () => {
   }
 });
 
+// Keep the original draft keys so returning students can reopen last week's work.
+function previousNotes(n) {
+  try {
+    const draft = JSON.parse(localStorage.getItem('med-research-course-lesson-'+n+'-weekly-update') || '{}');
+    const prediction = localStorage.getItem('med-research-course-lesson-'+n+'.html');
+    const entries = [];
+    if (prediction?.trim()) entries.push(['课前判断', prediction.trim()]);
+    for (const field of fields) {
+      const value = draft[field.name];
+      if (typeof value === 'string' && value.trim()) {
+        entries.push([field.closest('.report-row').querySelector('label').textContent.trim(),value.trim()]);
+      }
+    }
+    return entries;
+  } catch {
+    return [];
+  }
+}
+
+function showNotes(parent, title, entries) {
+  if (!entries.length) return;
+  const details = document.createElement('details');
+  details.className = 'previous-notes';
+  const summary = document.createElement('summary');
+  summary.textContent = title;
+  details.append(summary);
+  for (const [label, text] of entries) {
+    const line = document.createElement('p');
+    const heading = document.createElement('strong');
+    heading.textContent = label + '　';
+    line.append(heading, text);
+    details.append(line);
+  }
+  parent.after(details);
+}
+
+function refreshNotes() {
+  document.querySelectorAll('.previous-notes').forEach(node => node.remove());
+  const previous = Number(lessonNumber) - 1;
+  if (previous) {
+    showNotes(document.querySelector('#class a[href="#prediction"]').closest('p'),
+      '查看第 '+previous+' 课的笔记', previousNotes(previous));
+  }
+  if (lessonNumber === '8') {
+    const entries = previousNotes(1).filter(([label]) => label === '课前判断' || label === '研究问题');
+    if (entries.length) showNotes(document.querySelector('#report h2'), '回看第一课的问题', entries);
+  }
+}
+refreshNotes();
+window.addEventListener('pageshow', refreshNotes);
+window.addEventListener('storage', refreshNotes);
+
 document.querySelector('#export-update').addEventListener('click', () => {
-  const lines = [`Weekly Research Update · Med 科研课程第 ${lessonNumber} 课`, document.querySelector('h1').textContent.trim(), ''];
+  const lines = [`Med 科研课程第 ${lessonNumber} 课`, document.querySelector('h1').textContent.trim(), ''];
+  const prediction = document.querySelector('#decision').value.trim();
+  if (prediction) lines.push('课前判断', prediction, '');
   for (const field of fields) {
     const row = field.closest('.report-row');
     lines.push(row.querySelector('label').textContent + ' · ' + row.querySelector('small').textContent);

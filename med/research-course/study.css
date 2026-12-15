@@ -66,3 +66,17 @@ main h3 small, .report-row small { font-weight: 500; color: var(--muted); white-
   .phases { position: static; }
   .report-row, .overlap-demo { break-inside: avoid; }
 }
+
+.previous-notes p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.probe-controls { display: flex; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+#scores, #factor .readout { font-variant-numeric: tabular-nums; }
+#scores { overflow-x: auto; }
+#scores table { margin: 8px 0; width: 100%; }
+#scores th, #scores td { white-space: nowrap; }
+#factor td { overflow-wrap: normal; }
+@media (max-width: 600px) {
+  #scores { margin: 0 5px 8px; padding: 8px; }
+  #scores table { font-size: 13px; }
+  #scores th, #scores td, #factor td, #factor th { padding: 6px 3px; }
+  .report-row textarea { font-size: 16px; }
+}

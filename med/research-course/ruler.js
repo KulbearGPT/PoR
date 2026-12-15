@@ -45,3 +45,13 @@ target.addEventListener('keydown', event => {
   measure();
 });
 measure();
+
+document.getElementById('probe-reset').addEventListener('click', () => {
+  row = rulerData.row;
+  col = rulerData.col;
+  measure();
+});
+document.getElementById('probe-right').addEventListener('click', () => {
+  col = Math.min(255, col + 1);
+  measure();
+});

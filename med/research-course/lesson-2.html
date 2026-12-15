@@ -9,7 +9,7 @@
 </title>
 <link rel="stylesheet" href="../next-steps/lesson.css">
 <link rel="stylesheet" href="research.css">
-<link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="study.css?v=2">
 </head>
 <body><a class="skip" href="#main">跳到正文</a>
 <header class="top"><a href="../index.html">MED / 心超分割</a>
@@ -43,7 +43,7 @@
 </nav>
 
 <section id="read" class="phase">
-<p class="eyebrow">Pre-reading · 40 分钟</p>
+<p class="eyebrow">课前阅读 · 40 分钟</p>
 <h2>先想清楚，这次允许借哪条线？</h2>
 
 <h3 id="known">把上周的偏差拆成两个问题 <small>10 分钟</small></h3>
@@ -52,7 +52,7 @@
 
 <h3>把行和列换成毫米 <small>10 分钟</small></h3>
 <p>心超显示在屏幕上是一张规则的像素网格，文件里还需要存一对数字，说明行和列各跨多少毫米。相邻两行中心相距两毫米、相邻两列中心相距一毫米时，向下走一格和向右走一格，对应的实际长度相差一倍。两点如果既相差一行又相差一列，直线距离是两条直角边平方和的平方根，在这个例子里就是 √5 毫米。</p>
-<p>这也解释了为什么直接在截图上拿鼠标量宽度并不可靠。同一张图在手机和电脑上显示得大小不同，网页还可能把原图缩放到固定宽度。显示器上的一厘米与患者体内的一厘米之间没有固定换算关系。本课的小尺先把点击位置映射回图像的行列，再读取这帧的行、列间距，最后才报毫米。Notebook 中的 <code>spacing</code> 按行、列排列，对应数组的两个轴。</p>
+<p>把同一张图分别放在手机和电脑上，屏幕上的宽度变了，原图的像素间距没变。网页把点击位置换算回原图的行列，再用这帧的像素间距算毫米。Notebook 的 <code>spacing</code> 先写行间距，再写列间距。</p>
 <p>在纸上画三行三列，行距 2 毫米、列距 1 毫米。从中心分别走到右边、下边和右下角。把三个距离写在格子里，再去看下面的程序例子。</p>
 <details><summary>核对横向、纵向和斜向的距离</summary><p>向右是 1 毫米，向下是 2 毫米。右下角和中心的直线距离是直角三角形的斜边，长 √(1² + 2²) ≈ 2.24 毫米。沿格线先右再下会走 3 毫米。距离变换用前一种量法。</p></details>
 
@@ -73,11 +73,11 @@
 </section>
 
 <section id="class" class="phase">
-<p class="eyebrow">In class · 30 分钟</p>
+<p class="eyebrow">课堂讨论 · 30 分钟</p>
 <h2>同一条内缘，怎样画出不同的壁？</h2>
-<p><strong>前 10 分钟 · 学生先讲</strong>　打开上周另选病例的两幅叠图。先指明参考来源，讲一处多画和一处漏画。你试过只看外缘吗？哪一处偏差让你觉得还得检查内缘？</p>
+<p><strong>前 10 分钟 · 上周的实验</strong>　打开上周另选病例的两幅叠图。先指明参考来源，讲一处多画和一处漏画。你试过只看外缘吗？哪一处偏差让你觉得还得检查内缘？</p>
 <p><a href="lesson-1.html#report">打开上周的汇报提纲</a> · <a href="#prediction">回看课前判断</a></p>
-<p><strong>接下来 15 分钟 · 一起读图</strong>　讲完后，你应该能说清从哪里量、朝哪里量，以及这个实验借用了哪些已知信息。</p>
+<p><strong>接下来 15 分钟 · 量一段壁</strong>　白箭头从哪里出发？哪些数可以从第 3 帧带到第 38 帧？</p>
 
 <h3 id="observe">10–15 分钟　用白圈找到两毫米的分界</h3>
 <p>回到上一课的第 38 帧。给每个腔外像素填上它到最近腔内像素中心的距离；腔内反过来计算，记负号。这样同一个像素值就同时回答了“在哪一侧”和“隔多少毫米”。
@@ -88,10 +88,11 @@
 <div class="ruler-copy">
 <h3>自己量一个像素
 </h3>
-<p>点击内缘附近，或用方向键逐格移动白圈。找出刚好跨过 2 mm 带外缘的相邻两个中心。
-</p><output aria-live="polite"></output>
+<p>白圈从第 143 行、第 176 列开始，行列从 0 数起。记下距离，按一次右方向键或点「右移一格」。这一步跨过了 2 毫米的分界吗？还可以点击图上其他位置，再用方向键逐格移动。
+</p><div class="probe-controls"><button type="button" id="probe-reset">回到起点</button><button type="button" id="probe-right">右移一格</button></div><output aria-live="polite"></output>
 </div>
 </figure>
+<details><summary>核对这两个相邻的像素</summary><p>第 176 列是 1.336 毫米，第 177 列是 2.004 毫米。后一个数保留两位小数会显示成 2.00，程序用原始距离判断，所以它落在带外。Notebook 也会打印这两个位置。</p></details>
 <details>
 <summary>核对课前的三格
 </summary>
@@ -133,7 +134,7 @@
 </section>
 
 <section id="post" class="phase">
-<p class="eyebrow">Post-reading · 90–120 分钟</p>
+<p class="eyebrow">课后阅读 · 90–120 分钟</p>
 <h2>从一排格子走到真实的心肌带</h2>
 <p>前 90 分钟包括读原文、看图和动笔复核。最后一道选读题约需 30 分钟。Notebook 实验另计。</p>
 
@@ -185,13 +186,13 @@
 <table><caption>同一次检查的第 38 帧。五种画法都沿设备提供的同一条内缘开弧向外量。</caption>
 <thead><tr><th scope="col">带宽（毫米）</th><th scope="col">心肌 Dice</th></tr></thead>
 <tbody><tr><td>3</td><td>0.468</td></tr><tr><td>6</td><td>0.770</td></tr><tr><td>8.813（首帧测量）</td><td>0.969</td></tr><tr><td>10</td><td>0.960</td></tr><tr><td>14</td><td>0.781</td></tr></tbody></table>
-<p>在这一帧，练习输出中三毫米对应的 Dice 约为 0.468，首帧均宽对应约 0.969，十毫米约为 0.960。前两个分数差得大，可以先从图上找薄带漏掉的区域。后两个分数比较接近，再细看哪些像素从带外进了带内。不要只按这三行反过来宣布某个宽度适合所有人；这次检查、这一个待画时刻都相同，只能看出这一帧对宽度变化有多敏感。</p>
+<p>保留第 38 帧的设备内缘。3 毫米时 Dice 约为 0.468，在图上找出漏掉的那段壁。换成 8.81 毫米，Dice 升到 0.969。再加到 10 毫米，反而降到 0.960。找一个刚刚被涂上的位置，它在设备外缘的哪一侧？</p>
 <p>还有一个容易混淆的平均。课堂显示的是某帧的重叠，材料里报告的 0.968 是先在每次检查内平均，再对十八次检查等权得到的结果。如果一段视频有很多个几乎一样的跟踪时刻，直接对所有帧取平均会让这一段说话的分量更大。两种算法都能算出一个数，但回答的问题不同。报告时把「这一帧」「每次检查」或「全部帧」写在数值旁边，才知道自己在比较什么。</p>
 
 <h3>能把 0.969 写成自动分割的成绩吗？ <small>20 分钟</small></h3>
-<p>在这里，「已知内膜」有很具体的意思。程序可以读取待测帧的参考内缘，用它计算距离和外扩方向。真实预测任务通常只交给模型一段超声，这时连内膜在哪里都要估计。研究里有时会故意把一个中间答案交给模型，看看其余步骤能做到什么程度。这个实验能诊断误差来源，但不能拿它的高分代替从原始图像开始的自动分割成绩。</p>
+<p>这次重建从第 38 帧的设备内缘出发，用它确定起点和外扩方向。自动分割从灰度视频出发，模型还要自己找内缘。给程序一条已知内缘，就能单独检查外扩这一步。</p>
 <p>还要分清两次读取参考的用途。我们从首次跟踪帧同时读取内缘和外缘，量出一个宽度。到了后续帧，只借它的内缘来画带；后续帧的完整心肌参考留到最后评分。如果同时用后续帧的外缘挑一个最好的宽度，再在这帧上报告分数，就等于把本来要预测的东西提前用上了。读完这节，试着在代码旁标出哪些变量负责作图，哪些只负责核对。</p>
-<p>论文在 18 次检查的 805 个后续帧上做过这个实验，先在检查内取平均，再对检查等权，得到 0.968。能画得这么近，有两个已知量很重要：首个跟踪时刻的厚度，以及每个待画帧的参考内膜。新视频里，第二个量要由模型找。
+<p>论文在 18 次检查的 805 个后续帧上重复这一步。每次检查先用首帧量宽度，再沿各帧的设备内膜重建。先在检查内平均，再给每次检查相同的权重，得到 Dice 0.968。
 </p>
 <p>给实验写一行输入清单，再以「只给一段新视频」为条件划掉拿不到的量。这种暂时提供正确中间结果的诊断实验常叫 oracle experiment。它能显示在给定内缘的条件下，简单宽度规则能做到什么程度。换成预测内缘后，误差要重新测量。</p>
 <details><summary>选读 · 30 分钟，给同一把尺换一个起点</summary>
@@ -199,62 +200,62 @@
 </section>
 
 <section id="practice">
-<p class="eyebrow">Research homework · 实验时间另计</p>
+<p class="eyebrow">动手实验 · 时间另计</p>
 
-<h2>在 Colab 动手
+<h2>用两种宽度重画第 38 帧
 </h2>
 <p>把首帧的测量图和后续帧的重建图并排放好，标出你的平均宽度。旁边写清换成自动分割时需要替换哪一条已知轮廓。
 </p>
 <h3>把图上的每条线追到它的输入</h3>
 <p>运行到有 <code>width_mm</code> 的单元格，先保持偏移为零，把宽度从四毫米换成十二毫米。观察瓣口横带是否消失，并同时观察侧壁上的覆盖范围。再到开弧实验，找 <code>mean_width</code> 和 <code>inner_xy</code>。前者是从首帧量出的标量，后者装着后来那一帧的一串坐标。修改宽度、保留同一批坐标，可以单独查看厚度的作用；若连坐标都换了，就要重新解释差异来自哪里。</p>
-<p>代码末尾的五个分数来自包里按指定宽度预先栅格化的五张掩膜。你改 <code>w</code> 后，上面那张外弧图会跟着动，下面的分数表依然列出原来的五个宽度。两处输出用途不同。若想给自己选的新宽度打分，还需要把对应内外弧填成同一栅格上的带，并使用一致的端点与填充规则，不能从邻近两行分数直接插值得到新分数。</p>
-<p>把 <code>w</code> 改回 <code>mean_width</code>，确认右图的白箭头又回到原来的长度。保存两版图，给箭头旁边标上毫米数。</p>
+<p>改 <code>w</code> 会移动右图的外缘。下面的五行分数来自五张预先填好的掩膜。把 <code>w</code> 设为 3，再设为 <code>mean_width</code>，分别找表里的 3.000 和 8.813 毫米两行。若想给新的宽度打分，先按相同的端点和填充规则生成新掩膜，再算 Dice。</p>
+<p>把两次的箭头画在同一张草图上，标注起点和长度。</p>
 <div class="downloads"><a class="primary" download href="labs/lesson-2.ipynb">下载 Notebook</a><a download href="labs/lesson-2.py">Python 源码</a><a href="data/cases.npz" download>病例与参考 <small>.npz</small></a><a href="data/open-arc.npz" download>首帧描线与开弧 <small>.npz</small></a>
 </div>
-<p>在 <a href="https://colab.research.google.com/">Colab</a> 的「文件 → 上传笔记本」打开下载的 notebook。运行到加载数据的单元格时，按提示选择本课的 .npz 文件。
+<p>在 <a href="https://colab.research.google.com/">Colab</a> 的「文件 → 上传笔记本」打开下载的 Notebook。从第一格开始运行，出现文件选择框时选齐本课的 .npz 文件。
 </p>
 </section>
 
 <section id="report" class="phase">
-<p class="eyebrow">Weekly research update · 10 分钟</p>
+<p class="eyebrow">下次课汇报 · 10 分钟</p>
 <h2>带上第 3 帧和第 38 帧的对照图</h2>
-<p>下次课开始时，用下面六个问题讲这周的实验。如果还有一步没跑通，带上最后一次成功的输出，讲讲你试过哪些办法，还想一起查什么。</p>
-<details><summary>汇报可以怎样开头？</summary>
-<p>「我用第 3 帧量出的宽度画第 38 帧，分数很高。后来发现，每一支箭头的起点都是设备给的。换一段只有灰度图的视频，我首先得解决起点在哪里。」</p>
+<p>展示第 3 帧的一条测量线，再指向第 38 帧的白箭头。把 3.000 和 8.813 毫米两行分数放在旁边，解释哪条边动了。</p>
+<details><summary>第 38 帧的 0.969 用了哪些信息？</summary>
+<p>第 3 帧提供 46 对点的平均宽度，第 38 帧提供内缘和外扩方向。到计算 Dice 时才用第 38 帧的完整心肌参考。下次只给灰度图，你打算怎样找到箭头的起点？</p>
 </details>
 <form id="weekly-update" autocomplete="off">
 <div class="report-row">
-  <label for="update-question">研究问题 <span lang="en">Research question</span></label>
+  <label for="update-question">研究问题</label>
   <small>1 分钟</small>
   <p id="hint-question">已知内缘时，一把固定宽度的尺能画多像？</p>
   <textarea id="update-question" name="question" rows="2" aria-describedby="hint-question"></textarea>
 </div>
 <div class="report-row">
-  <label for="update-method">我做了什么 <span lang="en">What I did</span></label>
+  <label for="update-method">我做了什么</label>
   <small>2 分钟</small>
   <p id="hint-method">你在哪帧量宽度？在哪帧重建？哪些参考只在评分时使用？</p>
   <textarea id="update-method" name="method" rows="2" aria-describedby="hint-method"></textarea>
 </div>
 <div class="report-row">
-  <label for="update-evidence">我看到了什么 <span lang="en">What I found</span></label>
+  <label for="update-evidence">我看到了什么</label>
   <small>2 分钟</small>
   <p id="hint-evidence">用一对测量点、一支箭头和两个宽度的分数解释结果。</p>
   <textarea id="update-evidence" name="evidence" rows="2" aria-describedby="hint-evidence"></textarea>
 </div>
 <div class="report-row">
-  <label for="update-problem">我遇到的问题 <span lang="en">What surprised me</span></label>
+  <label for="update-problem">我遇到的问题</label>
   <small>2 分钟</small>
   <p id="hint-problem">瓣口和侧壁的变化符合预期吗？</p>
   <textarea id="update-problem" name="problem" rows="2" aria-describedby="hint-problem"></textarea>
 </div>
 <div class="report-row">
-  <label for="update-attempt">我的解释和尝试 <span lang="en">My hypothesis and attempt</span></label>
+  <label for="update-attempt">我的解释和尝试</label>
   <small>2 分钟</small>
   <p id="hint-attempt">你试过改变带宽或收笔方式吗？哪一处偏差还在？</p>
   <textarea id="update-attempt" name="attempt" rows="2" aria-describedby="hint-attempt"></textarea>
 </div>
 <div class="report-row">
-  <label for="update-next">下一步和想讨论的问题 <span lang="en">Next step</span></label>
+  <label for="update-next">下一步和想讨论的问题</label>
   <small>1 分钟</small>
   <p id="hint-next">换成自动预测的内缘，怎样保留公平的比较？</p>
   <textarea id="update-next" name="next" rows="2" aria-describedby="hint-next"></textarea>
@@ -278,8 +279,8 @@
 </script>
 <script src="ruler-data.js">
 </script>
-<script src="ruler.js">
+<script src="ruler.js?v=2">
 </script>
-<script src="study.js"></script>
+<script src="study.js?v=2"></script>
 </body>
 </html>

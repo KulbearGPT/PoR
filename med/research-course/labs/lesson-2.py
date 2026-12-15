@@ -3,7 +3,7 @@
 #
 # 课前问题：一排相邻像素中心相距 0.5 mm；从最后一个腔内中心向外数，第 1、3、5 个中心有哪几个落在 2 mm 带内？
 #
-# 材料：cases.npz、open-arc.npz。本地解压后从 labs 目录运行；在 Colab 打开本笔记，出现文件选择框时上传材料。
+# 从课页下载 cases.npz、open-arc.npz。在本机，把数据和笔记本放在同一目录。在 Colab 打开笔记本，出现文件选择框时选齐这些数据文件。
 #
 # 课前阅读：[SciPy 的距离变换示例](https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.distance_transform_edt.html#examples)。在 sampling=[2,1] 的例子中，各沿行、列移动一格，距离各是多少？
 
@@ -57,6 +57,10 @@ i = int(arc["index"])
 c = cases["cavity"][i]
 spacing = cases["spacing"][i]  # 行、列，单位 mm
 d = edt(~c, sampling=spacing) - edt(c, sampling=spacing)
+# 网页白圈的起点和右边一格。行列从 0 开始。
+for col in (176, 177):
+    distance = d[143, col]
+    print(f"行 143，列 {col}，距离 {distance:.3f} mm，落在 2 mm 带内：{0 < distance <= 2}")
 width_mm, offset_mm = 8., 0.
 band = (offset_mm < d) & (d <= offset_mm + width_mm)
 fig, axs = plt.subplots(1, 2, figsize=(7, 3.5))
@@ -74,6 +78,7 @@ plt.show()
 # %%
 lengths = np.linalg.norm(arc["outer0_mm"] - arc["inner0_mm"], axis=1)
 mean_width = lengths.mean()
+print(f"第 {int(arc['frame0'])} 帧，{len(lengths)} 对点，平均宽度 {mean_width:.3f} mm")
 w = mean_width
 outer = arc["inner_xy"] + w * arc["normal_per_mm_xy"]
 fig, axs = plt.subplots(1, 2, figsize=(7, 3.5))
@@ -96,8 +101,9 @@ axs[0].set_title(f"First tracked frame · {int(arc['frame0'])}")
 axs[1].set_title(f"Later frame · {cases['frame'][i]} · {w:.2f} mm")
 plt.tight_layout()
 plt.show()
+print("下面五行使用预先保存的掩膜。w 只改变右图的外缘。")
 for width, mask in zip(arc["widths"], arc["bands"]):
     print(f"{width:.3f} mm   Dice {dice(mask, cases['wall'][i]):.3f}")
 
 # %% [markdown]
-# 上述五个掩膜用设备数据工具的原始栅格化方法生成。交一张首帧测量和后帧外推的对照，指出这一步在新检查上需要谁提供什么。
+# 把 w 从 mean_width 改成 3，重画右图。白箭头的哪一端没动？如果只有灰度视频，程序怎么找到这一端？

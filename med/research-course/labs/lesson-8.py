@@ -5,7 +5,7 @@
 #
 # 两条预测中，一条多盖住了一点心肌，另一条少了一截偏远的假轮廓。若你关心局部边界偏离，先看哪个指标？
 #
-# 从课页下载 view-comparison.npz。本地从 labs 目录运行；在 Colab 上传本笔记，加载数据时选择这些文件。
+# 从课页下载 view-comparison.npz。在本机，把数据和笔记本放在同一目录。在 Colab 打开笔记本，出现文件选择框时选齐这些数据文件。
 
 # %% [markdown]
 # 先写下你更在意哪种轮廓误差。读图时先看青线与橙线，等你判断后再运行算分单元格。
@@ -88,7 +88,22 @@ for j,name in enumerate(methods):
     m=metrics(data["prediction"][v,j],data["wall"][v],data["spacing"][v])
     print(name, " Dice / HD95 mm / ASSD mm", np.round(m,3))
     np.testing.assert_allclose(m,data["frame_scores"][v,j],atol=1e-6)
-# 换成自己选的两种方法，再逐检查比较。
+# 先读所选切面的逐检查结果，再看三个切面的汇总。
+selected = data["cohort_view"] == view
+pairs = data["cohort"][selected]
+first, second = [methods.index(m) for m in compare]
+print(view, len(pairs), "次检查。每项按", compare[0], "、", compare[1], "、后者减前者 排列")
+print("序号　Dice　　　　　　　　　HD95 (mm)　　　　　　　 ASSD (mm)")
+for j, pair in enumerate(pairs, 1):
+    values = []
+    for a, b in zip(pair[first], pair[second]):
+        values.append(f"{a:.4f} {b:.4f} {b-a:+.4f}" if np.isfinite([a,b]).all() else "无记录")
+    print(f"{j:2d}　" + "　".join(values))
+gaps = pairs[:, second] - pairs[:, first]
+if np.isfinite(gaps[:, :2]).all():
+    print("Dice 和 HD95 差都小于零的检查数", ((gaps[:, 0] < 0) & (gaps[:, 1] < 0)).sum())
+print("各切面汇总，按减法顺序列出两个均值、平均差和配对区间")
+
 for vname in data["views"]:
     group=data["cohort"][data["cohort_view"]==vname]
     idx1,idx2=methods.index(compare[1]),methods.index(compare[0])
@@ -104,4 +119,4 @@ for vname in data["views"]:
         print(f"{name}: {group[:,idx1,k].mean():.3f} / {group[:,idx2,k].mean():.3f}, 差 {diff[:,k].mean():+.3f} [{lo:+.3f}, {hi:+.3f}]")
 
 # %% [markdown]
-# 交同一真实帧的两张叠图，分别写出关于面积重合和边界距离的结论。第二段改用 31 次三腔心检查，报出比较对象、差的方向与配对区间。
+# 在 A3C 表里选一行，算一次 Dice 差和 HD95 差。对照 31 次检查的平均差和区间，解释为什么同为负数，两个指标的含义却不同。

@@ -3,7 +3,7 @@
 #
 # 课前问题：若内缘已经对齐，心肌带却整体偏厚，你先改偏移、宽度还是开口？
 #
-# 材料：cases.npz。本地解压后从 labs 目录运行；在 Colab 打开本笔记，出现文件选择框时上传材料。
+# 从课页下载 cases.npz。在本机，把数据和笔记本放在同一目录。在 Colab 打开笔记本，出现文件选择框时选齐这些数据文件。
 #
 # 课前阅读：[nnU-Net 项目介绍](https://github.com/MIC-DKFZ/nnUNet#nnunet)。如果训练好的模型只交给你一张标签图，你可以从哪里量出带宽？
 
@@ -110,10 +110,13 @@ def width_mask(i, width):
 scores = [np.mean([dice(width_mask(i, w), cases["wall"][i]) for i in train]) for w in widths]
 chosen = widths[np.argmax(scores)]
 print("训练检查选出的宽度", chosen, "mm")
+print("拟合用的检查", sorted({str(e)[-4:] for e in cases["exam"][train]}))
+print("留出检查　原模型　只调宽度　三参数　三参数减原模型　三参数减只调宽度")
 for i in held:
     raw = cases["label"][i] == 2
     continuous = render(*fields[i], *params) > .5
-    print(cases["exam"][i], *(round(dice(y,cases["wall"][i]),3) for y in [raw,width_mask(i,chosen),continuous]))
+    base, width_only, fitted = [dice(y, cases["wall"][i]) for y in (raw, width_mask(i, chosen), continuous)]
+    print(f"{str(cases['exam'][i])[-4:]}　{base:.4f}　{width_only:.4f}　{fitted:.4f}　{fitted-base:+.4f}　{fitted-width_only:+.4f}")
 for i in held:
     fig, axs = plt.subplots(1, 3, figsize=(9, 3.4))
     fig.suptitle(f"{str(cases['exam'][i])[-4:]} · frame {cases['frame'][i]}")
@@ -125,4 +128,4 @@ for i in held:
     plt.show()
 
 # %% [markdown]
-# 交回你的三个参数和一例留出检查的三列分数。若某一列下降，回到轮廓上指出发生在哪里。
+# 选 5c90，解释最后两列为什么一正一负。再找一例排序不同的检查，圈出你最想单独调整的一段壁。

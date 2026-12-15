@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
 <title>这点提升，究竟来自哪一步？ · MED 科研课程</title>
 <link rel="stylesheet" href="../next-steps/lesson.css"><link rel="stylesheet" href="research.css"><link rel="stylesheet" href="experiments.css">
-<link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="study.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -19,7 +19,7 @@
 <a href="lesson-7.html"><span>07</span>数清标注预算</a>
 <a href="lesson-8.html"><span>08</span>换切面，看边界</a></nav></aside>
 <main id="main" data-lesson="6">
-<header class="hero"><p class="eyebrow">科研课程 · 第 6 课</p><h1>这点提升，究竟来自哪一步？</h1><p class="lead">上一课多了一种监督，这一课换一种画法。把两个改动拆开，同样的二十四次检查会给出怎样的答案？</p></header>
+<header class="hero"><p class="eyebrow">科研课程 · 第 6 课</p><h1>这点提升，究竟来自哪一步？</h1><p class="lead">把两种输出画法和两种训练条件排成四格。加上固定宽度的训练带后，原来得分高的画法还占优势吗？</p></header>
 <nav class="phases" aria-label="第 6 课学习安排">
   <a href="#read">课前阅读</a>
   <a href="#class">课堂重点</a>
@@ -29,7 +29,7 @@
 </nav>
 
 <section id="read" class="phase">
-<p class="eyebrow">Pre-reading · 45 分钟</p>
+<p class="eyebrow">课前阅读 · 45 分钟</p>
 <h2>先在纸上圈出能回答问题的两格</h2>
 
 <h3 id="question">找出变的量和要量的结果 <small>10 分钟</small></h3>
@@ -52,11 +52,11 @@
 </section>
 
 <section id="class" class="phase">
-<p class="eyebrow">In class · 30 分钟</p>
+<p class="eyebrow">课堂讨论 · 30 分钟</p>
 <h2>相同的输出改动，在两列里都有效吗？</h2>
-<p><strong>前 10 分钟 · 学生先讲</strong>　打开上周的两句图注。先说清哪一组减哪一组，再指出短训和完整实验之间还换了哪些条件。你想先固定哪一个？</p>
+<p><strong>前 10 分钟 · 上周的实验</strong>　打开上周的两句图注。先说清哪一组减哪一组，再指出短训和完整实验之间还换了哪些条件。你想先固定哪一个？</p>
 <p><a href="lesson-5.html#report">打开上周的汇报提纲</a> · <a href="#prediction">回看课前判断</a></p>
-<p><strong>接下来 15 分钟 · 一起读图</strong>　讲完后，你应该能沿一列做公平比较，沿另一列复查方向，并区分整套方法的收益和单项改动的收益。</p>
+<p><strong>接下来 15 分钟 · 沿两列各算一次</strong>　把课前的 A、B、C、D 填上 Dice。只换输出方式时，哪一列的分数提高了？</p>
 
 <h3 id="observe">10–15 分钟　同一列里，只换输出</h3>
 <p>先用图下方的按钮选定一种训练监督，相当于固定四格表的一列，再并排读这一列的两种输出。它们拥有相同的输入图像、冻结特征和距离回归目标。一行直接给每个像素一个心肌分数，另一行先预测内膜位置与开口，再画出心肌带。切到另一列时，两行一起获得固定宽度的训练目标。</p>
@@ -67,15 +67,15 @@
 <div class="experiment switches" id="factor"><fieldset id="factor-budget"><legend>训练预算</legend><div class="options"><button type="button" data-choice="0" aria-pressed="false">1 次检查</button><button type="button" data-choice="1" aria-pressed="false">3 次检查</button><button type="button" data-choice="2" aria-pressed="true">6 次检查</button></div></fieldset><div class="readout" aria-live="polite"></div></div>
 
 <h3>20–25 分钟　从两次减法读出新的问题</h3>
-<p>在六次检查档，先看左列两行之差，再看右列。加固定带前后，换输出的平均差从约 +0.006 变成 −0.005。两个方向都值得保留。你可以在 notebook 里把两次差再相减，同时看这个差的区间。</p>
+<p>保留六次训练检查。左列用 C 减 A，右列用 D 减 B。哪一列是正数？哪一列是负数？如果把右列的减法倒过来，还能比较两列的方向吗？</p>
 <p>假设加固定带后两行的 Dice 都恰好增加 0.01。再把上下两行相减，差值会怎样？现在两列的差值连正负号都变了。你会想看哪个差值的区间？</p>
 
 <h3>25–30 分钟　给结论加一个条件</h3>
-<p>口头说出「在什么监督下，谁比谁高多少」。把监督条件删掉再读一次，听听你是否还愿意为这句话负责。</p>
+<p>给两列各写一句图注。写明训练时有没有加固定带，再报结构化输出比直接输出高或低多少。</p>
 </section>
 
 <section id="post" class="phase">
-<p class="eyebrow">Post-reading · 120–150 分钟</p>
+<p class="eyebrow">课后阅读 · 120–150 分钟</p>
 <h2>把分差归给一项改动，需要哪些证据？</h2>
 <p>前 120 分钟包括读原文、看图和动笔复核。最后一道选读题约需 30 分钟。Notebook 实验另计。</p>
 
@@ -86,25 +86,25 @@
 <p>读 NIST 的两水平设计，找到一对因素与它们的乘积列。把低、高两水平分别换成我们的两种输出和两种监督。四格各取一次时，对一个因素的两个条件差等权取平均，就得到这里的平均主效应。<a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri3331.htm">NIST · Two-level full factorial designs</a></p>
 
 <h3 id="contrasts">从条件差算到交互作用 <small>35 分钟</small></h3>
-<p>先把训练预算固定为六次检查。在仅真实标注一列，直接输出是 0.7346，结构化输出是 0.7406。从下行减上行，结构化输出平均高 0.0060。现在把手指移到右列，又从下行减上行：0.7339 减 0.7385，得到 −0.0046。两次减法的方向完全相同，所以符号的变化确实表示这批数据里两行的排序换了。不要在第二列调换减数，让两次结果看起来都为正。</p>
-<p>若问题改成「训练带有没有帮助」，这次要横着走。在直接输出这一行，0.7385 减 0.7346 约为 +0.0039；结构化输出这一行，0.7339 减 0.7406 约为 −0.0067。在这份六例档结果里，回答「加训练带」之前要说明用的是哪一种输出。这个现象也解释了为什么单独报告四格中最高的 0.7406，读者仍然不知道另外三组帮你排除了什么解释。</p>
+<p>固定六次训练检查。左列只有真实标注，C − A = 0.7406 − 0.7346 = +0.0060。右列加固定带，D − B = 0.7339 − 0.7385 = −0.0046。两列都用结构化减直接输出，排序却换了。</p>
+<p>如果想问「加训练带有没有帮助」，就横着读。直接输出这一行，B − A 约为 +0.0039。结构化输出这一行，D − C 约为 −0.0067。你会给哪一行加训练带？</p>
 <h3>两次差再相减，有什么含义？</h3>
 <p>如果额外监督对两种输出的作用一模一样，左列换到右列时，两行都应提高或降低同样多。两行之间原先相距多少，换列以后还该相距多少。可以把这个预期写成一个能验算的数：有固定带时的输出差，减去没有固定带时的输出差。这里是 −0.0046 减 +0.0060，约为 −0.0106。这是两个因素的交互作用在这些数据上的估计。</p>
 <p>估计值还带着波动。Notebook 给同一检查同时保留四个模型的成绩，先在该检查上做完两次减法，再让整行随检查一起被重抽。这样才能保留「这恰好是一张大家都画得差的图」造成的共同起伏。这次交互差的检查配对区间约为 [−0.0225, +0.0010]。它跨过零。你可以说这份数据的两列平均方向相反；要把方向翻转当成能稳定重复的规律，还需要更精确的估计。</p>
 <details><summary>再算一次主效应</summary>
 <p>六例档中，平均输出差约为（+0.0060 − 0.0046）÷ 2 = +0.0007。它接近零，但两个条件下的点估计方向相反。只报这个平均值会省掉选监督条件时最需要的信息。</p></details>
 
-<h3>用同一份考卷看一次短训 <small>30 分钟</small></h3>
+<h3>同一批图，训练 16 步后会怎样？ <small>30 分钟</small></h3>
 <p>打开 <code>fixed = True</code> 那一格。默认取右列，<code>reg_fixed</code> 是直接输出，<code>structure_fixed</code> 是按几何画带。这个英文后缀只记录训练时加了固定带。两组从同一套初始参数开始，看相同顺序的图，训练十六步。标签相同还不够：如果一组多更新几十次，连学习时间也成了可能的解释。</p>
 <figure class="paired"><div class="stage"><div><span>直接输出 · 加固定带</span><img src="images/lab-6-control.png" width="256" height="256" alt="短训直接输出在 5c90 上的预测与设备参考"></div><div><span>结构化输出 · 加固定带</span><img src="images/lab-6-treatment.png" width="256" height="256" alt="短训结构化输出在同一帧上的预测与设备参考"></div></div><figcaption>课堂默认右列，第 38 帧。这两张图用课堂新训练的权重；前面的切换图用的是完整实验保存的权重。</figcaption></figure>
-<p>跑完以后，按检查号读三行输出。本次默认短训在 be94、01e3、5c90 上的结构化减直接输出分别约 −0.0635、−0.0431、−0.0678。三帧平均 −0.0581，方向与完整实验右列相同，但幅度相差约 0.0535。只看最末一张图就写「结构化损失六七个点」，会把某一帧、一次短训和完整实验混为一谈。如果想在课堂数据上得到左列，把开关改成 False，从定义配对的代码格往后重跑，两行一起重新开始。</p>
+<p>先核对 be94。默认右列里，结构化输出 0.56673，直接输出 0.63027，相差约 −0.0635。01e3 和 5c90 的差约为 −0.0431、−0.0678。三帧平均 −0.0581，与完整实验右列的 −0.0046 同号。要复查左列，把 <code>fixed</code> 改为 <code>False</code>，从定义 <code>pair</code> 的单元格起重新运行。</p>
 <p>读<a href="../lessons.html#l4-boot">配对重抽的算例</a>。举例说，一次检查里 A、B、C、D 四个结果都偏低。若你把四列各自打乱再算差，丢掉了什么？回到 Notebook，看 <code>with_fixed - without</code> 的每个位置是否仍对应同一训练组和同一次检查。</p>
-<details><summary>完整系统的 +0.020 应该写在哪一行？</summary><p>完整系统相对配平阶梯起点的直接输出高 0.020。沿这条路还加过距离图、改变过监督，并换过人工壁的生成方式。四格中两行都已经有距离图和距离损失，因此两行之间的差才回答本课的问题。</p></details>
+<details><summary>为什么还有一个 +0.020？</summary><p>完整模型 <code>joint</code> 的 Dice 约为 0.750，对照模型 <code>direct</code> 约为 0.731。用未舍入的数相减约为 +0.0197。两套方法在距离输入、监督和合成带的生成方式上都有差别。四格表的四组都使用距离输入和距离损失。要看只换输出的差，读 C − A 或 D − B。</p></details>
 
 <h3>相差很小和足够接近，分别需要什么证据？ <small>30 分钟</small></h3>
 <p>先假定在动手前你已经同意，平均 Dice 相差不超过 0.005 就足够接近。这给出了可检验的容许范围，从 −0.005 到 +0.005。举个算术例子，区间若是 [−0.002, +0.003]，相差的可能幅度整个落在容许范围里。如果区间是 [−0.030, +0.030]，尽管也跨零，却仍容得下两个方向上都很大的差。可见「尚难确定谁高」和「已经排除了有意义的差距」需要不同的证据。</p>
 <p>课堂短训沿用第 4 课的 CAMUS 与设备小样本；下面这些区间来自论文的完整训练。论文事先选了“一次检查、加固定带、只换输出”这组对比，把等效界定在 ±0.005。按检查重抽的区间约为 [0.001, 0.014]；把训练组也重抽后约为 [−0.004, 0.017]。要说两种方法在这个界内追平，整个区间应当落在界内。</p>
-<p>回到原材料事先指定的一例预算、加固定带的比较。配对差约 +0.0071，按检查重抽时上端到 +0.0136。若把训练组也重抽，区间还会改变。这两个区间都越过了事先的 +0.005 上界。你的结论可以停在「这次还不能确认两种输出足够接近」。下一课会把另一个常被藏在模型名字里的条件拿出来：训练时究竟标了几次检查。</p>
+<p>换到只用一次检查训练、加固定带的那一列。结构化减直接输出约 +0.0071，按检查重抽的区间约为 [+0.0010, +0.0136]。差值和区间上端都超过 +0.005。按事先的标准，这组结果还不足以判定两种输出等效。和六次检查的右列比，哪个条件变了？</p>
 <p>读 Lakens 等人的教程摘要，找 <em>equivalence bounds</em>。画两条竖线标 ±0.005，再把上面的区间画进去。课里沿用原研究的区间判据。正式设计等效检验时，还要提前选好显著性水平和对应的区间。<a href="https://journals.sagepub.com/doi/10.1177/2515245918770963">Equivalence Testing · 教程</a></p>
 <details><summary>选读 · 30 分钟，给新实验留两格</summary>
 <p>读完下面两道追问，任选一道写出完整的两组训练设置。把两组各写成一行，标出改动的那一项。自查两组在输入、损失、训练步数和留出划分上还有没有意外的差别。</p>
@@ -114,52 +114,52 @@
 </section>
 
 <section id="practice">
-<p class="eyebrow">Research homework · 实验时间另计</p>
-<h2>在 Colab 动手</h2>
-<p>从结果表选一列，用「同样的训练监督下，结构化减直接输出」写出差值和区间。把这两格和默认短训对上，再用另一列做同方向的减法，说明哪一个结论依赖你选的监督条件。</p><p>默认 <code>fixed = True</code> 运行右列。先把这次短训与右列的完整实验对上，再用左列的存档结果复查。若改为 False 重跑，另存右列输出，免得把两次结果混在一起。</p>
-<div class="downloads"><a class="primary" download href="labs/lesson-6.ipynb">下载 Notebook</a><a download href="labs/lesson-6.py">Python 源码</a><a download href="data/cases.npz">病例与参考 <small>.npz</small></a><a download href="data/features.npz">冻结特征 <small>.npz</small></a><a download href="data/paired-results.npz">逐检查配对结果 <small>.npz</small></a></div><p>在 <a href="https://colab.research.google.com/">Colab</a> 上传 notebook，运行到加载数据时选中本课的 .npz 文件。短训可使用 Colab GPU；按同一计划把两组都跑完。</p>
+<p class="eyebrow">动手实验 · 时间另计</p>
+<h2>用右列复现一次短训</h2>
+<p>默认 <code>fixed = True</code> 对应右列。把短训三帧的 D − B 写在完整实验右列旁边。再用完整实验的 C − A 算出两列之差。在 <code>interaction</code> 下找区间，判断这个差的方向有多确定。</p>
+<div class="downloads"><a class="primary" download href="labs/lesson-6.ipynb">下载 Notebook</a><a download href="labs/lesson-6.py">Python 源码</a><a download href="data/cases.npz">病例与参考 <small>.npz</small></a><a download href="data/features.npz">冻结特征 <small>.npz</small></a><a download href="data/paired-results.npz">逐检查配对结果 <small>.npz</small></a></div><p>在 <a href="https://colab.research.google.com/">Colab</a> 上传 Notebook。从第一格开始运行，出现文件选择框时选齐本课的 .npz 文件。两组短训可使用同一台 Colab GPU。</p>
 </section>
 
 <section id="report" class="phase">
-<p class="eyebrow">Weekly research update · 10 分钟</p>
+<p class="eyebrow">下次课汇报 · 10 分钟</p>
 <h2>带一张四格表，沿同一方向读两次</h2>
-<p>下次课开始时，用下面六个问题讲这周的实验。如果还有一步没跑通，带上最后一次成功的输出，讲讲你试过哪些办法，还想一起查什么。</p>
-<details><summary>汇报可以怎样开头？</summary>
-<p>「六例档里，不加固定带时输出差约 +0.0060，加带时约 −0.0046。两列点估计翻了方向，我又去看了交互差的区间，里面还包含零。」</p>
+<p>拿出四格表，先圈定默认短训对应的一列。再讲完整实验中两列的差各是多少。把交互差的区间写在表下。</p>
+<details><summary>怎样核对两列之差？</summary>
+<p>右列减左列，即 −0.0046 − (+0.0060) ≈ −0.0106。换个顺序，先各自计算加训练带的影响，再用结构化这一行减直接输出这一行，结果应该相同。</p>
 </details>
 <form id="weekly-update" autocomplete="off">
 <div class="report-row">
-  <label for="update-question">研究问题 <span lang="en">Research question</span></label>
+  <label for="update-question">研究问题</label>
   <small>1 分钟</small>
   <p id="hint-question">想检验输出、监督，还是两者的交互？</p>
   <textarea id="update-question" name="question" rows="2" aria-describedby="hint-question"></textarea>
 </div>
 <div class="report-row">
-  <label for="update-method">我做了什么 <span lang="en">What I did</span></label>
+  <label for="update-method">我做了什么</label>
   <small>2 分钟</small>
   <p id="hint-method">圈出实际比较的两格。其余条件固定了哪些？</p>
   <textarea id="update-method" name="method" rows="2" aria-describedby="hint-method"></textarea>
 </div>
 <div class="report-row">
-  <label for="update-evidence">我看到了什么 <span lang="en">What I found</span></label>
+  <label for="update-evidence">我看到了什么</label>
   <small>2 分钟</small>
   <p id="hint-evidence">给出两列同方向差值，并标出默认短训落在哪一列。</p>
   <textarea id="update-evidence" name="evidence" rows="2" aria-describedby="hint-evidence"></textarea>
 </div>
 <div class="report-row">
-  <label for="update-problem">我遇到的问题 <span lang="en">What surprised me</span></label>
+  <label for="update-problem">我遇到的问题</label>
   <small>2 分钟</small>
   <p id="hint-problem">换了监督后，哪一句结论需要修改？</p>
   <textarea id="update-problem" name="problem" rows="2" aria-describedby="hint-problem"></textarea>
 </div>
 <div class="report-row">
-  <label for="update-attempt">我的解释和尝试 <span lang="en">My hypothesis and attempt</span></label>
+  <label for="update-attempt">我的解释和尝试</label>
   <small>2 分钟</small>
   <p id="hint-attempt">你怎样用区间或另一次对照核对解释？</p>
   <textarea id="update-attempt" name="attempt" rows="2" aria-describedby="hint-attempt"></textarea>
 </div>
 <div class="report-row">
-  <label for="update-next">下一步和想讨论的问题 <span lang="en">Next step</span></label>
+  <label for="update-next">下一步和想讨论的问题</label>
   <small>1 分钟</small>
   <p id="hint-next">若更换标注预算，准备保留哪些比较条件？</p>
   <textarea id="update-next" name="next" rows="2" aria-describedby="hint-next"></textarea>
@@ -175,6 +175,6 @@
 <footer><a href="lesson-5.html">← 上一课</a><a href="lesson-7.html">下一课 · 数清标注预算 →</a></footer>
 </main>
 </div>
-<script src="lesson.js"></script><script src="experiments-data.js"></script><script src="experiments.js"></script>
-<script src="study.js"></script>
+<script src="lesson.js"></script><script src="experiments-data.js"></script><script src="experiments.js?v=2"></script>
+<script src="study.js?v=2"></script>
 </body></html>
