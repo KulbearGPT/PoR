@@ -69,8 +69,42 @@ plt.tight_layout()
 plt.show()
 
 # %% [markdown]
-# 换另一张图验证自己的判断。把代码里的 example 换成下面任意一个行号。交两句图注，指出哪段边界吻合，哪段偏离，以及参考由谁画出。
+# 先核对第 38 帧的像素计数。TP 是重合部分，FP 是多画的部分，FN 是漏掉的部分。下方的 IoU 使用并集作为分母。
 
 # %%
-for i in np.flatnonzero(cases["split"] == "replication"):
+def count_pixels(row):
+    print(cases["exam"][row], "frame", cases["frame"][row])
+    for name, label in [("cavity", 1), ("wall", 2)]:
+        prediction = cases["label"][row] == label
+        reference = cases[name][row]
+        tp = (prediction & reference).sum()
+        fp = (prediction & ~reference).sum()
+        fn = (~prediction & reference).sum()
+        iou = tp / (tp + fp + fn)
+        print(f"{name}   TP {tp}   FP {fp}   FN {fn}   Dice {dice(prediction, reference):.3f}   IoU {iou:.3f}")
+
+count_pixels(example)
+
+# %% [markdown]
+# 选另一例 EchoXFlow 检查。最左侧是数组行号，末尾是视频帧号。下一个单元格默认选第一条，你也可以把 second_example 改成下面列出的另一个行号。
+
+# %%
+choices = [i for i in np.flatnonzero(cases["split"] == "replication") if i != example]
+for i in choices:
     print(i, cases["exam"][i], "frame", cases["frame"][i])
+
+# %%
+second_example = choices[0]
+if second_example not in choices:
+    raise ValueError("请使用上一个单元格列出的行号。")
+fig, axes = plt.subplots(1, 2, figsize=(8, 4))
+for ax, (name, label) in zip(axes, [("cavity", 1), ("wall", 2)]):
+    prediction = cases["label"][second_example] == label
+    overlay(ax, cases["image"][second_example], prediction, cases[name][second_example])
+    ax.set_title(name)
+plt.tight_layout()
+plt.show()
+count_pixels(second_example)
+
+# %% [markdown]
+# 下次汇报打开这组图。图注写明检查号、帧号和参考来源。指着同一段边界讲出你看到了什么，哪一点和预想不同，你试过什么办法，下一步想固定哪条边来检验解释。可在第一课网页的「汇报模板」里整理提纲。

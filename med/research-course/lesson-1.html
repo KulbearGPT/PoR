@@ -9,6 +9,7 @@
 </title>
 <link rel="stylesheet" href="../next-steps/lesson.css">
 <link rel="stylesheet" href="research.css">
+<link rel="stylesheet" href="lesson-1.css">
 </head>
 <body><a class="skip" href="#main">跳到正文</a>
 <header class="top"><a href="../index.html">MED / 心超分割</a>
@@ -30,11 +31,23 @@
 </p>
 <h1>心室腔找准了，心肌呢？
 </h1>
-<p class="lead">同一个模型描出了左心室的腔和壁。沿着它画的线走一圈，你会先信哪一条？
+<p class="lead">同一帧里，模型把血池圈得很准，围在血池外面的心肌还有可能画错吗？
 </p>
 </header>
-<section id="anatomy"><h2>先认出图里的腔、壁和瓣口</h2>
-<p>前四节课从一个问题出发。同一段超声交给两套描线方法，两条线隔开了一点。是模型没找到心脏的位置，还是两套方法本来就会把线画在不同的地方？要把这两种解释拆开，第一步是认清每一条线围住了什么。</p>
+<nav class="phases" aria-label="第一课学习安排">
+  <a href="#read">课前阅读</a>
+  <a href="#class">课堂重点</a>
+  <a href="#post">课后阅读</a>
+  <a href="#practice">实验</a>
+  <a href="#report">汇报模板</a>
+</nav>
+
+<section id="read" class="phase">
+<p class="eyebrow">Pre-reading · 45 分钟</p>
+<h2>上课前，先选一段你拿不准的边界</h2>
+<p>准备一张纸，把下面的超声图简略画一遍。读完时，你要能在图上指出血池、心肌和瓣口，解释参考线从哪里来，再提出一个想当面核对的问题。时间包括看图、读英文选段和自己动笔。</p>
+
+<h3 id="anatomy">先认出腔、壁和瓣口 <small>10 分钟</small></h3>
 <p>心尖四腔心切面（A4C）是在一张二维图上同时看左右心房、左右心室的视角。这里先找左心室。在本课展示的方向上，可以沿着左心室从上方较尖的一端，一路看到下方通向左心房的开口。尖的那端是心尖，另一端的二尖瓣位于心房和心室之间。找左心室时，可以先找血液所在的暗区，再沿两侧组织往心尖走。屏幕左右是这幅图的方位，描述边界时说「靠近心尖」或「靠近瓣口」，换到另一张图也容易找到同一个部位。</p>
 <p>左心室腔是容纳血液的空间，心肌是围在它周围的组织。在这张切片上，心内膜边界贴着血池，外侧的边界勾出心肌的外缘。给腔室涂色时，内侧那片暗区会被填满。给心肌涂色时，要保留内外两条线之间的带状部分。先看下面左边的原图，指出血池上方的心尖，再沿两侧找到瓣口的两个端点。用手从一端沿着内缘走过心尖，再走回另一端，这条弧的开口朝下。</p>
 <figure>
@@ -42,40 +55,53 @@
 <div><span>超声原图</span><img src="images/echo-raw.png" width="256" height="256" alt="第 38 帧的四腔心超声原图"></div>
 <div><span>模型描出的心肌</span><img src="images/echo-wall-pred.png" width="256" height="256" alt="同一帧上的青色预测线勾出左室心肌的内外缘"></div>
 </div>
-<figcaption>先在右图沿青线找到室壁，再到左图的同一位置找血池。两图来自同一次检查的第 38 帧。</figcaption>
+<figcaption>EchoXFlow · 第 38 帧。先用左图判断，再对照右图的青线。青线是模型给出的预测。</figcaption>
 </figure>
 <details class="anatomy-key"><summary>在原图上核对这三个点</summary><figure><img src="images/anatomy-points.png" width="256" height="256" alt="第 38 帧，1 在血池上方，2 和 3 在图下方的开弧两端"><figcaption>1 是设备内膜线上最靠近心尖的位置，2 和 3 是这条线在瓣口两侧的端点。回看原图，试着从 2 经过 1 走到 3。</figcaption></figure></details>
-<p>沿着室壁画到瓣口，还要决定怎样收笔。为了计算腔室面积，需要在瓣口处把腔封起来；沿室壁追踪心肌时，线可以在瓣口两端停住。现在先记下这处区别。下一课沿着腔室边缘向外扩张时，会看到一条本不该长在瓣口中间的带。</p></section>
-<section id="read">
-<h2>课前阅读
-</h2>
-<p>先看 EchoXFlow 数据卡里 <em>Dense annotations</em> 的「2D LV A4C」，再读 CAMUS 的数据说明。A4C 是心尖四腔心切面。两张图都能叠出内外两条线，但一组记录设备在连续帧上的跟踪，另一组记录专家在指定心动时相画的边界。
-</p>
-<p>两套数据的标注说明见<a href="https://huggingface.co/datasets/Ahus-AIM/EchoXFlow#data-types-see-table-3-of-the-paper-for-details">EchoXFlow 数据卡</a> · <a href="https://www.creatis.insa-lyon.fr/Challenge/camus/databases.html">CAMUS 数据说明</a>
-</p>
-<h3>青线和橙线各是谁画的？</h3>
-<p>青线来自同一个分割模型 nnU-Net。模型训练时看过 CAMUS 的超声和人工标注，从这些配对样本中学会给像素分类。到了这节课，两套图像都交给这个训练好的模型，权重保持固定。切到 EchoXFlow 检查时，青线仍然由它画。点「揭开参考」后出现的橙色虚线，才是这次检查实际采用的参考。先把两条线的身份认清，才能解释它们为什么可能分开。</p>
-<h3>视频帧、描线和掩膜怎样对应？</h3>
-<p>暂停视频，得到的是某个时刻的一张灰度图。灰度记录回波的显示强弱，像素本身没有写着「心肌」。描线是一串按顺序连接的点，掩膜则是跟原图一样大的格子，每格记下某个像素是否属于指定区域。从线得到掩膜时，需要决定围哪一侧、哪里封口，再把区域填进格子。同一条看起来很细的线，向外挪一个像素就可能改变一圈格子的归属。</p>
-<p>CAMUS 的专家在选定时相上标注心脏结构。舒张末期和收缩末期分别对应心室充盈末段和收缩末段，两张图上的腔室形状本来就有差别。EchoXFlow 的设备追踪给出随时间变化的轮廓，连续帧之间还带有追踪过程的约束。对研究者来说，这些都是可以拿来比较的参考；它们的来源、产生方式、对应时刻都需要记下来。设备导出的连续描线，不能当作医生逐帧独立重画的一套答案。</p>
-<p>练习包已经把参考和图像配到同一帧。自己做视频项目时，这也是一个要检查的步骤。想象收缩中的心室：把较早时刻的较大轮廓叠到稍晚的图上，线可能整圈跑到腔外。仅凭这样一张叠图，很容易以为模型画得偏窄。先对检查编号和帧号，再讨论模型的误差，顺序会影响你得出的解释。</p>
-<div class="question">
+<p>沿着室壁画到瓣口，还要决定怎样收笔。为了计算腔室面积，需要在瓣口处把腔封起来；沿室壁追踪心肌时，线可以在瓣口两端停住。现在先记下这处区别。下一课沿着腔室边缘向外扩张时，会看到一条本不该长在瓣口中间的带。</p>
+<h3>为什么心肌边缘有时看不清？ <small>10 分钟</small></h3>
+<p>探头发出短促的声波，也接收返回的回波。机器利用往返时间估计反射位置的深浅，再把回波的强弱显示成不同亮度。沿着一条声束往深处看，回波较弱的地方往往较暗。把许多方向上的读数拼起来，就有了眼前这幅扇形图。</p>
+<p>读美国国立生物医学成像与生物工程研究所的介绍，找到 <em>How does it work?</em> 一节里讲探头和回波的两段。合上页面，用自己的话解释，机器怎样知道一个亮点该画多深。<a href="https://www.nibib.nih.gov/science-education/science-topics/ultrasound">Ultrasound · NIBIB</a></p>
+<p>回到左图。从血池中央向图右侧横着看，先经过一片较暗的区域，再遇到一段亮暗交错的纹理。沿这条路线画一小段灰度变化，标出你认为从血液走进组织的位置。再往外，心肌和邻近组织可能亮度相近。若你觉得有两处都可能是外缘，就把两处都标出来，留到课堂看模型怎么选。</p>
+
+<h3>谁给这张图画了参考线？ <small>15 分钟</small></h3>
+<p>描一条线需要选定时刻。心室充盈接近结束时叫舒张末期（ED），收缩接近结束时叫收缩末期（ES）。暂停视频得到一帧，换个时刻，腔室大小和形状就可能不同。</p>
+<p>在纸上给两套数据各留一行，记下「谁画的、画在哪些时刻」。先浏览中文导读前两节的正文，跳过其中的动手题，再回到英文原文找证据。<a href="../reading-guide-30min-zh.html#camus">论文导读 · 前两节</a></p>
+<ul>
+<li><strong>CAMUS</strong>　到 <em>Dataset properties</em> 找到 <em>manual references</em>，圈出说明标注者身份的词。再找一条原文列出的描线困难。<a href="https://www.creatis.insa-lyon.fr/Challenge/camus/databases.html">CAMUS 数据说明</a></li>
+<li><strong>EchoXFlow</strong>　在数据卡里找到 <em>2D LV A4C</em>。看原文第 3.2 节，找出哪个过程让一段视频里的每一帧都有轮廓。<a href="https://huggingface.co/datasets/Ahus-AIM/EchoXFlow#data-types-see-table-3-of-the-paper-for-details">数据卡</a> · <a href="https://arxiv.org/html/2605.05447v1#S3.SS2">Annotations</a></li>
+</ul>
+<details><summary>对照自己的两行笔记</summary>
+<p>CAMUS 的专家在指定时相手工描线，本课比较 ED 或 ES 上的结构。EchoXFlow 的二维心肌轮廓来自斑点追踪（speckle tracking），检查操作者参与创建或调整标注，软件沿时间跟踪图像纹理。一个心动周期里有很多帧参考，不能由此推断医生独立重画了每一帧。</p></details>
+
+<h3>从一条线到一片区域 <small>10 分钟</small></h3>
+<p>在刚才的草图上加一层方格。第一遍，给血池内的格子涂色。第二遍，只涂内外缘之间的心肌。每格用 1 表示选中，0 表示其余位置，这就是这个结构的二值掩膜（mask）。给每个像素决定类别的任务叫图像分割（segmentation）。</p>
+<p>这里的模型叫 nnU-Net，它从 CAMUS 图像和人工标注中学习了怎么给像素分类。这堂课拿同一个训练好的模型去画两组图。我们会用 Dice 衡量预测区域和参考区域的重合程度。两块完全重合时得 1，完全错开时得 0。</p>
+<p>现在在草图上把两块涂色区域分别向右挪一格。哪一块损失的比例更大？再换个条件，只移动心肌外缘，血池那一片会不会跟着变？</p>
+<div class="question" id="prediction">
 <label for="decision">同一帧上，你预计心室腔和心肌哪一个偏差更大？你准备从哪段边界判断？
 </label>
 <textarea rows="2" id="decision" placeholder="写下你准备在图上验证的判断">
 </textarea><span class="saved" role="status"></span>
 </div>
+
+<p class="handoff">课前读到这里。带上草图和两行来源笔记，开场时先说说你最拿不准的一段。</p>
 </section>
-<section id="observe">
-<h2>沿着同一段室壁走一遍
-</h2>
-<p>先看 EchoXFlow 的第 38 帧。点「心室腔」，沿黑色腔室的边走一圈；切到「心肌」，多出来的一条外缘围了多厚的壁？找到你拿不准的一段，再点「揭开参考」。
-</p>
+
+<section id="class" class="phase">
+<p class="eyebrow">In class · 30 分钟</p>
+<h2>把你的判断放回第 38 帧</h2>
+<p><strong>前 10 分钟 · 学生先讲</strong>　用 3 分钟指图，说明血池在哪儿、你怎么找瓣口。再用 4 分钟讲两套参考是怎样画出来的。最后 3 分钟说出你的预测和疑问，指一指你想核对的那段壁。第一次见面用今天的预习作汇报。</p>
+<p><a href="#prediction">回看课前判断</a> · <a href="#anatomy">回看解剖标记</a></p>
+<p><strong>接下来 15 分钟 · 一起读图</strong>　讲完后，你应该能在图上分清内外缘，说清橙线的来源，并用一个算例解释心肌 Dice 为什么对位移更敏感。</p>
+<h3>10–15 分钟　先找内缘，再找外缘</h3>
+<p>先在下图只看心室腔，沿青线从图右侧中段走到心尖。切换到「心肌」，内侧那条线还在原来的位置吗？找到多出来的外缘，指着它说出模型把哪一片组织算进了壁里。</p>
+<div id="observe">
 <figure class="viewer" data-choices='{"echo/wall/pred": "echo-wall-pred", "echo/wall/both": "echo-wall-both", "echo/cavity/pred": "echo-cavity-pred", "echo/cavity/both": "echo-cavity-both", "camus/wall/pred": "camus-wall-pred", "camus/wall/both": "camus-wall-both", "camus/cavity/pred": "camus-cavity-pred", "camus/cavity/both": "camus-cavity-both"}'>
 <div class="stage">
 <div><span>超声原图</span><img src="images/echo-raw.png" alt="四腔心超声灰阶图" width="256" height="256" class="original">
 </div>
-<div><span>轮廓观察</span><img src="images/echo-wall-pred.png" alt="echo 四腔心心肌轮廓自动预测" width="256" height="256" class="overlay">
+<div><span>轮廓观察</span><img src="images/echo-cavity-pred.png" alt="四腔心超声上的心室腔预测" width="256" height="256" class="overlay">
 </div>
 </div>
 <fieldset>
@@ -92,9 +118,9 @@
 <legend>结构
 </legend>
 <div class="options">
-<button type="button" data-axis="1" data-value="wall" aria-pressed="true">心肌
+<button type="button" data-axis="1" data-value="wall" aria-pressed="false">心肌
 </button>
-<button type="button" data-axis="1" data-value="cavity" aria-pressed="false">心室腔
+<button type="button" data-axis="1" data-value="cavity" aria-pressed="true">心室腔
 </button>
 </div>
 </fieldset>
@@ -108,52 +134,152 @@
 </button>
 </div>
 </fieldset>
-<figcaption aria-live="polite">exam_2721f1a8ff5e5c90 · 第 38 帧。青实线为 nnU-Net 的心肌轮廓。
+<figcaption aria-live="polite">exam_2721f1a8ff5e5c90 · 第 38 帧。青实线为 nnU-Net 的心室腔轮廓。
 </figcaption>
 </figure>
-<p>再切到 CAMUS，保持相同的结构和显示方式。切换数据集会更换检查；切换结构只改变同一张图上的轮廓。仔细看外缘，在哪一帧、哪一段室壁上，预测和参考看起来相差更远？
-</p>
+</div>
+<h3>15–20 分钟　揭开参考，先说清橙线是谁画的</h3>
+<p>保留 EchoXFlow 第 38 帧，点「揭开参考」。先看心尖的内缘，再看图右侧靠近瓣口的外缘。在每一处，试着把「模型画错了」换成一个别人能在图上找到的描述。哪条线更靠近血池？从哪里开始分开？</p>
+<p>切到 CAMUS，再说一次橙线的来源。评分时拿来核对的掩膜常被称为 <em>ground truth</em>。两张图上它都用橙色表示，产生过程却不同。如果想知道分差有多少来自描线规则，换检查时还一并换掉了哪些条件？</p>
+<h3 id="interpret">20–25 分钟　同样错开一格，为什么分数差这么多？</h3>
+<p>假设腔室横着占五格，心肌只占两格。青色的预测和橙色的参考最初完全重合。把预测向右挪一格，先数每组还重合几格，再看 Dice。</p>
+<figure class="overlap-demo">
+  <div class="pixel-example" data-start="2" data-length="5"><strong>腔室 · 5 格</strong><div class="pixel-lines"></div><output></output></div>
+  <div class="pixel-example" data-start="4" data-length="2"><strong>心肌 · 2 格</strong><div class="pixel-lines"></div><output></output></div>
+  <div class="options" role="group" aria-label="预测向右平移的格数">
+    <button type="button" data-shift="0" aria-pressed="true">重合</button>
+    <button type="button" data-shift="1" aria-pressed="false">右移 1 格</button>
+    <button type="button" data-shift="2" aria-pressed="false">右移 2 格</button>
+  </div>
+  <figcaption>Dice = 2 × 重合格数 ÷（预测格数 + 参考格数）。这里的一格代表相同的位移，实际毫米数留到下一课再量。</figcaption>
+</figure>
+<details><summary>核对手算和第 38 帧的读数</summary>
+<p>右移一格，五格剩四格重合，Dice 为 0.80。两格只剩一格重合，Dice 为 0.50。相同的位移占窄带的比例更大。第 38 帧上，腔室 Dice 为 0.902，心肌为 0.723。十格算例能解释窄带为什么敏感，实际偏差在哪儿要看叠图。</p></details>
+<h3>25–30 分钟　下一步，先固定哪条边？</h3>
+<p>在第 38 帧的心尖，设备的橙线比模型的青线更靠近扇形顶端。如果把整条心肌带加宽，心尖内缘的位置会变吗？一起选定一个观点，用课后的像素计数和另一张图去检验。下次汇报时带上这一步的结果，或实验卡住的位置。</p>
 </section>
-<section id="read-overlay"><h2>把叠图读成一句可以复查的观察</h2>
+
+<section id="post" class="phase">
+<p class="eyebrow">Post-reading · 90–120 分钟</p>
+<h2>心肌总面积更大，还会漏掉一段壁吗？</h2>
+<p>先用 90 分钟读完下面四段，时间包括读原文、手算和检查自己的解释。还有半小时可以做最后的实验设计题。Notebook 实验另计。</p>
+
+<h3>一张分割图里，哪一层可以用来评分？ <small>20 分钟</small></h3>
+<p>把第 38 帧想成三张透明纸。底下是灰度图，中间是模型给每个像素分配的类别，上面是这次检查的参考。只看灰度图能指出你认为的边界，但要算重合，必须把中间和上面两层都取成同一个结构的掩膜。</p>
+<p>读入门课「像素级标签」一节，停在下一节全卷积网络之前。回到本课，设想在血池中央扎一个针孔，三张纸在这个位置分别记录了什么？再把针孔移到室壁中央。把答案写成两行。<a href="../lessons.html#l2-mask">入门课 · 像素级标签</a></p>
+<details><summary>为什么模型标签为 2，心肌掩膜却写 1？</summary>
+<p>在练习包的自动标签图里，1 表示腔室，2 表示心肌。取出「标签等于 2」的格子时，条件成立记 1，其余记 0。所以一个被模型判为心肌的点，原始类别是 2，心肌掩膜为 1，腔室掩膜为 0。它在灰度原图里仍只有亮度。参考掩膜要另读，才能知道模型和参考是否同意。</p></details>
+<p>练习包已经把参考和图像配到同一帧。自己做视频项目时，这也是一个要检查的步骤。想象收缩中的心室：把较早时刻的较大轮廓叠到稍晚的图上，线可能整圈跑到腔外。仅凭这样一张叠图，很容易以为模型画得偏窄。先对检查编号和帧号，再讨论模型的误差，顺序会影响你得出的解释。</p>
+
+<h3>两位医生在同一帧上会画出同一条线吗？ <small>25 分钟</small></h3>
+<p>打开 Leclerc 等人的 CAMUS 论文。先读摘要中从 <em>500 patients</em> 到 <em>50 patients</em> 的说明，再在正文搜索 <em>inter-observer</em> 和 <em>intra-observer</em>。在纸上画两列，左列记谁在比较，右列记这项比较能回答什么。<a href="https://arxiv.org/pdf/1908.06948">CAMUS · 论文 PDF</a></p>
+<p>想象把同一帧交给甲和乙，独立画出心肌，再把两幅掩膜叠起来。这时图像、时刻和结构都固定，两个人判断模糊边界时仍可能选择不同的位置。这叫观察者间差异（inter-observer variability）。把旧线藏起来，隔一段时间请甲重新画同一帧，比较甲自己的两次结果，研究的就是观察者内差异（intra-observer variability）。</p>
+<p>为什么摘要里同时出现 500 和 50？如果每一帧都只有一份参考，即使图像很多，也凑不出「甲和乙在同一帧」的一对。作者在其中 50 位患者的子集上取得三位心脏科医生的参考。多位标注者的价值在于让你固定图像，看到人的判断本身有多大差异。</p>
+<p>现在试着审阅一句结论：「模型得分比医生之间的重合度高，所以模型比医生画得更准。」写下你会追问的两件事，再展开下面的讨论。</p>
+<details><summary>先确认每个分数是和谁比较的</summary>
+<p>模型可能一直和甲的参考比较，而两位医生的重合度是甲与乙之间的比较。若模型从甲的标注中学到了甲稳定的收笔习惯，它可以很像甲。还要问两项分数是否来自相同病例、同一结构、同一时相。用这两个数直接判定谁更接近真实解剖，缺少独立的判定依据。</p></details>
+
+<h3>参考的画法会怎样影响结论？ <small>20 分钟</small></h3>
+<p>先读 EchoXFlow 的第 3.2 节关于二维追踪的段落，再看附录 B 的图 4 和图 5，把图里的轮廓与下方随时间变化的曲线对上。追踪利用前后画面的纹理关联，沿一个心动周期给出相互关联的轮廓。若某一段壁持续偏外，与偶尔某帧突然跳出去，可能需要不同的检查方法。你会在相邻帧里寻找哪种迹象？<a href="https://arxiv.org/html/2605.05447v1#S3.SS2">EchoXFlow · 第 3.2 节</a> · <a href="https://arxiv.org/html/2605.05447v1#A2">附录 B</a></p>
+<p>再读 Nichyporuk 等人论文的图 1 和图前后的例子。作者讨论病灶标注。假如一套规则要求记录所有可疑小病灶，另一套只收录达到某个标准的病灶，同一处预测就可能在两套参考下得到不同评价。把这个问题带回心超，想想瓣口两端究竟在哪里停笔。<a href="../reading-guide-30min-zh.html#style">中文导读 · 标注风格</a> · <a href="https://arxiv.org/pdf/2210.17398#page=3">英文原文 · 图 1</a></p>
+<p>回到<a href="#observe">课堂叠图</a>，写一句可以由图直接核对的观察，再写一个你认为可能的原因。把这两句分开读一遍，删掉第一句中需要额外实验才能证实的部分。</p>
+<details id="read-overlay"><summary>对照一种读图顺序</summary>
 <p>先留在同一次检查，把参考藏起来。盯住原图上的一个位置，例如图右侧中段血池与组织交界的地方。再看预测线是否经过那里。接着揭开参考，只比较这一小段。两条内缘重合、两条外缘分开，与两条内缘已经分开，是两种不同的现象。前一种提示可以试试只改壁厚；后一种即使壁厚合适，也要先把起画的位置找回来。</p>
 <p>如果边界模糊，照实写「在这段灰度过渡里，我分不清外缘该走哪一排像素」。超声图里相邻组织的亮度可能接近，局部亮点也不总是连成完整的界面。你可以先依据相邻两段的走向判断，再把参考打开，看标注者或设备怎样经过这段过渡。预测与参考分开是能从图上观察到的事实；哪条线更符合真实解剖，是另一道需要额外依据的问题。</p>
-<p>现在才换检查。在同一帧上从「心室腔」切到「心肌」，图像内容保持相同，可以比较两种结构。切换到 CAMUS 时，患者、图像和参考来源一起改变。这对例图能帮助你发现一种值得追查的偏差，但靠这两张图，不能把分差归因到标注协议、成像设备或某位患者中的任何一项。若要专门检验协议的作用，理想的补充材料是同一批图按两套规则分别描线。</p></section>
-<section id="interpret">
-<h2>同一个 Dice，分别算给腔和壁
-</h2>
-<p>Dice 比较两块区域重合的面积。腔室大，外沿错开几个像素，大部分腔内像素仍然重合。心肌是一条窄带，同样的位移可能把整段带错开。只报一个总分，会掩盖这种差别。
-</p>
-<h3>用十个格子算一次重叠</h3>
-<p>画一排十个格子，让人工参考占第 2 到第 6 格，预测占第 3 到第 7 格。两边各有五格，共有四格重合。Dice 的分子是重合格数乘二，分母是预测格数加参考格数，所以手算得到 2 × 4 ÷ (5 + 5) = 0.80。第 2 格是漏掉的参考，第 7 格是多画的预测。两块区域的面积完全相同，位置偏了一格，分数依然会掉。</p>
-<p>把参考改成第 4、5 两格，预测改成第 5、6 两格。还是整体平移一格，这次只有一格重合，Dice 变成 0.50。这个小算例说明，读到心肌分数低于腔室分数时，先考虑窄带对位移有多敏感，再回图上找线。它没有告诉你本例实际偏了几毫米；像素对应的物理长度还要结合图像间距，下一课会算。</p>
-<p>也可以从另一个方向问：如果重叠格数相同，把多画的格子全放在心尖，或分散在整圈外缘，公式能区分这两种画法吗？分子分母一样，分数就一样。分割报告常把分数和叠图放在一起，正是因为一个数可以概括重叠程度，却无法替你指出应该改哪段边界。下面的数值来自课程例帧；Notebook 为数值稳定在分子和分母各加一，手算小格子时用的是标准定义。</p>
-<details>
-<summary>看完两张图，再对照本帧读数
-</summary>
-<p>EchoXFlow 这帧的腔室为 0.902，心肌为 0.723；CAMUS 对照帧分别为 0.960 和 0.900。在 EchoXFlow 图顶端的心尖，设备的橙线比模型的青线更靠近扇形顶端；沿图右侧向瓣口走，两条外缘也逐渐分开。你先注意到的是哪一处？</p>
-<h3>用第 38 帧核对你算的 Dice</h3>
+<p>现在才换检查。在同一帧上从「心室腔」切到「心肌」，图像内容保持相同，可以比较两种结构。切换到 CAMUS 时，患者、图像和参考来源一起改变。这对例图能帮助你发现一种值得追查的偏差，但靠这两张图，不能把分差归因到标注协议、成像设备或某位患者中的任何一项。若要专门检验协议的作用，理想的补充材料是同一批图按两套规则分别描线。</p>
+</details>
+
+<h3>从重合数算出多画和漏画 <small>25 分钟</small></h3>
+<p>只看第 38 帧的心肌，暂时把设备标为心肌的格子当作正类。预测与参考都选中的格子叫真正例（TP），只有预测选中的叫假正例（FP，多画），只有参考选中的叫假负例（FN，漏画）。如果两边都没选中，就是真负例（TN）。图里的大块黑色背景会贡献许多真负例，所以只问「全图有多少像素答对」可能掩盖心肌上的错误。</p>
 <table><caption>练习包中同一帧的像素计数</caption>
 <thead><tr><th scope="col">结构</th><th scope="col">预测</th><th scope="col">设备参考</th><th scope="col">两者重合</th></tr></thead>
 <tbody><tr><th scope="row">心室腔</th><td>9,451</td><td>11,054</td><td>9,248</td></tr><tr><th scope="row">心肌</th><td>7,065</td><td>5,804</td><td>4,652</td></tr></tbody></table>
-<p>只看心肌这一行。模型画了 7,065 个像素，设备参考里有 5,804 个。如果认为模型只是沿外缘均匀多画了一圈，那么整条参考心肌都该落在预测里面，重合数就该等于 5,804。实际只有 4,652 个重合。预测多画了 2,413 个像素，同时漏掉了参考里的 1,152 个。总面积偏大，与局部画得偏窄，可以同时发生。究竟漏在心尖还是侧壁，要回叠图才能查清。
-</p>
+<p>先遮住下方答案。把「预测」减去「两者重合」得到 FP，拿「设备参考」减去「两者重合」得到 FN。分别算腔室和心肌。哪一行多画的格子更多？如果模型只是在参考心肌的外缘均匀多画了一圈，FN 理应是多少？</p>
+<p>用同一行数字算两种指标。Dice 把两张掩膜都数一遍，重合区也算两遍。IoU（Intersection over Union）把两块区域合在一起，重合的格子只算一次。想象把两张透明纸对好，凡是有一层涂色的格子都算进并集。</p>
+<ul>
+<li><strong>Dice</strong> = 2 × TP ÷ (2 × TP + FP + FN)</li>
+<li><strong>IoU</strong> = TP ÷ (TP + FP + FN)</li>
+</ul>
+<details><summary>核对第 38 帧的两行结果</summary>
+<table><thead><tr><th scope="col">结构</th><th scope="col">多画</th><th scope="col">漏画</th><th scope="col">Dice</th><th scope="col">IoU</th></tr></thead>
+<tbody><tr><th scope="row">腔室</th><td>203</td><td>1,806</td><td>0.902</td><td>0.822</td></tr>
+<tr><th scope="row">心肌</th><td>2,413</td><td>1,152</td><td>0.723</td><td>0.566</td></tr></tbody></table>
+<p>心肌的并集有 7,065 + 5,804 − 4,652 = 8,217 格。用 4,652 除以 8,217，IoU 约为 0.566。Dice 是 2 × 4,652 ÷ (7,065 + 5,804)，约为 0.723。Notebook 的 Dice 分子、分母各加一作数值平滑，手算用上面的标准公式。</p>
+<p>预测心肌总数比参考多 1,261 格，同时有 1,152 个参考格子被漏掉。若整条参考都被预测包住，漏画应当为零。现在可以排除「只有均匀向外多画一圈」这种解释。至于漏掉的格子集中在心尖还是瓣口，计数表回答不了，要用图来查。</p>
 </details>
-<p>下一步可以暂时把内缘定位这件事交给设备。若知道内缘和一个宽度就能重画参考，我们就找到了一个能单独检验的原因。
-</p>
+<p>最后，假设你把所有多画的格子从心尖搬到侧壁，仍保持 TP、FP、FN 三个数不变。Dice 和 IoU 会变吗？在纸上给这张表补一条必须看图才能写出的说明。</p>
+<details><summary>选读 · 用同一帧检验描线协议的影响（30 分钟）</summary>
+<p>先用 10 分钟读标注风格论文的引言和图 1，找出一个由规则造成的差异，另找一个由标注者个人判断造成的差异。再用 10 分钟画出你希望补采的数据表，每行固定同一幅图，放上模型预测和两种协议的参考。想想怎样安排标注者，能减少把某位医生的习惯误当成协议差异的机会。</p>
+<p>最后 10 分钟，用一对假设结果检查设计。假如甲只按协议 A 画，乙只按协议 B 画，谁画的和按什么规则画的总是一起变。改成两人都按两套规则独立描同一批图，打乱顺序，隐藏先前的描线。先在每位医生内部比较同图、不同规则，再看两人的差异方向是否一致。写下这样的结果能支持什么，以及哪一个关于解剖准确性的问题依然悬而未决。</p>
+</details>
 </section>
 <section id="practice">
-<h2>在 Colab 动手
+<p class="eyebrow">Research homework · 实验时间另计</p>
+<h2>换一帧，检验你的解释
 </h2>
-<p>保存同一帧的两张叠图，一张显示心室腔，一张显示心肌，用两句图注指出哪一段对齐、哪一段分开，并注明参考的来源。
+<p>先用默认的第 38 帧核对课堂读数。然后从练习列出的检查里另选一例，保留它的心室腔和心肌两张叠图。下次汇报打开这组图，指出哪一段对齐、哪一段分开，并注明参考来源。
 </p>
-<h3>在 Notebook 里找到图和分数的来历</h3>
-<p>打开练习后，先找 <code>example</code>。这是数组里的行号。它和检查编号、视频帧号属于三种索引：一行课程数据存的是某次检查的某一帧，行号只负责把原图、预测与参考一起取出来。下面出现的第 38 帧指视频中的时间位置，别直接把 38 当成要填进数组的行号。最后一个单元格列出了可替换的行号及对应的检查和帧。</p>
-<p>再找 <code>cases["label"][example] == 2</code>。这一步从自动预测的多类标签里取出心肌，使每个格子只剩「属于」或「不属于」两个值。计算腔室时换用对应的腔室类别，参考也要换成同一结构。可以做一个自查：在预测和参考上各挑一个明显在血池中央的点。腔室图里它应在两者内部，心肌图里则应在带外。如果叠图与预期恰好相反，先核对取的是哪一类。</p>
-<p>图注写到别人能复查就够了。例如先写「EchoXFlow，第 38 帧，设备跟踪作参考」，再写你看到的是内缘偏移、外缘偏移，还是两者都有。换另一行重画时，沿用同样的部位和同样的两种结构。如果第二例的偏差不同，把不同之处留下来；这比挑两张最像的图更能帮你决定下一课该单独检验哪一个因素。</p>
 <div class="downloads"><a class="primary" download href="labs/lesson-1.ipynb">下载 Notebook</a><a download href="labs/lesson-1.py">Python 源码</a><a href="data/cases.npz" download>病例与参考 <small>.npz</small></a>
 </div>
 <p>在 <a href="https://colab.research.google.com/">Colab</a> 的「文件 → 上传笔记本」打开下载的 notebook。运行到加载数据的单元格时，按提示选择本课的 .npz 文件。
 </p>
+<h3>在 Notebook 里找到图和分数的来历</h3>
+<p>打开练习后，先找 <code>example</code>。这是数组里的行号。它和检查编号、视频帧号属于三种索引：一行课程数据存的是某次检查的某一帧，行号只负责把原图、预测与参考一起取出来。课上读过的第 38 帧指视频中的时间位置，别直接把 38 当成要填进数组的行号。可选的检查、帧和行号列在第二次读图的代码格前。</p>
+<p>再找 <code>cases["label"][example] == 2</code>。这一步从自动预测的多类标签里取出心肌，使每个格子只剩「属于」或「不属于」两个值。计算腔室时换用对应的腔室类别，参考也要换成同一结构。可以做一个自查：在预测和参考上各挑一个明显在血池中央的点。腔室图里它应在两者内部，心肌图里则应在带外。如果叠图与预期恰好相反，先核对取的是哪一类。</p>
+<p>图注写到别人能复查就够了。例如先写「EchoXFlow，第 38 帧，设备跟踪作参考」，再写你看到的是内缘偏移、外缘偏移，还是两者都有。在 <code>second_example</code> 改用另一个行号重画时，沿用同样的部位和同样的两种结构。如果第二例的偏差不同，把不同之处留下来；这比挑两张最像的图更能帮你决定下一课该单独检验哪一个因素。</p>
+</section>
+
+<section id="report" class="phase">
+<p class="eyebrow">Weekly research update · 10 分钟</p>
+<h2>下次见面，先讲你选的那张图</h2>
+<p>把两张叠图放在旁边。先说这周想弄清什么，接着讲你实际试过的办法。若实验卡住了，带上最后一次成功的输出和出错的位置，说明你已经排查了什么。</p>
+<details><summary>第一课的汇报可以怎样开头？</summary>
+<p>「我原来以为模型把整圈心肌画得太厚。第 38 帧上，预测确实比参考多了 1,261 格。可如果只是外侧多了一圈，参考应该全部被盖住。数完以后，我发现它还漏了 1,152 格。所以我又找了一次检查，想看看偏差从内缘就开始了，还是到外缘才出现。」</p>
+<p>接下来展示你自己选的检查。对着同一段室壁讲哪条线分开、哪条线贴合。如果你怀疑误差来自内缘，下一步可以试试借用设备的内缘，只让程序决定向外画多少。这也是第二课要做的实验。</p>
+</details>
+<form id="weekly-update" autocomplete="off">
+<div class="report-row">
+  <label for="update-question">研究问题 <span lang="en">Research question</span></label>
+  <small>1 分钟</small>
+  <p id="hint-question">上周想验证什么？当时你预计会看到什么？</p>
+  <textarea id="update-question" name="question" rows="2" aria-describedby="hint-question"></textarea>
+</div>
+<div class="report-row">
+  <label for="update-method">我做了什么 <span lang="en">What I did</span></label>
+  <small>2 分钟</small>
+  <p id="hint-method">用了哪次检查、哪一帧？比较时改变了什么，哪些条件相同？</p>
+  <textarea id="update-method" name="method" rows="2" aria-describedby="hint-method"></textarea>
+</div>
+<div class="report-row">
+  <label for="update-evidence">我看到了什么 <span lang="en">What I found</span></label>
+  <small>2 分钟</small>
+  <p id="hint-evidence">指着一张图或一行数值说明结果。参考从哪里来？</p>
+  <textarea id="update-evidence" name="evidence" rows="2" aria-describedby="hint-evidence"></textarea>
+</div>
+<div class="report-row">
+  <label for="update-problem">我遇到的问题 <span lang="en">What surprised me</span></label>
+  <small>2 分钟</small>
+  <p id="hint-problem">哪里和预期不同？哪段边界看不清，或哪一步没跑通？</p>
+  <textarea id="update-problem" name="problem" rows="2" aria-describedby="hint-problem"></textarea>
+</div>
+<div class="report-row">
+  <label for="update-attempt">我的解释和尝试 <span lang="en">My hypothesis and attempt</span></label>
+  <small>2 分钟</small>
+  <p id="hint-attempt">有哪些可能原因？已经试了什么办法？结果支持哪种解释？</p>
+  <textarea id="update-attempt" name="attempt" rows="2" aria-describedby="hint-attempt"></textarea>
+</div>
+<div class="report-row">
+  <label for="update-next">下一步和想讨论的问题 <span lang="en">Next step</span></label>
+  <small>1 分钟</small>
+  <p id="hint-next">下一次只改什么？什么结果会让你改变想法？想请老师一起判断什么？</p>
+  <textarea id="update-next" name="next" rows="2" aria-describedby="hint-next"></textarea>
+</div>
+
+<div class="report-actions">
+  <button type="button" id="export-update">下载汇报提纲（.txt）</button>
+  <span class="saved" role="status">草稿保存在当前浏览器，换设备前请下载。</span>
+</div>
+</form>
 </section>
 <p class="source"><a href="sources.html">图像、模型与数据来源</a>
 </p>
@@ -165,5 +291,6 @@
 </script>
 <script src="lesson.js">
 </script>
+<script src="lesson-1.js"></script>
 </body>
 </html>
