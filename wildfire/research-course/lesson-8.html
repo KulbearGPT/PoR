@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fbfaf7">
+<title>Can a new model give back the original forecast? · Wildfire Lab</title>
+<link rel="stylesheet" href="../../med/next-steps/lesson.css">
+<link rel="stylesheet" href="../../med/research-course/research.css">
+<link rel="stylesheet" href="../../med/research-course/study.css">
+<link rel="stylesheet" href="wildfire.css">
+<script src="wildfire.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><a href="../index.html">WILDFIRE / LAB</a>
+<nav><a href="../index.html#research">Research course</a><a href="../index.html#lessons">Foundations</a></nav></header>
+<div class="layout">
+<aside><nav aria-label="Research course">
+<b>RESEARCH COURSE</b>
+<a href="lesson-1.html"><span>01</span>Tracking a cell</a>
+<a href="lesson-2.html"><span>02</span>Ranking forecasts</a>
+<a href="lesson-3.html"><span>03</span>Grid artifacts</a>
+<a href="lesson-4.html"><span>04</span>A second view</a>
+<a href="lesson-5.html"><span>05</span>Matched controls</a>
+<a href="lesson-6.html"><span>06</span>Disputed labels</a>
+<a href="lesson-7.html"><span>07</span>Sensor outages</a>
+<a href="lesson-8.html" aria-current="page"><span>08</span>Exact fallback</a>
+</nav></aside>
+<main id="main" data-lesson="8">
+<header class="hero">
+<p class="eyebrow">RESEARCH COURSE · WEEK 08</p>
+<h1>Can a new model give back the original forecast?</h1>
+<p class="lead">Switch off a learned correction, compare every pixel and write a recommendation that holds up under missing data.</p>
+</header>
+<nav class="phases" aria-label="Week 8 study plan">
+<a href="#read">Before class</a><a href="#class">Meeting</a><a href="#post">After class</a><a href="#practice">Lab</a><a href="#report">Report</a>
+</nav>
+<section id="read" class="phase">
+<p class="eyebrow">PRE-READING · 55 MIN</p>
+<h2>Keep a copy of the original forecast</h2>
+<h3>Name what must stay the same <small>15 min</small></h3>
+<p>Take the outage rule you wrote last week. Imagine two models that rank every cell in the same order, but one adds 0.4 to every raw score. Which one meets a promise to reproduce the original predictions? Revisit <a href="../lessons.html#w3-rule">Decision rules</a>. Decide which parts of your rule concern average skill and which concern a particular cell.</p>
+<p>Draw one arrow from the original inputs to a baseline score. Draw another from the extra observations to a proposed correction. Freezing the baseline keeps its learned parameters fixed. The correction, often called a residual, can be positive or negative. A gate decides whether that correction can enter the forecast.</p>
+<h3>Try the equation on paper <small>30 min</small></h3>
+<p>Write the raw output as b + g × r. Start with baseline b = 2 and a correction r = −0.6. Set the gate g to one and then zero. Try a positive correction. Which operation would break the guarantee if you also changed the original baseline weights?</p>
+<p>A logit can exceed one. To compare display colors, pass the raw values through sigmoid. Two high logits can round to the same displayed color. Keep the original numbers if you plan to test exact equality. What would identical AP tell you about individual logits?</p>
+<h3>Choose two figures <small>10 min</small></h3>
+<p>Find your first map and your week-seven outage chart. Mark the place where added information could help. Mark the test where you want protection. Write a caption for each using a specific source, condition and measurement. Decide which comparison you want to reserve for a final evaluation.</p>
+<details><summary>Check the gate</summary><p>With the gate open the result is 1.4. With the gate closed it is 2. This protects the original output only if the original path still produces b. A single available group can open the gate, so partial outages need their own tests.</p></details>
+<p><a href="#prediction">Write your prediction</a></p>
+<div class="report-row">
+  <label for="prediction">Before you look</label>
+  <p id="prediction-hint">What exact comparison would convince you that the original forecast survived? What if one sensor remains?</p>
+  <textarea id="prediction" name="prediction" rows="3" aria-describedby="prediction-hint"></textarea>
+</div>
+<p class="saved" role="status">Notes stay in this browser. Export a copy before switching devices.</p>
+</section>
+<section id="class" class="phase">
+<p class="eyebrow">RESEARCH MEETING · 30 MIN</p>
+<h2>Can the correction really switch off?</h2>
+<p><strong>0–10 min · Your update</strong></p>
+<p>Read your rule from last week before showing the second method. Explain one event where extra evidence was useful and one period where you wanted a fallback. Which promise are you prepared to test?</p>
+<p><a href="lesson-7.html#report">Open last week’s notes</a> · <a href="#prediction">Revisit your prediction</a></p>
+<h3>10–15 min · Move the correction</h3>
+<p>Try the slider in both directions with the gate open. Read the raw result and its display score. Close the gate without changing the correction. Which number stays fixed when you move the slider again?</p>
+<figure id="demo" class="demo">
+<figcaption id="origin">Practice example · Generated for this exercise</figcaption>
+<details id="case-file"><summary>Use the course cases from your student folder</summary>
+<p>Choose <code>cases.json</code> from the English lab pack. The browser reads it locally for this page. Reopen it after a reload. The built-in practice examples use invented values.</p>
+<label>Local case file <input type="file" accept=".json" id="case"></label>
+<p id="message" role="status"></p><button id="reset" type="button">Return to practice</button></details>
+<div id="controls"></div>
+<div id="display"></div>
+<output id="reading" aria-live="polite"></output>
+<p class="key" id="key"></p>
+
+<noscript>Enable JavaScript to use the viewer and save your notes.</noscript>
+</figure>
+<h3>15–20 min · Test the whole window</h3>
+<p>Reveal the comparison. Write down the number of cells and the largest absolute difference. If the maximum were small but positive, what could you still say? Which stronger claim would you have to drop?</p>
+<h3>20–25 min · Keep partial outages separate</h3>
+<p>Return to the results for a single missing group. A gate can stay open here. Compare the gain with the rule you set earlier. Name the method you would use and one condition that could reverse your choice.</p>
+<h3>25–30 min · Outline the final report</h3>
+<p>Choose a map and a comparison plot. Give each a one-sentence caption. Agree on one result to verify before writing the final paragraph.</p>
+</section>
+<section id="post" class="phase">
+<p class="eyebrow">POST-READING · 120–150 MIN</p>
+<h2>Evidence for a guarantee and a model choice</h2>
+<p>Allow 120 minutes for the linked reading, diagrams and calculations. The last investigation adds 30 minutes. Set aside separate time for the lab.</p>
+<h3>Find a difference that AP misses <small>40 min</small></h3>
+<p>Take three logits [2, 1, −1] and add one to all three. For labels [1, 0, 1], compute AP before and after. Subtract the arrays, take absolute values and keep the maximum. A score based on rank can remain identical while every pixel moves.</p>
+<p>In the notebook, compare the two stored arrays by shape, data type and values. For an exact byte check use both arrays in the same traversal order. Write the maximum absolute error beside the number of pixels tested. A single matching window is evidence about that window. A general guarantee also depends on the code taking the unmodified baseline path on every fully missing input.</p>
+<h3>Fit the smallest possible correction <small>40 min</small></h3>
+<p>Hold out one of three events. In the remaining two, the exercise fits a single offset wherever the extra sensor detected heat. It starts at zero. At each step, the average predicted value minus the recorded label tells the optimizer which direction to move. A positive mean error leads to a smaller offset. Trace one step with a mean error of 0.2 and a learning rate of 0.5.</p>
+<p>Change the held-out event. Report the learned offset and AP on that event with the gate open and shut. This tiny exercise, the stored fallback example and the full training notebook use different models. Label each result with its source. Which experiment could tell you whether the correction depends on location?</p>
+<h3>Give the competing method the same opportunity <small>40 min</small></h3>
+<p>Study <a href="../lessons.html#w5-ctrl">The closest control</a>. If a correction model trains for a second stage, a simple stacked model might also gain from extra optimization. Give it a matched second stage. Then remove just the gate or just sensor dropout. These comparisons test different explanations. Start a table with one row per change and a column for which condition you expect it to affect.</p>
+<p>The analysis notebook compares a lower confidence bound with a tolerated loss. Find the smallest lower bound over the nine missing-data checks. Compare it to your own cutoff, then read the notebook’s example decision rule. A favorable mean alone cannot tell you how low that bound goes. Give separate recommendations for full availability and for a partial outage if the evidence warrants it.</p>
+<details><summary>Check both calculations</summary><p>AP is (1 + 2/3) ÷ 2 in both rankings. The maximum logit difference is 1. In the offset exercise the update is −0.5 × 0.2 = −0.1. These are three separate measurements.</p></details>
+<details><summary>Optional · Write a test that could fail · 30 min</summary><p>Design three cases with all extras absent, only one group present and valid measurements that happen to be zero. For each case state the gate value you expect and the comparison you will make. Add a test where the original weights have changed. Would your equality check catch that mistake?</p></details>
+</section>
+<section id="practice" class="phase">
+<p class="eyebrow">RESEARCH LAB · 50–75 MIN</p>
+<h2>Prepare a one-page research report</h2>
+<p>Use <code>lesson-8.ipynb</code> and <code>wildfire-mini.npz</code> from your student folder. Keep the original files together. Start with <code>test = 0</code>.</p>
+<p>Use test = 0, then 1. Record both offsets and the held-out AP values. Check the maximum pixel difference in the separate fallback pair. Apply your earlier rule to the nine checks. Include two figures, a limitation and one observation that would change your recommendation.</p>
+<details><summary>Run the analysis in Jupyter or Colab</summary>
+<p>In Jupyter, open the notebook in the labs folder. For <a href="https://colab.research.google.com/">Colab</a>, use File → Upload notebook, then select the small NPZ file when prompted. Use a CPU runtime. Run the cells in order and save each plot before changing a setting.</p>
+<p>Without the pack, use the <a href="#demo">practice viewer</a> twice. Record what changed and what stayed fixed. Label the result as a practice example and keep the case question open.</p>
+</details>
+<div class="report-row">
+  <label for="plan">My experiment</label>
+  <p id="plan-hint">What will you change first? Which comparison stays fixed? What outcome would change your mind?</p>
+  <textarea id="plan" name="plan" rows="3" aria-describedby="plan-hint"></textarea>
+</div>
+<h3>Freeze the baseline and train a correction</h3>
+<p>Choose the comparison using validation results. Record your reasoning before setting FINAL_TEST to True in study or repeat mode. Evaluate once on the reserved 2021 events. Keep a paired difference for each availability condition. If you only have the analysis file, label your conclusions as case evidence.</p>
+<p class="key">Training extension · <code>train-8.ipynb</code> · Allow about 5 GPU hours for the planned run. Start in quick mode. The larger <code>wildfire-train-v1.h5</code> file is supplied separately. See the training guide in your student folder.</p>
+<div class="report-row">
+  <label for="run">Training log</label>
+  <p id="run-hint">Record the run name, seed, epoch, validation score and one question raised by the plot.</p>
+  <textarea id="run" name="run" rows="3" aria-describedby="run-hint"></textarea>
+</div>
+</section>
+<section id="report" class="phase">
+<p class="eyebrow">FINAL RESEARCH REPORT · 10 MIN</p>
+<h2>Present your two figures</h2>
+<p>Tell the story from your first prediction to your final recommendation. If a run stopped early, show the last useful output, what you checked and where you need help.</p>
+<details><summary>One way to begin</summary><p>“I can show where an extra pass helped my forecast. I also checked whether closing the gate returned the original numbers. The exact check covers a fully missing input. I used the outage chart to judge what happens when just one sensor disappears.”</p></details>
+<form id="weekly-update" autocomplete="off">
+<div class="report-row">
+  <label for="question">Research question</label><small>1 min</small>
+  <p id="question-hint">What did you want to predict in week one?</p>
+  <textarea id="question" name="question" rows="3" aria-describedby="question-hint"></textarea>
+</div>
+<div class="report-row">
+  <label for="method">What I did</label><small>2 min</small>
+  <p id="method-hint">What stayed frozen, and which comparison did you reserve?</p>
+  <textarea id="method" name="method" rows="3" aria-describedby="method-hint"></textarea>
+</div>
+<div class="report-row">
+  <label for="evidence">What I found</label><small>2 min</small>
+  <p id="evidence-hint">Show one map and one chart with units and sample sizes.</p>
+  <textarea id="evidence" name="evidence" rows="3" aria-describedby="evidence-hint"></textarea>
+</div>
+<div class="report-row">
+  <label for="problem">What surprised me</label><small>2 min</small>
+  <p id="problem-hint">Which condition limits your recommendation?</p>
+  <textarea id="problem" name="problem" rows="3" aria-describedby="problem-hint"></textarea>
+</div>
+<div class="report-row">
+  <label for="attempt">What I tried and why</label><small>2 min</small>
+  <p id="attempt-hint">How did you separate equality from ranking performance?</p>
+  <textarea id="attempt" name="attempt" rows="3" aria-describedby="attempt-hint"></textarea>
+</div>
+<div class="report-row">
+  <label for="next">Next step</label><small>1 min</small>
+  <p id="next-hint">What is your conclusion, and what new test could overturn it?</p>
+  <textarea id="next" name="next" rows="3" aria-describedby="next-hint"></textarea>
+</div>
+<div class="report-actions"><button type="button" id="export">Download this week’s notes</button>
+<button type="button" id="all">Download all weeks</button></div>
+<p class="saved" role="status">Notes stay in this browser. Export a copy before switching devices.</p>
+</form></section>
+<footer><a href="lesson-7.html">← Sensor outages</a><a href="../index.html#research">Course home →</a></footer>
+</main></div>
+</body></html>

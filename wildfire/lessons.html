@@ -4264,7 +4264,7 @@ function drawKernel(cv, w, off){
   for(let i=0;i<9;i++) mx=Math.max(mx,Math.abs(w[off+i]));
   for(let i=0;i<9;i++){ ctx.fillStyle=divColor(w[off+i]/mx); ctx.fillRect((i%3)*c,Math.floor(i/3)*c,Math.ceil(c),Math.ceil(c)); }
 }
-const NAMES=['圆','方'];
+const NAMES=['Circle','Square'];
 
 
 /* ---------- more helpers (lessons 2-4) ---------- */

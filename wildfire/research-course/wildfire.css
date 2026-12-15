@@ -1,0 +1,40 @@
+.layout { grid-template-columns: 185px minmax(0,746px); }
+body { line-height: 1.72; }
+main { overflow-wrap: anywhere; }
+main h3 small { display:inline-block; font-size: .8em; padding-left: .3em; }
+.phases { font-size: clamp(12px, 2vw, 15px); }
+.report-row textarea { width:100%; }
+.demo { background:#fffefa; border:1px solid var(--line); padding:clamp(12px,3vw,22px); }
+.demo figcaption,.key,#key {font-size:14px;color:var(--muted);line-height:1.6}
+.demo details { margin-bottom:0; font-size:14px; padding:10px 14px; }
+.demo input[type=file] { width:100%; }
+.demo button[aria-pressed=true] { color:white; background:var(--teal); }
+#controls { font-size:14px; margin:14px 0; }
+#controls .options { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; padding:0; border:none; }
+#controls button,.cards button { font-size:14px; padding:6px 10px; }
+#reading,#controls output { margin:14px 0; font-size:15px; }
+.maps,.cards {display:grid; gap:10px; grid-template-columns:1fr 1fr; text-align:center; font-size:14px;}
+.maps canvas {width:100%; display:block; background:#101f33; image-rendering:pixelated; margin-bottom:6px;}
+.maps canvas[tabindex] { cursor:crosshair; }
+.maps canvas:focus-visible { outline:3px solid var(--orange); }
+.maps .cover { display:grid; place-items:center; padding:15px; color:var(--muted); background:var(--paper); }
+.cards {grid-template-columns: repeat(4, 1fr);}
+.cards div {border-radius:4px; padding:12px 2px; background:var(--paper);}
+.cards b {display:block;margin:8px 0;}
+.cards .hit {background:#ffe1ad;}
+.bar {display:grid; grid-template-columns: minmax(90px,1fr) 2fr 70px; gap:8px; align-items:center; font-size:14px; margin:10px 0;}
+.bar div {position:relative; background:linear-gradient(to right,#eef3ef 49.7%,#88a49b 49.7% 50.3%,#eef3ef 50.3%);height:16px;}
+.bar i {position:absolute;height:100%;background:var(--teal);}
+.bar b {font-variant-numeric:tabular-nums;text-align:right;}
+@media(max-width:740px) {
+  .layout {display:block;}
+  .layout aside a {font-size:12px;padding:3px;}
+  .layout aside nav {display:grid;grid-template-columns:repeat(2,1fr);gap:4px;}
+  aside b {display:none;}
+  .hero h1 {font-size:clamp(30px,7vw,39px);}
+  .cards {grid-template-columns:1fr 1fr;}
+  .maps .cover {padding:6px;font-size:12px;}
+  .bar {font-size:12px;grid-template-columns:85px 1fr 54px;gap:4px;}
+  .phases {gap:2px; font-size:clamp(11px,3.1vw,14px);}
+  .demo details {padding:8px;}
+}
