@@ -9,6 +9,7 @@
 </title>
 <link rel="stylesheet" href="../next-steps/lesson.css">
 <link rel="stylesheet" href="research.css">
+<link rel="stylesheet" href="study.css">
 </head>
 <body><a class="skip" href="#main">跳到正文</a>
 <header class="top"><a href="../index.html">MED / 心超分割</a>
@@ -24,7 +25,7 @@
 <a href="lesson-8.html"><span>08</span>换切面，看边界</a>
 </nav>
 </aside>
-<main id="main">
+<main id="main" data-lesson="2">
 <header class="hero">
 <p class="eyebrow">科研课程 · 第 2 课
 </p>
@@ -33,31 +34,72 @@
 <p class="lead">先借用设备已经描好的内膜。沿它向外走几毫米，能走到设备画的外缘吗？
 </p>
 </header>
-<section id="known"><h2>把「找到心室」和「画出多厚的壁」分开</h2>
+<nav class="phases" aria-label="第 2 课学习安排">
+  <a href="#read">课前阅读</a>
+  <a href="#class">课堂重点</a>
+  <a href="#post">课后阅读</a>
+  <a href="#practice">实验</a>
+  <a href="#report">汇报模板</a>
+</nav>
+
+<section id="read" class="phase">
+<p class="eyebrow">Pre-reading · 40 分钟</p>
+<h2>先想清楚，这次允许借哪条线？</h2>
+
+<h3 id="known">把上周的偏差拆成两个问题 <small>10 分钟</small></h3>
 <p>上一课的图上，内缘和外缘可能错在不同的位置。假设有两个人合作描线，一个人负责勾出血池边缘，另一个人只负责从这条线向外画出心肌。第二个人如果画偏了，可能是自己选错厚度，也可能是一开始拿到的内缘就不对。把设备已经画好的内缘直接给他，可以先只问一个小问题：起点正确时，一把固定宽度的尺能画得多像设备？</p>
-<p>在这里，「已知内膜」有很具体的意思。程序可以读取待测帧的参考内缘，用它计算距离和外扩方向。真实预测任务通常只交给模型一段超声，这时连内膜在哪里都要估计。研究里有时会故意把一个中间答案交给模型，看看其余步骤能做到什么程度。这个实验能诊断误差来源，但不能拿它的高分代替从原始图像开始的自动分割成绩。</p>
-<p>还要分清两次读取参考的用途。我们从首次跟踪帧同时读取内缘和外缘，量出一个宽度。到了后续帧，只借它的内缘来画带；后续帧的完整心肌参考留到最后评分。如果同时用后续帧的外缘挑一个最好的宽度，再在这帧上报告分数，就等于把本来要预测的东西提前用上了。读完这节，试着在代码旁标出哪些变量负责作图，哪些只负责核对。</p></section>
-<section id="read">
-<h2>课前阅读
-</h2>
-<p>看 SciPy 文档里的 <code>sampling=[2,1]</code>。行与列各走一格，为什么长度会不同？在笔记上画一排格子，假定像素中心间距是 0.5 mm，最后一个腔内格的<strong>中心</strong>记作起点。沿垂直于平直边界的方向向外数，从第一个腔外中心算第 1 格。<a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.distance_transform_edt.html#examples">SciPy 距离变换示例</a>
-</p>
-<h3>图上的一格究竟多长？</h3>
+<p>拿上次保留的心肌图，用笔沿血池描出内缘。再用另一种颜色沿外缘走一遍。想象老师把内缘先替你画好了，哪一种错误还可能出现？把你认为最难画的地方圈出来，保留第一遍草图。</p>
+
+<h3>把行和列换成毫米 <small>10 分钟</small></h3>
 <p>心超显示在屏幕上是一张规则的像素网格，文件里还需要存一对数字，说明行和列各跨多少毫米。相邻两行中心相距两毫米、相邻两列中心相距一毫米时，向下走一格和向右走一格，对应的实际长度相差一倍。两点如果既相差一行又相差一列，直线距离是两条直角边平方和的平方根，在这个例子里就是 √5 毫米。</p>
 <p>这也解释了为什么直接在截图上拿鼠标量宽度并不可靠。同一张图在手机和电脑上显示得大小不同，网页还可能把原图缩放到固定宽度。显示器上的一厘米与患者体内的一厘米之间没有固定换算关系。本课的小尺先把点击位置映射回图像的行列，再读取这帧的行、列间距，最后才报毫米。Notebook 中的 <code>spacing</code> 按行、列排列，对应数组的两个轴。</p>
-<p>计算最近距离时，程序要考虑周围所有可能的腔内位置。假如内膜是一条倾斜的线，正左方最近的腔内点未必是整张图里最近的点，左下方反而可能更近。欧氏距离变换把「到最近一格有多远」这个问题在整幅图上算完。SciPy 的 <code>sampling</code> 指定每个轴的格距，所以相同的二值图，换一对间距也可能得到不同的毫米读数。</p>
-<div class="question">
+<p>在纸上画三行三列，行距 2 毫米、列距 1 毫米。从中心分别走到右边、下边和右下角。把三个距离写在格子里，再去看下面的程序例子。</p>
+<details><summary>核对横向、纵向和斜向的距离</summary><p>向右是 1 毫米，向下是 2 毫米。右下角和中心的直线距离是直角三角形的斜边，长 √(1² + 2²) ≈ 2.24 毫米。沿格线先右再下会走 3 毫米。距离变换用前一种量法。</p></details>
+
+<h3>读懂距离变换的输入 <small>10 分钟</small></h3>
+<p>看 SciPy 文档里的 <code>sampling=[2,1]</code>。行与列各走一格，为什么长度会不同？在笔记上画一排格子，假定像素中心间距是 0.5 mm，最后一个腔内格的<strong>中心</strong>记作起点。沿垂直于平直边界的方向向外数，从第一个腔外中心算第 1 格。<a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.distance_transform_edt.html#examples">SciPy 距离变换示例</a>
+</p>
+<p>在官方示例的输入数组里圈出一个零。函数为每个非零格找最近的零，输出到它的距离。试着解释为什么要先把腔内的格子设成零，才能给腔外格子量距离。</p>
+
+<h3>画两种收笔方式 <small>10 分钟</small></h3>
+<p>回看<a href="lesson-1.html#anatomy">第一课的三个标记</a>。第一张草图把瓣口两端连接起来，第二张沿两侧壁分别停笔。给两条曲线各向外加一圈，标出两幅草图差别最大的位置。下面的题改用 0.5 毫米等间距，从最后一个腔内中心开始数。</p>
+<div class="question" id="prediction">
 <label for="decision">一排相邻像素中心相距 0.5 mm；从最后一个腔内中心向外数，第 1、3、5 个中心有哪几个落在 2 mm 带内？
 </label>
 <textarea rows="2" id="decision" placeholder="写下你准备在图上验证的判断">
 </textarea><span class="saved" role="status"></span>
 </div>
+<p class="handoff">带着两幅草图和三个距离来上课。先保留自己的判断，课堂上再用白圈量一次。</p>
 </section>
-<section id="observe">
-<h2>从腔边缘向外量
-</h2>
+
+<section id="class" class="phase">
+<p class="eyebrow">In class · 30 分钟</p>
+<h2>同一条内缘，怎样画出不同的壁？</h2>
+<p><strong>前 10 分钟 · 学生先讲</strong>　打开上周另选病例的两幅叠图。先指明参考来源，讲一处多画和一处漏画。你试过只看外缘吗？哪一处偏差让你觉得还得检查内缘？</p>
+<p><a href="lesson-1.html#report">打开上周的汇报提纲</a> · <a href="#prediction">回看课前判断</a></p>
+<p><strong>接下来 15 分钟 · 一起读图</strong>　讲完后，你应该能说清从哪里量、朝哪里量，以及这个实验借用了哪些已知信息。</p>
+
+<h3 id="observe">10–15 分钟　用白圈找到两毫米的分界</h3>
 <p>回到上一课的第 38 帧。给每个腔外像素填上它到最近腔内像素中心的距离；腔内反过来计算，记负号。这样同一个像素值就同时回答了“在哪一侧”和“隔多少毫米”。
 </p>
+<figure id="ruler" class="ruler-row">
+<button type="button" class="probe" aria-label="在真实腔室距离图上定位像素。点击或使用方向键逐格移动。"><img src="images/sdf.png" width="256" height="256" alt="第 38 帧的有符号距离"><span class="cross"></span>
+</button>
+<div class="ruler-copy">
+<h3>自己量一个像素
+</h3>
+<p>点击内缘附近，或用方向键逐格移动白圈。找出刚好跨过 2 mm 带外缘的相邻两个中心。
+</p><output aria-live="polite"></output>
+</div>
+</figure>
+<details>
+<summary>核对课前的三格
+</summary>
+<p>三个距离依次为 0.5、1.5、2.5 mm。给定 0 &lt; d ≤ 2 mm，第 1、3 格入带，第 5 格在外。
+</p>
+</details>
+
+<h3>15–20 分钟　为什么瓣口会多一横条？</h3>
 <figure class="viewer" data-choices='{"sdf": "sdf", "closed": "closed"}'>
 <div class="stage">
 <div><span>超声原图</span><img src="images/echo-raw.png" alt="四腔心超声灰阶图" width="256" height="256" class="original">
@@ -78,40 +120,40 @@
 <figcaption aria-live="polite">蓝色为腔内，红色为腔外。只着色距离在 ±16 mm 内的像素。
 </figcaption>
 </figure>
-<p>先在距离图上找到内外两侧，再点「沿整圈外扩」。想象从内缘起向外取 2 毫米：距离为 1 毫米的腔外点入带，3 毫米的点已经超出。起点叫偏移，带子有多厚叫宽度。写成通式就是 <code>偏移 &lt; d ≤ 偏移 + 宽度</code>。看看瓣口，闭合的腔室轮廓把这里也连了起来；设备追踪的室壁却在瓣口两侧收住。
-</p>
-<h3>为什么要给距离加上正负号？</h3>
-<p>只报「离边缘两毫米」，你还不知道点落在血池里还是壁里。想象沿着一条直线从血池中心走到室壁外面。在腔内，我们把到最近腔外像素中心的距离记成负数；跨到腔外，再把到最近腔内像素中心的距离记成正数。于是从大的负数走向零附近，再走到正数，就记录了穿过内膜的全过程。把所有位置的读数按颜色画出来，才有了这张距离图。</p>
-<p>注意这个离散定义里的「零附近」。如果平直的边界夹在相邻两个像素中心之间，程序不会突然找到一个恰好在解剖表面上的中心。最靠边的腔内点可能读成负一个格距，旁边的腔外点则读成正一个格距。画在屏幕上的轮廓线可以穿过两点之间。这解释了你逐格点击时为什么可能直接从负值跳到正值。图例的着色范围也有限，超出十六毫米的点仍有距离，只是这幅图不再用颜色细分大小。</p>
-<p>给这个读数设一个区间，就能从距离图得到掩膜。例如把偏移定为一毫米、带宽定为两毫米，所有满足一毫米小于距离、距离不超过三毫米的腔外像素就会入选。离内缘半毫米的点反而会被排除。把偏移改回零则带子贴回内缘，外侧也一起回移；保持偏移、只增加带宽，新增像素只会出现在外侧。下一课要拟合的两个参数，在这里已经可以用纸笔预演。</p>
-<figure id="ruler" class="ruler-row">
-<button type="button" class="probe" aria-label="在真实腔室距离图上定位像素。点击或使用方向键逐格移动。"><img src="images/sdf.png" width="256" height="256" alt="第 38 帧的有符号距离"><span class="cross"></span>
-</button>
-<div class="ruler-copy">
-<h3>自己量一个像素
-</h3>
-<p>点击内缘附近，或用方向键逐格移动白圈。找出刚好跨过 2 mm 带外缘的相邻两个中心。
-</p><output aria-live="polite"></output>
-</div>
-</figure>
-<details>
-<summary>核对课前的三格
-</summary>
-<p>三个距离依次为 0.5、1.5、2.5 mm。给定 0 &lt; d ≤ 2 mm，第 1、3 格入带，第 5 格在外。
-</p>
-</details>
-</section>
-<section id="open-arc"><h2>在瓣口停笔，需要知道线的两个端点</h2>
-<p>先想象用填色工具选中整个血池，再让选区均匀向外长一圈。这个做法只知道每个像素是不是血池，任何一段边缘都一视同仁。在心室底部，为了让血池成为封闭区域，掩膜在瓣口两侧之间连了一段边。距离变换当然也能从这段边向外数毫米，于是你会在不该连起来的位置看到一条横带。即使把毫米数调得再准确，这段横带也可能留着。</p>
-<p>设备追踪提供的是另一种表示。一条开弧从瓣口一端起笔，沿室壁经过心尖，再到另一端停笔。一串有顺序的顶点除了告诉你线在哪里，还保留了哪两个点是端点。沿开弧的各点向外画，走到最后一个顶点就结束。这和把端点首尾相接再描完整个外圈，会得到不同的心肌形状。回看「沿整圈外扩」的图时，优先检查瓣口，那里最容易区分这两种画法。</p>
-<p>沿弧向外还有一个方向问题。沿着线走叫切向，垂直于局部线段向外离开叫外法向。顺着切向挪一段距离，多半只是移到了内缘上的另一个位置；朝外法向挪，才会给带子增加厚度。练习包已经为后续帧的每个弧点准备了每毫米应移动多少行、多少列。于是同样是向外八毫米，位于左侧壁和右侧壁的箭头可以朝不同的屏幕方向。</p></section>
-<section id="interpret">
-<h2>借首个跟踪帧的一把尺
-</h2>
+<p>先看蓝色和红色分界，再选「沿整圈外扩」。找出草图上预测会多出来的那一段。若把带宽减半，横带会变薄。它会因此知道应该在哪里停笔吗？</p>
+
+<h3 id="interpret">20–25 分钟　在一帧量，在另一帧画</h3>
 <p>在第 3 帧，内外两条描线上的点一一对应。量每一对之间的直线距离，取平均。到了第 38 帧，保留这把尺，沿当时的真实内膜开弧朝外量。走到内膜的最后一个顶点，也从那里向外量一次，得到外缘的端点。两侧各自收笔，瓣口中间留空。
 </p>
 <figure class="paired"><div class="stage"><div><span>第 3 帧 · 量长度</span><img src="images/paired-vertices.png" width="256" height="256" alt="内外缘之间三对顶点用白线连接，依次标为 A、B、C"></div><div><span>第 38 帧 · 用这把尺</span><img src="images/normal-arrow.png" width="256" height="256" alt="白箭头从本帧内膜沿局部法向指向重建外缘"></div></div><figcaption>左图每条白线都从设备内缘（橙）连到对应的外缘（青）。右图的橙线来自第 38 帧，青线是这次外推得到的外缘。</figcaption></figure>
 <p>先顺着 A 的白线从内缘量到外缘，再找 B 和 C。这三处分别量得 8.15、9.22、8.71 毫米。把整条弧上 46 对点都量一遍，平均是 8.81 毫米。现在看右图的白箭头：从第 38 帧自己的内缘起步，朝这段壁的外侧走 8.81 毫米，就落在预测外缘上。</p>
+
+<h3>25–30 分钟　把设备给的答案收回来</h3>
+<p>假如下一次只拿到视频，8.81 毫米还能作为一个猜测填进程序。白箭头从哪里出发？在图上指出缺少的输入，再约定课后要试哪两种宽度。</p>
+</section>
+
+<section id="post" class="phase">
+<p class="eyebrow">Post-reading · 90–120 分钟</p>
+<h2>从一排格子走到真实的心肌带</h2>
+<p>前 90 分钟包括读原文、看图和动笔复核。最后一道选读题约需 30 分钟。Notebook 实验另计。</p>
+
+<h3>从二值掩膜构造有符号距离 <small>20 分钟</small></h3>
+<p>计算最近距离时，程序要考虑周围所有可能的腔内位置。假如内膜是一条倾斜的线，正左方最近的腔内点未必是整张图里最近的点，左下方反而可能更近。欧氏距离变换把「到最近一格有多远」这个问题在整幅图上算完。SciPy 的 <code>sampling</code> 指定每个轴的格距，所以相同的二值图，换一对间距也可能得到不同的毫米读数。</p>
+<p>只报「离边缘两毫米」，你还不知道点落在血池里还是壁里。想象沿着一条直线从血池中心走到室壁外面。在腔内，我们把到最近腔外像素中心的距离记成负数；跨到腔外，再把到最近腔内像素中心的距离记成正数。于是从大的负数走向零附近，再走到正数，就记录了穿过内膜的全过程。把所有位置的读数按颜色画出来，才有了这张距离图。</p>
+<p>注意这个离散定义里的「零附近」。如果平直的边界夹在相邻两个像素中心之间，程序不会突然找到一个恰好在解剖表面上的中心。最靠边的腔内点可能读成负一个格距，旁边的腔外点则读成正一个格距。画在屏幕上的轮廓线可以穿过两点之间。这解释了你逐格点击时为什么可能直接从负值跳到正值。图例的着色范围也有限，超出十六毫米的点仍有距离，只是这幅图不再用颜色细分大小。</p>
+<p>给这个读数设一个区间，就能从距离图得到掩膜。例如把偏移定为一毫米、带宽定为两毫米，所有满足一毫米小于距离、距离不超过三毫米的腔外像素就会入选。离内缘半毫米的点反而会被排除。把偏移改回零则带子贴回内缘，外侧也一起回移；保持偏移、只增加带宽，新增像素只会出现在外侧。下一课要拟合的两个参数，在这里已经可以用纸笔预演。</p>
+<p>画出五个间距为 1 毫米的中心，前三格在腔内，后两格在外。假定分界只在第三、四格之间。给每格写上有符号距离，再算偏移为 0、宽度为 1 时哪一格入带。</p>
+<details><summary>手算核对</summary>
+<p>从左到右是 −3、−2、−1、+1、+2 毫米。第四格满足 0 &lt; d ≤ 1。最靠近边界的两个中心都不读零，因为量到的是另一类中心。</p></details>
+
+<h3 id="open-arc">闭合区域与开放曲线各保留了什么？ <small>25 分钟</small></h3>
+<p>先想象用填色工具选中整个血池，再让选区均匀向外长一圈。这个做法只知道每个像素是不是血池，任何一段边缘都一视同仁。在心室底部，为了让血池成为封闭区域，掩膜在瓣口两侧之间连了一段边。距离变换当然也能从这段边向外数毫米，于是你会在不该连起来的位置看到一条横带。即使把毫米数调得再准确，这段横带也可能留着。</p>
+<p>设备追踪提供的是另一种表示。一条开弧从瓣口一端起笔，沿室壁经过心尖，再到另一端停笔。一串有顺序的顶点除了告诉你线在哪里，还保留了哪两个点是端点。沿开弧的各点向外画，走到最后一个顶点就结束。这和把端点首尾相接再描完整个外圈，会得到不同的心肌形状。回看「沿整圈外扩」的图时，优先检查瓣口，那里最容易区分这两种画法。</p>
+<p>沿弧向外还有一个方向问题。沿着线走叫切向，垂直于局部线段向外离开叫外法向。顺着切向挪一段距离，多半只是移到了内缘上的另一个位置；朝外法向挪，才会给带子增加厚度。练习包已经为后续帧的每个弧点准备了每毫米应移动多少行、多少列。于是同样是向外八毫米，位于左侧壁和右侧壁的箭头可以朝不同的屏幕方向。</p>
+<p>读 SciPy 的 <em>binary_dilation</em>，看 Examples 里同一个中心点怎样随结构元素扩张。膨胀把邻域并入原区域，腐蚀则只留下邻域能完全放进区域的中心。画一个十字形邻域，再画一个方形邻域。为什么一次膨胀在角落处会得到不同的结果？<a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.binary_dilation.html">SciPy · Binary dilation</a></p>
+<p>把原选区从膨胀结果中扣除，可以留下外圈。想一想，若横纵间距不同，取相同格数会得到处处一样厚的毫米带吗？在这个例子中，距离阈值负责物理长度，开放曲线另提供了瓣口端点。</p>
+
+<h3 id="scores">用一把尺检验五种宽度 <small>25 分钟</small></h3>
 <figure class="viewer" data-choices='{"first": "first", "arc2": "arc2", "arc0": "arc0", "arc3": "arc3", "arc4": "arc4"}'>
 <div class="stage">
 <div><span>超声原图</span><img src="images/first-raw.png" alt="第 3 帧四腔心超声灰阶图" width="256" height="256" class="original">
@@ -138,18 +180,27 @@
 <figcaption aria-live="polite">第 3 帧，橙线为跟踪内缘，青线为外缘。在配对顶点量出的平均宽度为 8.81 mm。
 </figcaption>
 </figure>
-<p>论文在 18 次检查的 805 个后续帧上做过这个实验，先在检查内取平均，再对检查等权，得到 0.968。能画得这么近，有两个已知量很重要：首个跟踪时刻的厚度，以及每个待画帧的参考内膜。新视频里，第二个量要由模型找。
-</p>
-</section>
-<section id="scores"><h2>怎样读宽度实验的五行输出</h2>
 <p>Notebook 先取首帧上一对对应点，把两点的毫米坐标相减，求出直线长度。沿开弧的每一对点都做一次，再对这些长度取平均。要先求每对点的长度，不能先把位移箭头加起来再求长度。想象左右侧壁各有一支向外的箭头，它们一样长、方向相反，加起来可能接近零，可两边显然都有壁厚。</p>
 <p>得到的 8.81 毫米是这次检查在首个跟踪帧上的平均读数。它没有保证同一帧的每一段壁恰好都这么厚，也没有保证收缩过程中这个宽度不变。把它带到第 38 帧，相当于提出了一个能失败的近似：后续位置交给当前帧的内缘决定，各处宽度暂时沿用首帧均值。假如带在两侧贴得好、到心尖却系统性偏薄，这个误差就值得单独记录。</p>
 <table><caption>同一次检查的第 38 帧。五种画法都沿设备提供的同一条内缘开弧向外量。</caption>
 <thead><tr><th scope="col">带宽（毫米）</th><th scope="col">心肌 Dice</th></tr></thead>
 <tbody><tr><td>3</td><td>0.468</td></tr><tr><td>6</td><td>0.770</td></tr><tr><td>8.813（首帧测量）</td><td>0.969</td></tr><tr><td>10</td><td>0.960</td></tr><tr><td>14</td><td>0.781</td></tr></tbody></table>
 <p>在这一帧，练习输出中三毫米对应的 Dice 约为 0.468，首帧均宽对应约 0.969，十毫米约为 0.960。前两个分数差得大，可以先从图上找薄带漏掉的区域。后两个分数比较接近，再细看哪些像素从带外进了带内。不要只按这三行反过来宣布某个宽度适合所有人；这次检查、这一个待画时刻都相同，只能看出这一帧对宽度变化有多敏感。</p>
-<p>还有一个容易混淆的平均。课堂显示的是某帧的重叠，材料里报告的 0.968 是先在每次检查内平均，再对十八次检查等权得到的结果。如果一段视频有很多个几乎一样的跟踪时刻，直接对所有帧取平均会让这一段说话的分量更大。两种算法都能算出一个数，但回答的问题不同。报告时把「这一帧」「每次检查」或「全部帧」写在数值旁边，才知道自己在比较什么。</p></section>
+<p>还有一个容易混淆的平均。课堂显示的是某帧的重叠，材料里报告的 0.968 是先在每次检查内平均，再对十八次检查等权得到的结果。如果一段视频有很多个几乎一样的跟踪时刻，直接对所有帧取平均会让这一段说话的分量更大。两种算法都能算出一个数，但回答的问题不同。报告时把「这一帧」「每次检查」或「全部帧」写在数值旁边，才知道自己在比较什么。</p>
+
+<h3>能把 0.969 写成自动分割的成绩吗？ <small>20 分钟</small></h3>
+<p>在这里，「已知内膜」有很具体的意思。程序可以读取待测帧的参考内缘，用它计算距离和外扩方向。真实预测任务通常只交给模型一段超声，这时连内膜在哪里都要估计。研究里有时会故意把一个中间答案交给模型，看看其余步骤能做到什么程度。这个实验能诊断误差来源，但不能拿它的高分代替从原始图像开始的自动分割成绩。</p>
+<p>还要分清两次读取参考的用途。我们从首次跟踪帧同时读取内缘和外缘，量出一个宽度。到了后续帧，只借它的内缘来画带；后续帧的完整心肌参考留到最后评分。如果同时用后续帧的外缘挑一个最好的宽度，再在这帧上报告分数，就等于把本来要预测的东西提前用上了。读完这节，试着在代码旁标出哪些变量负责作图，哪些只负责核对。</p>
+<p>论文在 18 次检查的 805 个后续帧上做过这个实验，先在检查内取平均，再对检查等权，得到 0.968。能画得这么近，有两个已知量很重要：首个跟踪时刻的厚度，以及每个待画帧的参考内膜。新视频里，第二个量要由模型找。
+</p>
+<p>给实验写一行输入清单，再以「只给一段新视频」为条件划掉拿不到的量。这种暂时提供正确中间结果的诊断实验常叫 oracle experiment。它能显示在给定内缘的条件下，简单宽度规则能做到什么程度。换成预测内缘后，误差要重新测量。</p>
+<details><summary>选读 · 30 分钟，给同一把尺换一个起点</summary>
+<p>读<a href="../lessons.html#l3-gt">入门课的训练、推理与评价</a>。画一个两行表，一行给设备内缘，一行给模型内缘。固定宽度、目标帧、收笔规则和评分参考。预先写下看到什么结果会支持「主要误差来自起点」，再想一种会让两行都得到低分的情况。最后检查，两组若连端点来源都不同，结论该怎样收窄？</p></details>
+</section>
+
 <section id="practice">
+<p class="eyebrow">Research homework · 实验时间另计</p>
+
 <h2>在 Colab 动手
 </h2>
 <p>把首帧的测量图和后续帧的重建图并排放好，标出你的平均宽度。旁边写清换成自动分割时需要替换哪一条已知轮廓。
@@ -157,10 +208,63 @@
 <h3>把图上的每条线追到它的输入</h3>
 <p>运行到有 <code>width_mm</code> 的单元格，先保持偏移为零，把宽度从四毫米换成十二毫米。观察瓣口横带是否消失，并同时观察侧壁上的覆盖范围。再到开弧实验，找 <code>mean_width</code> 和 <code>inner_xy</code>。前者是从首帧量出的标量，后者装着后来那一帧的一串坐标。修改宽度、保留同一批坐标，可以单独查看厚度的作用；若连坐标都换了，就要重新解释差异来自哪里。</p>
 <p>代码末尾的五个分数来自包里按指定宽度预先栅格化的五张掩膜。你改 <code>w</code> 后，上面那张外弧图会跟着动，下面的分数表依然列出原来的五个宽度。两处输出用途不同。若想给自己选的新宽度打分，还需要把对应内外弧填成同一栅格上的带，并使用一致的端点与填充规则，不能从邻近两行分数直接插值得到新分数。</p>
+<p>把 <code>w</code> 改回 <code>mean_width</code>，确认右图的白箭头又回到原来的长度。保存两版图，给箭头旁边标上毫米数。</p>
 <div class="downloads"><a class="primary" download href="labs/lesson-2.ipynb">下载 Notebook</a><a download href="labs/lesson-2.py">Python 源码</a><a href="data/cases.npz" download>病例与参考 <small>.npz</small></a><a href="data/open-arc.npz" download>首帧描线与开弧 <small>.npz</small></a>
 </div>
 <p>在 <a href="https://colab.research.google.com/">Colab</a> 的「文件 → 上传笔记本」打开下载的 notebook。运行到加载数据的单元格时，按提示选择本课的 .npz 文件。
 </p>
+</section>
+
+<section id="report" class="phase">
+<p class="eyebrow">Weekly research update · 10 分钟</p>
+<h2>带上第 3 帧和第 38 帧的对照图</h2>
+<p>下次课开始时，用下面六个问题讲这周的实验。如果还有一步没跑通，带上最后一次成功的输出，讲讲你试过哪些办法，还想一起查什么。</p>
+<details><summary>汇报可以怎样开头？</summary>
+<p>「我用第 3 帧量出的宽度画第 38 帧，分数很高。后来发现，每一支箭头的起点都是设备给的。换一段只有灰度图的视频，我首先得解决起点在哪里。」</p>
+</details>
+<form id="weekly-update" autocomplete="off">
+<div class="report-row">
+  <label for="update-question">研究问题 <span lang="en">Research question</span></label>
+  <small>1 分钟</small>
+  <p id="hint-question">已知内缘时，一把固定宽度的尺能画多像？</p>
+  <textarea id="update-question" name="question" rows="2" aria-describedby="hint-question"></textarea>
+</div>
+<div class="report-row">
+  <label for="update-method">我做了什么 <span lang="en">What I did</span></label>
+  <small>2 分钟</small>
+  <p id="hint-method">你在哪帧量宽度？在哪帧重建？哪些参考只在评分时使用？</p>
+  <textarea id="update-method" name="method" rows="2" aria-describedby="hint-method"></textarea>
+</div>
+<div class="report-row">
+  <label for="update-evidence">我看到了什么 <span lang="en">What I found</span></label>
+  <small>2 分钟</small>
+  <p id="hint-evidence">用一对测量点、一支箭头和两个宽度的分数解释结果。</p>
+  <textarea id="update-evidence" name="evidence" rows="2" aria-describedby="hint-evidence"></textarea>
+</div>
+<div class="report-row">
+  <label for="update-problem">我遇到的问题 <span lang="en">What surprised me</span></label>
+  <small>2 分钟</small>
+  <p id="hint-problem">瓣口和侧壁的变化符合预期吗？</p>
+  <textarea id="update-problem" name="problem" rows="2" aria-describedby="hint-problem"></textarea>
+</div>
+<div class="report-row">
+  <label for="update-attempt">我的解释和尝试 <span lang="en">My hypothesis and attempt</span></label>
+  <small>2 分钟</small>
+  <p id="hint-attempt">你试过改变带宽或收笔方式吗？哪一处偏差还在？</p>
+  <textarea id="update-attempt" name="attempt" rows="2" aria-describedby="hint-attempt"></textarea>
+</div>
+<div class="report-row">
+  <label for="update-next">下一步和想讨论的问题 <span lang="en">Next step</span></label>
+  <small>1 分钟</small>
+  <p id="hint-next">换成自动预测的内缘，怎样保留公平的比较？</p>
+  <textarea id="update-next" name="next" rows="2" aria-describedby="hint-next"></textarea>
+</div>
+
+<div class="report-actions">
+  <button type="button" id="export-update">下载汇报提纲（.txt）</button>
+  <span class="saved" role="status">草稿保存在当前浏览器，换设备前请下载。</span>
+</div>
+</form>
 </section>
 <p class="source"><a href="sources.html">图像、模型与数据来源</a>
 </p>
@@ -176,5 +280,6 @@
 </script>
 <script src="ruler.js">
 </script>
+<script src="study.js"></script>
 </body>
 </html>

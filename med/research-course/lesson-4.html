@@ -9,6 +9,7 @@
 </title>
 <link rel="stylesheet" href="../next-steps/lesson.css">
 <link rel="stylesheet" href="research.css">
+<link rel="stylesheet" href="study.css">
 </head>
 <body><a class="skip" href="#main">跳到正文</a>
 <header class="top"><a href="../index.html">MED / 心超分割</a>
@@ -24,7 +25,7 @@
 <a href="lesson-8.html"><span>08</span>换切面，看边界</a>
 </nav>
 </aside>
-<main id="main">
+<main id="main" data-lesson="4">
 <header class="hero">
 <p class="eyebrow">科研课程 · 第 4 课
 </p>
@@ -33,37 +34,58 @@
 <p class="lead">如果误差只出现在心尖，给整圈都加一毫米会怎样？这一课让模型回到图像里，分别决定每个位置该怎么画。
 </p>
 </header>
-<section id="local"><h2>如果只想改心尖，该把信息存在哪里？</h2>
+<nav class="phases" aria-label="第 4 课学习安排">
+  <a href="#read">课前阅读</a>
+  <a href="#class">课堂重点</a>
+  <a href="#post">课后阅读</a>
+  <a href="#practice">实验</a>
+  <a href="#report">汇报模板</a>
+</nav>
+
+<section id="read" class="phase">
+<p class="eyebrow">Pre-reading · 60 分钟</p>
+<h2>从一个公共宽度到一张厚度图</h2>
+
+<h3 id="local">把一个数字换成一张图 <small>15 分钟</small></h3>
 <p>拿出上一课的三幅预测图。假设你把外缘调到侧壁刚好贴合参考，到了心尖却还差一点。继续增加公共带宽，心尖也许会改善，刚刚画对的侧壁却又多出一圈。你真正想告诉程序的是：「走到心尖这一小段时，再往外画一点。」这句话里多出来的是位置。三个全图共用的数，装不下这样一条随位置变化的规则。</p>
 <p>可以为图里的每个格子各填一个厚度，把这一整页数字称为一张厚度图。再准备一张内膜位置图和一张开口图。同一个位置现在有好几个数字，分别回答从哪里开始、向外画多宽、这里要保留多少心肌。难处在于，遇到新患者时这些数字没有人替你填。程序需要从超声外观和前面几帧的运动线索中，估计这一帧的几张图。</p>
-<p>把图像整理成可用于判断的特征，是编码器做的工作。把这些特征还原成与图像位置对应的预测，是本课解码器的任务。这里特意保留了能解释的中间量，所以你可以停在内膜图或开口图上，检查青线究竟在哪一步偏离了参考。若直接给出一个最终掩膜，画错的轮廓照样看得见，但较难分清究竟是起画位置错了，还是起点正确、向外扩得太多。</p></section>
-<section id="read">
-<h2>课前阅读
-</h2>
+<p>把图像整理成可用于判断的特征，是编码器做的工作。把这些特征还原成与图像位置对应的预测，是本课解码器的任务。这里特意保留了能解释的中间量，所以你可以停在内膜图或开口图上，检查青线究竟在哪一步偏离了参考。若直接给出一个最终掩膜，画错的轮廓照样看得见，但较难分清究竟是起画位置错了，还是起点正确、向外扩得太多。</p>
+<p>在上周的结果图选出心尖和侧壁各一点，给两点各写一个你希望模型输出的宽度。把位置擦掉只留两个数字，还能知道分别该改哪儿吗？</p>
+
+<h3>读懂一个特征张量 <small>15 分钟</small></h3>
+<p>先看<a href="../lessons.html#l1-conv">入门课的卷积与特征图</a>。在三张同样大小的方格纸上，圈出同一行、同一列。把三张纸上的三个值抄在一起，它们就是这个位置的三个通道。用同样的方法读下面这个张量。张量是按几个维度排好的数。这里先报通道数，再报网格的行数和列数。</p>
+<p>先看当前帧的外观。DINOv2 把图像分成许多小块，为每个位置提取一串数字。同一位置的数字合起来描述一片邻域，单独一个数字通常解释不了「这里是心肌」。课程缓存里，这份特征的形状是 384 × 24 × 24。后两个数说明横竖各有二十四个位置；前一个数说明每个位置有三百八十四个特征分量。它不是三百八十四张超声切面，也没有直接给出三百八十四类组织。</p>
+
+<details><summary>24 × 24 个位置，每个位置有多少个数？</summary><p>一共有 576 个位置，每个位置有 384 个数。固定位置看 384 个通道，得到一个图块的特征。固定通道看 24 × 24 个位置，得到一张特征图。</p></details>
+<h3>一张图能给什么线索？ <small>15 分钟</small></h3>
 <p>读 DINOv2 论文图 1 的图注。图中相近的颜色来自相近的图块特征。把同一张照片切成小块，模型用一组数描述每块的外观；图中的颜色方便人观察这些数。心超解码器拿到的是这些特征，心肌边界仍要靠带描线的图来学。
 </p>
 <p>DINOv2 看当前帧，提供外观特征；冻结的 ConvLSTM 看截至当前帧的一段视频，给出已有的腔室和心肌预测。回看上一课的三个旋钮，在纸上圈一小段你想单独改的外缘。<a href="https://arxiv.org/pdf/2304.07193#page=2">DINOv2 论文 · 图 1</a>
 </p>
-<h3>解码器手里有几份线索？</h3>
-<p>先看当前帧的外观。DINOv2 把图像分成许多小块，为每个位置提取一串数字。同一位置的数字合起来描述一片邻域，单独一个数字通常解释不了「这里是心肌」。课程缓存里，这份特征的形状是 384 × 24 × 24。后两个数说明横竖各有二十四个位置；前一个数说明每个位置有三百八十四个特征分量。它不是三百八十四张超声切面，也没有直接给出三百八十四类组织。</p>
+<p>找到图 1 里同一物体的两片相似颜色，想想为什么用颜色展示特征便于观察，却还缺少确定心肌外缘的依据。把「输入照片、图块特征、分割掩膜」按生成顺序画好。</p>
+
+<h3>把时间放回这张图 <small>15 分钟</small></h3>
 <p>再看时间信息。试想当前图像里心尖很暗，单看这一张时边界有两条合理走向。之前几帧里腔室在哪里、运动方向怎样，能给当前判断提供一个起点。ConvLSTM 会把上一时刻的空间状态带到下一时刻。练习里的两路冻结模型分别提供腔室和心肌的预测线索；读取缓存就能得到这些结果，不需要在课堂里把视频模型从头训练一遍。</p>
 <p>Notebook 打印的一条五帧路径示例是 61、64、72、73、77。末尾的 77 是这条路径要预测的时刻，前面的帧都在它之前。这只是缓存中的一个示例，不能把它当作网页第 38 帧的路径。这里用到此前画面形成的预测，和「显式把每一步的毫秒数输入模型」又是两个问题。如果你想知道真实时间间隔是否有用，需要另设只改时间提示的对照。</p>
-<p>粗略的组织图也能变成有符号距离，给出大致的内外方向。于是同一个像素位置可以同时有原始灰度、来自视频的预测、粗几何坐标和外观特征。前几种比较贴近像素网格，图块特征较粗。解码器先在较小的网格整合周边线索，再逐级放大，回到 256 × 256 的显示网格时仍能参考原图和粗预测。单纯把一张粗图放大只会插出更多格子，细边界怎么走仍要靠这些线索和训练参考共同决定。</p>
-<div class="question">
+<p>读<a href="../lessons.html#l3-memory">视频分割中的循环状态</a>。按顺序排好那五帧，遮住最后一帧，讲上一时刻保留的信息能帮你猜什么。再揭开最后一帧，写一条必须依赖当前图像才能修正的判断。</p>
+<div class="question" id="prediction">
 <label for="decision">如果只想把心尖一小段的外缘向外推，保持两侧壁和瓣口原样，上一课的三个数能指定这个位置吗？
 </label>
 <textarea rows="2" id="decision" placeholder="写下你准备在图上验证的判断">
 </textarea><span class="saved" role="status"></span>
 </div>
+<p class="handoff">带上你画的数据流和上周那段局部误差。准备解释位置、宽度和瓣口各解决哪个问题。</p>
 </section>
-<section id="observe">
-<h2>同一颗心，两种画法
-</h2>
-<p>两种画法都从第 38 帧估计出的同一条内膜和同一张开口图出发。<strong>按人工协议画</strong>时，走到心尖就读心尖的宽度，走到侧壁就读侧壁的宽度。<strong>按设备协议画</strong>时，全圈共用 11.33 毫米，还能整体移动起点、调节开口。设想只把局部壁厚图的心尖一段加厚，其余输入都固定。你预计哪种画法的外缘会动？
-</p>
-<h3>在图上分清位置、宽度和保留概率</h3>
-<p>先沿侧壁选一个位置，记住旁边的灰度纹理。切到内膜图时，青线连起估计距离等于零的位置。你可以把它理解为模型认为应该开始向外量的地方。若青线本身跑进血池，后面再大的带宽也只是从一个偏了的起点往外画。此时优先对照内缘；只盯着最醒目的外缘，容易把起点误差认成厚度误差。</p>
-<p>再切到局部壁厚。此图只在估计内膜附近着色，图注把深紫到亮黄对应到零至十八毫米。找一处侧壁和一处心尖，比较同一张色标下的深浅。开口图虽然也用颜色，单位却变成零到一的保留概率。看到开口图变暗，含义是模型倾向让这段带子收住，不能照上一色标读成「这儿只有几毫米厚」。这两张图显示的是模型估计，手边没有逐像素测到的厚度真值。</p>
+
+<section id="class" class="phase">
+<p class="eyebrow">In class · 30 分钟</p>
+<h2>同一颗心，为什么画出两种外缘？</h2>
+<p><strong>前 10 分钟 · 学生先讲</strong>　先展示上周一例的三列预测。哪一种画法在这例更好？指出一处全局旋钮很难单独调整的边界，说说你试过的办法。</p>
+<p><a href="lesson-3.html#report">打开上周的汇报提纲</a> · <a href="#prediction">回看课前判断</a></p>
+<p><strong>接下来 15 分钟 · 一起读图</strong>　讲完后，你应该能把图像和视频线索接到几何预测上，分清两套画法，并读出一次训练究竟改变了哪里。</p>
+
+<h3 id="observe">10–15 分钟　从一处心尖偏差讲到局部厚度</h3>
+<p>先从「内膜位置」认出出发点，再切到「局部壁厚」和「开口」。找心尖和一侧室壁各一个位置。局部壁厚的色标是毫米，开口的色标代表保留概率。相同的黄色在两张图上意思相同吗？</p>
 <figure class="viewer" data-choices='{"learn-inner": "learn-inner", "learn-width": "learn-width", "learn-gate": "learn-gate", "learn-manual": "learn-manual", "learn-device": "learn-device"}'>
 <div class="stage">
 <div><span>超声原图</span><img src="images/echo-raw.png" alt="四腔心超声灰阶图" width="256" height="256" class="original">
@@ -90,6 +112,10 @@
 <figcaption aria-live="polite">青色零等值线为解码器估计的内膜，橙虚线为设备记录的腔室边界。
 </figcaption>
 </figure>
+
+<h3 id="protocols">15–20 分钟　固定同一帧，换一套描线规则</h3>
+<p>两种画法都从第 38 帧估计出的同一条内膜和同一张开口图出发。<strong>按人工协议画</strong>时，走到心尖就读心尖的宽度，走到侧壁就读侧壁的宽度。<strong>按设备协议画</strong>时，全圈共用 11.33 毫米，还能整体移动起点、调节开口。设想只把局部壁厚图的心尖一段加厚，其余输入都固定。你预计哪种画法的外缘会动？
+</p>
 <figure class="paired"><div class="stage"><div><span>人工协议 · 局部宽度</span><img src="images/protocol-manual.png" width="256" height="256" alt="第 38 帧按逐位置宽度得到的心肌预测"></div><div><span>设备协议 · 公共宽度</span><img src="images/protocol-device.png" width="256" height="256" alt="同一帧按公共宽度和设备偏移得到的心肌预测"></div></div><figcaption>两幅青线都是模型预测。沿同一侧壁比较两幅图的外缘，再回到上面的「按设备协议画」揭开设备参考。这一帧只有设备描线可供核对。</figcaption></figure>
 <details>
 <summary>回到课前圈出的那一段
@@ -97,34 +123,64 @@
 <p>三个全局数里没有指定“只改心尖”的位置。解码器可以在心尖单独预测不同的局部壁厚，也能局部修正内膜和开口。人工画法使用局部壁厚，设备画法仍使用一个公共带宽。
 </p>
 </details>
+
+<h3 id="interpret">20–25 分钟　换成同一个模型训练前后的比较</h3>
+<p>下面换到一次独立的课堂短训。前两图是同一模型训练前和十六步后的设备预测。第三图把改变归属的格子挑出来。先看心尖内侧，再回头核对橙线。</p>
+<details class="training-case" open><summary>检查 be94 · 第 125 帧</summary><figure class="paired"><div class="stage"><div><span>训练前</span><img src="images/short-be94-before.png" width="256" height="256" alt="be94 同一帧，初始预测与设备参考"></div><div><span>训练 16 步后</span><img src="images/short-be94-after.png" width="256" height="256" alt="be94 同一帧，训练后的预测与相同参考"></div><div><span>像素变化</span><img src="images/short-be94-change.png" width="256" height="256" alt="be94 同一帧，新增与移出的心肌像素"></div></div><figcaption>同一模型、同一设备画法。青绿色为新增，粉色为移出。</figcaption></figure></details>
+
+<h3>25–30 分钟　只留一条内缘，还能教它什么？</h3>
+<p>如果下一张图只给医生描出的血池，哪一项预测还能直接核对？把你能算的损失圈起来，课后用训练代码检查。</p>
 </section>
-<section id="protocols"><h2>两条轮廓怎样从同一帧算出来？</h2>
+
+<section id="post" class="phase">
+<p class="eyebrow">Post-reading · 150–180 分钟</p>
+<h2>从图块特征追到训练前后的轮廓</h2>
+<p>前 150 分钟包括读原文、看图和动笔复核。最后一道选读题约需 30 分钟。Notebook 实验另计。</p>
+
+<h3>从编码器到解码器 <small>30 分钟</small></h3>
+<p>打开 U-Net 原文第 2 页图 1。挑一条横向的复制连接，写下它从哪一层到哪一层。再从最底部沿上采样路径走到最终输出。粗网格能看见更大的范围，浅层网格还保留较细的位置。想一想，如果只有最底下那一排，心尖拐角的信息会在哪里丢失？<a href="https://arxiv.org/pdf/1505.04597#page=2">U-Net · 图 1</a></p>
+<p>粗略的组织图也能变成有符号距离，给出大致的内外方向。于是同一个像素位置可以同时有原始灰度、来自视频的预测、粗几何坐标和外观特征。前几种比较贴近像素网格，图块特征较粗。解码器先在较小的网格整合周边线索，再逐级放大，回到 256 × 256 的显示网格时仍能参考原图和粗预测。单纯把一张粗图放大只会插出更多格子，细边界怎么走仍要靠这些线索和训练参考共同决定。</p>
+<p>在练习里找 <code>low</code>、<code>mid</code> 和 <code>high</code>。写出 48、96、256 三个网格上分别接入了哪些线索。对照 U-Net 图 1，指出两者在什么位置重新引入较细的信息，有什么差别。</p>
+
+<h3>训练前，哪些表示已经学好了？ <small>30 分钟</small></h3>
+<p>再读 DINOv2 的摘要和图 1。自监督学习让模型从大量图像中取得可复用的表示。原始特征有几百个分量，论文用主成分把部分差异投到颜色通道上。选择两个外观接近的图块，解释为什么即使它们颜色相似，也未必都属于心肌。<a href="https://arxiv.org/pdf/2304.07193#page=2">DINOv2 · 图块可视化</a></p>
+<p>读 ConvLSTM 原始论文的摘要，找出作者如何保留空间关系。它最初研究降水预测。把一张降水图和一张心超图并排想象，两者都要记住「哪里曾经出现过什么」。本课缓存的是视频模型对腔室和心肌的预测，这些预测又成为解码器的输入。<a href="https://arxiv.org/abs/1506.04214">ConvLSTM · 摘要</a></p>
+<details><summary>核对缓存的含义</summary>
+<p>如果只改解码器的参数，同一条记录从缓存读出的外观特征与视频预测不会跟着变化。若重新选了一个视频时刻，必须同步更换输入索引和参考。</p></details>
+
+<h3>一份状态怎样支持两套输出？ <small>30 分钟</small></h3>
+<p>回到<a href="#observe">课堂的内膜位置图</a>，沿侧壁选一个位置，记住旁边的灰度纹理。切到内膜图时，青线连起估计距离等于零的位置。你可以把它理解为模型认为应该开始向外量的地方。若青线本身跑进血池，后面再大的带宽也只是从一个偏了的起点往外画。此时优先对照内缘；只盯着最醒目的外缘，容易把起点误差认成厚度误差。</p>
+<p>再切到局部壁厚。此图只在估计内膜附近着色，图注把深紫到亮黄对应到零至十八毫米。找一处侧壁和一处心尖，比较同一张色标下的深浅。开口图虽然也用颜色，单位却变成零到一的保留概率。看到开口图变暗，含义是模型倾向让这段带子收住，不能照上一色标读成「这儿只有几毫米厚」。这两张图显示的是模型估计，手边没有逐像素测到的厚度真值。</p>
 <p>看 Notebook 的 <code>observe_both</code>。它先调用一次 <code>state</code>，把原图和特征变成共享的几何状态，再把同一份状态交给两种描线规则。因此在网页点「按人工协议画」和「按设备协议画」时，患者、帧号、图像内容都没变。你看到的外缘移动，表示模型对同一幅画面按两套参考习惯给出的预测差异。这种设计允许我们单独观察输出规则的影响。</p>
 <p>人工协议沿估计的内膜画，用每个位置各自的宽度。想象左侧壁的一格估计得厚，靠心尖的另一格估计得薄，它们可以各走不同的距离。设备协议可以整体平移起点，使用一个公共宽度，并调节开口偏置。课页这份已训练权重在设备规则里读到的公共宽度约为 11.33 毫米。它是从这一组训练和这套模型里学出来的参数，与第二课那次检查首帧量出的 8.81 毫米来源不同。</p>
 <p>给定宽度以后，还要决定边缘附近怎样从「在带内」过渡到「在带外」。同一条理论边界，如果概率过渡很陡，两侧相邻格子的预测就可能相差很大；过渡较宽时，相邻格子变化较缓。模型为这个过渡另估计一个正的尺度，再把瓣口保留程度乘进去。这个尺度控制画法的平滑程度，不能直接读成某一格的测量误差或置信区间。</p>
-<p>现在回到第 38 帧。这个病例只有设备参考，所以设备画法可以直接叠参考、计算重叠。人工画法在这张图上也能画出一条线，可我们没有一位医生按 CAMUS 协议给同一帧独立描出的答案。「这两条预测在哪里分开」可以通过切换按钮观察，「人工画法更接近医生在这里会画的线」则需要新的标注来验证。两套数据恰好分别提供不同风格的参考，并不自动成为同图双标的数据集。</p></section>
-<section id="interpret">
-<h2>训练自己的解码器
-</h2>
+<p>现在回到第 38 帧。这个病例只有设备参考，所以设备画法可以直接叠参考、计算重叠。人工画法在这张图上也能画出一条线，可我们没有一位医生按 CAMUS 协议给同一帧独立描出的答案。「这两条预测在哪里分开」可以通过切换按钮观察，「人工画法更接近医生在这里会画的线」则需要新的标注来验证。两套数据恰好分别提供不同风格的参考，并不自动成为同图双标的数据集。</p>
+<p>画一张分叉图，在两个分支分别写上偏移、宽度和开口的来源。先只改一个位置的局部宽度，再只改设备公共宽度。各自沿箭头走到会受影响的那一支。</p>
+
+<h3 id="training">一轮训练里，谁给哪一项误差提供参考？ <small>35 分钟</small></h3>
 <p>先重放课页上的权重，再从相同结构的初始状态短训。练习包里有六位 CAMUS 患者的人工描线，以及六次 EchoXFlow 训练检查各一帧。包里也保存了当前帧的外观特征，以及模型看过截至当前时刻的五帧后对最后一帧的腔室和心肌预测。这样，Colab 的 GPU 只需更新解码器及设备参数。
 </p>
-<p>训练前后都看同样三次留出检查，把变化最小的一例也留下来。论文中完整训练系统在 24 次四腔心检查上的 Dice 是 0.750；与上一课的 0.732 相比，输入、监督和解码器一起变了。这组比较回答的是整套方法移到目标数据后能画到什么程度。
-</p>
-</section>
-<section id="training"><h2>一次训练更新，哪些部分真的动了？</h2>
 <p>课里的第一个模型已经带着保存好的权重。把它切到评估模式，输入预先算好的数据，就能重放一帧上的两种画法。这相当于打开一份已经调好的程序看它会画什么。做短训时，代码另外建立了同结构的解码器，使用自己的初始参数，并记录训练前的留出结果。后面的「训练前后」比较指这第二个模型的变化。若把第一个模型的成绩当作第二个模型的起点，两个实验就混在一起了。</p>
 <p>从一轮更新来看，代码取一张有人工参考的 CAMUS 图，再取一张有设备参考的 EchoXFlow 图。两张图分别算共享状态。前者的心肌用人工协议输出对人工掩膜算损失，后者用设备协议输出对设备掩膜算损失，两边的腔室也各自参加监督。一个样本只与自己真正拥有的参考比较。共享部分能从两种来源学习，协议特有的参数则帮助描述两类描线的差别。</p>
 <p>误差怎样变成更新？逐像素的二分类损失会惩罚把参考内的格子判成带外，也会惩罚把参考外的格子判成带内。软 Dice 则从整块重叠来看这些预测。窄带像素只占图中一部分，两种损失合用，可以同时关注局部分类与整条带的覆盖。程序把两张图的腔室和心肌四项损失取平均，求梯度，再更新解码器参数。缓存里的图块特征和视频模型输出在这一步只被读取，它们的来源网络没有跟着更新。</p>
 <p>这份短训默认走十六步，每步从两种来源各抽一张。训练前要保留同一个解码器在三次留出检查上的预测，训练结束还在原来三次检查上打分。训练和留出按检查编号分开。若为了让留出分数好看，反复试不同步数再挑最好的一次，这三次检查实际上参与了选择。需要评价最终方案时，就应当另留一批此前没有反复查看的检查。</p>
-<h3>在同一处室壁看训练前后</h3>
+<p>在纸上写出「人工腔室、人工心肌、设备腔室、设备心肌」四格。把 <code>loss</code> 中的四项逐一填进去。共享解码器同时接收多项任务的梯度，这就是本例的多任务学习。如果两组参考习惯不同，分别设置输出规则有什么好处？</p>
+
+<h3>一张变化图能支持多强的结论？ <small>25 分钟</small></h3>
 <p>每组前两图都用青线画预测，用橙虚线画设备参考。两条青线很接近时，先看第三图：青绿色标出训练后新增的心肌像素，粉色标出移出的像素。找到一小段有颜色的边缘，再回前两图看它移向了参考，还是越过了参考。</p>
-<details class="training-case" open><summary>检查 be94 · 第 125 帧</summary><figure class="paired"><div class="stage"><div><span>训练前</span><img src="images/short-be94-before.png" width="256" height="256" alt="be94 同一帧，初始预测与设备参考"></div><div><span>训练 16 步后</span><img src="images/short-be94-after.png" width="256" height="256" alt="be94 同一帧，训练后的预测与相同参考"></div><div><span>像素变化</span><img src="images/short-be94-change.png" width="256" height="256" alt="be94 同一帧，新增与移出的心肌像素"></div></div><figcaption>同一模型、同一设备画法。青绿色为新增，粉色为移出。</figcaption></figure></details>
+<p><a href="#interpret">回看课堂的 be94</a>，再把下面两次检查展开。先用图找到改动，再用表比较幅度。</p>
 <details class="training-case"><summary>检查 01e3 · 第 37 帧</summary><figure class="paired"><div class="stage"><div><span>训练前</span><img src="images/short-01e3-before.png" width="256" height="256" alt="01e3 同一帧，初始预测与设备参考"></div><div><span>训练 16 步后</span><img src="images/short-01e3-after.png" width="256" height="256" alt="01e3 同一帧，训练后的预测与相同参考"></div><div><span>像素变化</span><img src="images/short-01e3-change.png" width="256" height="256" alt="01e3 同一帧，新增与移出的心肌像素"></div></div><figcaption>同一模型、同一设备画法。青绿色为新增，粉色为移出。</figcaption></figure></details>
 <details class="training-case"><summary>检查 5c90 · 第 38 帧</summary><figure class="paired"><div class="stage"><div><span>训练前</span><img src="images/short-5c90-before.png" width="256" height="256" alt="5c90 同一帧，初始预测与设备参考"></div><div><span>训练 16 步后</span><img src="images/short-5c90-after.png" width="256" height="256" alt="5c90 同一帧，训练后的预测与相同参考"></div><div><span>像素变化</span><img src="images/short-5c90-change.png" width="256" height="256" alt="5c90 同一帧，新增与移出的心肌像素"></div></div><figcaption>同一模型、同一设备画法。青绿色为新增，粉色为移出。</figcaption></figure></details>
 <table><caption>本次 16 步短训的心肌 Dice。配对差由未舍入的分数计算。</caption><thead><tr><th>检查</th><th>训练前</th><th>训练后</th><th>配对差</th></tr></thead><tbody><tr><th>be94</th><td>0.5691</td><td>0.5729</td><td>+0.0038</td></tr><tr><th>01e3</th><td>0.7119</td><td>0.7173</td><td>+0.0053</td></tr><tr><th>5c90</th><td>0.6685</td><td>0.6729</td><td>+0.0043</td></tr></tbody></table>
 <p>哪一次检查的分数变化最小？打开它的三幅图，选一个能认出来的位置描述变化。颜色告诉你哪些像素改变了归属；要判断这次移动是否更贴近设备的画法，仍要对照前两图的橙虚线。</p>
-<p>这里有三种不能混用的比较：第 38 帧上两种协议的画法，三次课堂留出检查上的短训前后，以及原材料报告的二十四次检查上的完整方法。前一种问同一状态怎样画出不同轮廓，第二种问这次更新改变了多少，第三种问整套系统在较大评估中的表现。要判断一个组件单独有没有贡献，可以在同样的划分、监督和训练步数下，把那一项冻结或替换，再重新训练比较。仅凭完整系统的分数减去上一课的分数，分不出是哪一项提供了收益。</p></section>
+<p>这里有三种不能混用的比较：第 38 帧上两种协议的画法，三次课堂留出检查上的短训前后，以及原材料报告的二十四次检查上的完整方法。前一种问同一状态怎样画出不同轮廓，第二种问这次更新改变了多少，第三种问整套系统在较大评估中的表现。要判断一个组件单独有没有贡献，可以在同样的划分、监督和训练步数下，把那一项冻结或替换，再重新训练比较。仅凭完整系统的分数减去上一课的分数，分不出是哪一项提供了收益。</p>
+<details><summary>选读 · 30 分钟，检验时间线索</summary>
+<p>读<a href="../next-steps/#compare">帧间隔实验里的对照</a>。画两张设计表，第一张问视频线索有没有用，第二张问明确提供真实间隔有没有用。第一张可以比较保留或移除视频预测，第二张需要固定同一段视频、目标时刻和图像序列。写下分别要重新训练或生成哪些输入，并指出当前课堂缓存还缺什么。</p></details>
+</section>
+
 <section id="practice">
+<p class="eyebrow">Research homework · 实验时间另计</p>
+
 <h2>在 Colab 动手
 </h2>
 <p>把同一帧按两种协议画出的轮廓并排放好，指出哪一段外缘需要单独调整。记下三次留出检查在训练前后的分数，选一例描述轮廓在哪里变了。
@@ -132,10 +188,63 @@
 <h3>怎样找到页上那一帧</h3>
 <p>先下载三个数据文件，保留原文件名。<code>cases.npz</code> 里的行号通向病例图像与参考，<code>features.npz</code> 只为练习用到的部分帧存了特征，所以它有自己的行号。两者通过 <code>cache["index"]</code> 对齐。比如你在特征数组选第几行，先把这一行映回病例数组，再取对应图像。直接拿同一个整数分别索引两个文件，有时也能得到形状正确的数组，但特征可能属于另一颗心。</p>
 <p>最后把两张协议输出和一张参考放在一起，图注里明确哪一张是人工协议预测、哪一张是设备协议预测、参考由谁提供。再挑一小段变化最明显的外缘，依次回看内膜、厚度、开口三种显示。如果仅靠最终轮廓分不清是哪一项造成变化，就把尚不能区分的两种解释写下来；下一次对照实验可以固定其中一项，只改变另一项。</p>
+<p>先看 <code>paper</code> 重放的两种画法，再看 <code>net</code> 的三组训练前后图。用四位小数的配对差挑出变化最小的那一例。若不同设备的末位有差别，按你实际运行的结果讲。</p>
 <div class="downloads"><a class="primary" download href="labs/lesson-4.ipynb">下载 Notebook</a><a download href="labs/lesson-4.py">Python 源码</a><a href="data/cases.npz" download>病例与参考 <small>.npz</small></a><a href="data/features.npz" download>冻结特征 <small>.npz</small></a><a href="data/decoder-weights.npz" download>论文解码器权重 <small>.npz</small></a>
 </div>
 <p>在 <a href="https://colab.research.google.com/">Colab</a> 的「文件 → 上传笔记本」打开下载的 notebook。运行到加载数据的单元格时，按提示选择本课的 .npz 文件。第 4 课可在「代码执行程序 → 更改运行时类型」选择 GPU。
 </p>
+</section>
+
+<section id="report" class="phase">
+<p class="eyebrow">Weekly research update · 10 分钟</p>
+<h2>从一张数据流图讲到两种输出</h2>
+<p>下次课开始时，用下面六个问题讲这周的实验。如果还有一步没跑通，带上最后一次成功的输出，讲讲你试过哪些办法，还想一起查什么。</p>
+<details><summary>汇报可以怎样开头？</summary>
+<p>「我圈了心尖一小段。两种协议共用同一个内膜估计，但只有人工画法在这里读局部厚度。要判断另一回训练有没有改善这段，我得把同一模型的训练前后图摆在一起。」</p>
+</details>
+<form id="weekly-update" autocomplete="off">
+<div class="report-row">
+  <label for="update-question">研究问题 <span lang="en">Research question</span></label>
+  <small>1 分钟</small>
+  <p id="hint-question">上周哪个局部问题促使你换方法？</p>
+  <textarea id="update-question" name="question" rows="2" aria-describedby="hint-question"></textarea>
+</div>
+<div class="report-row">
+  <label for="update-method">我做了什么 <span lang="en">What I did</span></label>
+  <small>2 分钟</small>
+  <p id="hint-method">画出图像、视频预测、缓存与解码器。哪些部分参与更新？</p>
+  <textarea id="update-method" name="method" rows="2" aria-describedby="hint-method"></textarea>
+</div>
+<div class="report-row">
+  <label for="update-evidence">我看到了什么 <span lang="en">What I found</span></label>
+  <small>2 分钟</small>
+  <p id="hint-evidence">展示双协议同帧图，再挑一例给出训练前后的分数。</p>
+  <textarea id="update-evidence" name="evidence" rows="2" aria-describedby="hint-evidence"></textarea>
+</div>
+<div class="report-row">
+  <label for="update-problem">我遇到的问题 <span lang="en">What surprised me</span></label>
+  <small>2 分钟</small>
+  <p id="hint-problem">变化最小的那例，轮廓在哪儿移动了？</p>
+  <textarea id="update-problem" name="problem" rows="2" aria-describedby="hint-problem"></textarea>
+</div>
+<div class="report-row">
+  <label for="update-attempt">我的解释和尝试 <span lang="en">My hypothesis and attempt</span></label>
+  <small>2 分钟</small>
+  <p id="hint-attempt">你查过内膜、厚度和开口中的哪一项？能否排除另外两项？</p>
+  <textarea id="update-attempt" name="attempt" rows="2" aria-describedby="hint-attempt"></textarea>
+</div>
+<div class="report-row">
+  <label for="update-next">下一步和想讨论的问题 <span lang="en">Next step</span></label>
+  <small>1 分钟</small>
+  <p id="hint-next">若下一张图只有腔室标签，哪些监督还能用？</p>
+  <textarea id="update-next" name="next" rows="2" aria-describedby="hint-next"></textarea>
+</div>
+
+<div class="report-actions">
+  <button type="button" id="export-update">下载汇报提纲（.txt）</button>
+  <span class="saved" role="status">草稿保存在当前浏览器，换设备前请下载。</span>
+</div>
+</form>
 </section>
 <p class="source"><a href="sources.html">图像、模型与数据来源</a>
 </p>
@@ -147,5 +256,6 @@
 </script>
 <script src="lesson.js">
 </script>
+<script src="study.js"></script>
 </body>
 </html>
