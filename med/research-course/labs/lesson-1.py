@@ -1,23 +1,14 @@
 # %% [markdown]
 # # 第 1 课　心室腔找准了，心肌呢？
 #
-# 课前问题：同一帧上，你预计心室腔和心肌哪一个偏差更大？你准备从哪段边界判断？
+# 先用 EchoXFlow 第 38 帧复现课堂图和像素计数。再换一次检查，保留腔室和心肌的并排图，说明一段室壁的偏差从哪里开始。
 #
-# 从课页下载 cases.npz。在本机，把数据和笔记本放在同一目录。在 Colab 打开笔记本，出现文件选择框时选齐这些数据文件。
-#
-# 课前阅读：[EchoXFlow · Dense annotations](https://huggingface.co/datasets/Ahus-AIM/EchoXFlow#data-types-see-table-3-of-the-paper-for-details) 和 [CAMUS 数据说明](https://www.creatis.insa-lyon.fr/Challenge/camus/databases.html)。写下两种参考描线的来源。
-
-# %% [markdown]
-# 先把课前的判断写在下格。第一个画面只显示自动心肌轮廓。
-
-# %%
-我的判断 = ""  # 写下你准备先查哪一段边界
+# 从课页下载 `cases.npz`。本机运行时把文件和笔记本放在同一目录。使用 Colab 时，从第一格往下运行，出现文件选择框时选择这个文件。
 
 # %%
 from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
-from scipy.ndimage import distance_transform_edt as edt
 
 def load_course_file(name):
     paths = [folder / (name + ".npz") for folder in (Path("."), Path("data"), Path("../data"))]
@@ -27,7 +18,7 @@ def load_course_file(name):
             from google.colab import files
         except ImportError:
             raise FileNotFoundError(f"请把 {name}.npz 放在当前目录或 ../data") from None
-        print(f"请选择 {name}.npz，也可以一次选齐本课用到的文件")
+        print(f"请选择 {name}.npz")
         files.upload()
         path = next((p for p in paths if p.exists()), None)
         if path is None:
@@ -48,13 +39,13 @@ def overlay(ax, image, prediction=None, reference=None):
 cases = load_course_file("cases")
 
 # %%
-example = int(np.flatnonzero(cases["exam"] == "exam_2721f1a8ff5e5c90")[0])
-fig, ax = plt.subplots(figsize=(4, 4))
-overlay(ax, cases["image"][example], cases["label"][example] == 2)
-plt.show()
+example = int(np.flatnonzero((cases["exam"] == "exam_2721f1a8ff5e5c90") & (cases["frame"] == 38))[0])
+print("数组行号", example, "检查", cases["exam"][example], "视频帧号", cases["frame"][example])
 
 # %% [markdown]
-# 沿同一段壁分别看内缘和外缘。运行下一格揭开参考，青色实线是模型，橙色虚线是参考。再和 CAMUS 的人工描线比较。
+# ## 同一帧的腔室和心肌
+#
+# 每行是一帧，左列看腔室，右列看心肌。青实线是模型预测，橙虚线是参考。第一行是 EchoXFlow 的设备追踪，第二行是 CAMUS 的人工描线。第一行的两条白色短线标出第 80 行、第 150 至 175 列。
 
 # %%
 camus = np.flatnonzero(cases["split"] == "camus-test")[0]
@@ -64,14 +55,25 @@ for row, i in enumerate([example, camus]):
         pred = cases["label"][i] == label
         ref = cases[name][i]
         overlay(axs[row, col], cases["image"][i], pred, ref)
+        if i == example:
+            axs[row, col].plot([149.5,175.5],[80,80], color="white", linewidth=1.5)
         axs[row, col].set_title(f"{cases['exam'][i][-8:]} · {name} · {dice(pred, ref):.3f}")
 plt.tight_layout()
 plt.show()
 
 # %% [markdown]
-# 先核对第 38 帧的像素计数。TP 是重合部分，FP 是多画的部分，FN 是漏掉的部分。下方的 IoU 使用并集作为分母。
+# ## 从第 80 行读到整幅图
+#
+# 先沿着白线从血池向外看。模型和设备都选中的像素算重合（TP），只有模型选中的算多画（FP），只有设备选中的算漏画（FN）。接着对整幅图做相同的计数。Dice 的分子和分母各加 1 作平滑，IoU 用并集作分母。
 
 # %%
+# 行列从 0 开始。切片的右端取 176，最后一格是第 175 列。
+columns = np.arange(150, 176)
+model = cases["label"][example, 80, 150:176] == 2
+device = cases["wall"][example, 80, 150:176]
+for name, selected in [("多画", model & ~device), ("重合", model & device), ("漏画", ~model & device)]:
+    print(name, int(selected.sum()), "格，列号", columns[selected])
+
 def count_pixels(row):
     print(cases["exam"][row], "frame", cases["frame"][row])
     for name, label in [("cavity", 1), ("wall", 2)]:
@@ -86,7 +88,9 @@ def count_pixels(row):
 count_pixels(example)
 
 # %% [markdown]
-# 选另一例 EchoXFlow 检查。最左侧是数组行号，末尾是视频帧号。下一个单元格默认选第一条，你也可以把 second_example 改成下面列出的另一个行号。
+# ## 换一次检查
+#
+# 下方列出可选的两次检查。默认用第一条的数组行号 30，对应 be94 的第 125 帧。想看另一例时，把下一格的 `second_example` 改成 31，再运行该格。
 
 # %%
 choices = [i for i in np.flatnonzero(cases["split"] == "replication") if i != example]
@@ -108,4 +112,4 @@ plt.show()
 count_pixels(second_example)
 
 # %% [markdown]
-# 把这两张图放在一起。找出一处多画和一处漏画。哪一处从内缘就开始偏了？
+# 保留最后一组叠图。图注写明检查号、帧号和参考来源，描述同一段室壁的内缘和外缘分别偏向哪里。下次汇报时，用这张图讲一个发现和你尝试过的办法。
