@@ -1,17 +1,9 @@
 # %% [markdown]
 # # 第 8 课　换到三腔心，哪条轮廓画得更好？
 #
-# [课前阅读](https://metrics-reloaded.dkfz.de/metric-demo/segmentation)。打开 Metrics Reloaded 的 Segmentation Metrics Playground。从重合状态移动预测，再在一侧添一小段。分别记下 Dice 和 HD95 怎么变。网页练习随后换成真实三腔心轮廓。
-#
-# 两条预测中，一条多盖住了一点心肌，另一条少了一截偏远的假轮廓。若你关心局部边界偏离，先看哪个指标？
+# 从三腔心第 138 帧开始，量一处距离，计算整帧分数，再汇总 31 次检查。保留一张双图，配上区分局部、整帧和整批检查的图注。
 #
 # 从课页下载 view-comparison.npz。在本机，把数据和笔记本放在同一目录。在 Colab 打开笔记本，出现文件选择框时选齐这些数据文件。
-
-# %% [markdown]
-# 先写下你更在意哪种轮廓误差。读图时先看青线与橙线，等你判断后再运行算分单元格。
-
-# %%
-我先看 = ""
 
 # %%
 from pathlib import Path
@@ -46,6 +38,11 @@ def overlay(ax, image, prediction=None, reference=None):
     ax.set_axis_off()
 data = load_course_file("view-comparison")
 
+# %% [markdown]
+# ## 三腔心第 138 帧
+#
+# 保留默认的 `A3C`。左图为三参数标定，右图为学习模型。白圈标出设备边界点，白线连接最近的预测边界点。行列从 0 开始。
+
 # %%
 view = "A3C"   # 也可试 A4C 或 A2C
 v = list(data["views"]).index(view)
@@ -62,15 +59,24 @@ for ax, method in zip(axs, compare):
     if view == "A3C":
         from scipy.ndimage import binary_erosion
         boundary = pred ^ binary_erosion(pred)
-        distances = edt(~boundary, sampling=data["spacing"][v])
+        distances, nearest = edt(~boundary, sampling=data["spacing"][v], return_indices=True)
+        row, col = nearest[:,240,99]
+        ax.plot([99,col],[240,row],"w-",lw=1)
+        ax.plot(99,240,"wo",mfc="none",ms=7)
+        print("最近边界点", (int(row), int(col)))
         print("设备边界点 (行 240, 列 99) 到预测边界", round(distances[240,99], 2), "mm")
 plt.tight_layout()
 plt.show()
 print(data["exam"][v], "frame", data["frame"][v], "spacing (row, col) mm",data["spacing"][v])
 
+# %% [markdown]
+# ## 从掩膜复算整帧分数
+#
+# `ab` 从预测量到参考，`ba` 从参考量到预测。程序把每种方法的三项结果与存档逐一比对。
+
 # %%
 from scipy.ndimage import binary_erosion
-def metrics(pred, ref, spacing):
+def metrics(pred, ref, spacing, show_directions=False):
     score = dice(pred,ref)
     if not pred.any() or not ref.any():
         penalty = np.linalg.norm((np.array(pred.shape)-1)*spacing) if pred.any() or ref.any() else 0.
@@ -79,16 +85,27 @@ def metrics(pred, ref, spacing):
     b = ref ^ binary_erosion(ref)
     ab = edt(~b, sampling=spacing)[a]
     ba = edt(~a, sampling=spacing)[b]
+    if show_directions:
+        for label, values in [("预测到参考", ab), ("参考到预测", ba)]:
+            print(f"{label}　均值 {values.mean():.3f} mm，第 95 百分位 {np.quantile(values,.95):.3f} mm")
     hd95 = max(np.quantile(ab,.95),np.quantile(ba,.95))
     assd = (ab.mean()+ba.mean())/2
     return np.array([score,hd95,assd])
 
 # %%
 for j,name in enumerate(methods):
-    m=metrics(data["prediction"][v,j],data["wall"][v],data["spacing"][v])
-    print(name, " Dice / HD95 mm / ASSD mm", np.round(m,3))
+    if name in compare:
+        print(name, "的两个方向")
+    m = metrics(data["prediction"][v,j], data["wall"][v], data["spacing"][v], name in compare)
+    print(name, " Dice / HD95 mm / ASSD mm", np.round(m,4))
     np.testing.assert_allclose(m,data["frame_scores"][v,j],atol=1e-6)
-# 先读所选切面的逐检查结果，再看三个切面的汇总。
+
+# %% [markdown]
+# ## 在同一次检查上相减
+#
+# 下表每个指标依次列出标定、学习模型和后者减前者。前两行的减法与表尾的平均差采用同一方向。
+
+# %%
 selected = data["cohort_view"] == view
 pairs = data["cohort"][selected]
 first, second = [methods.index(m) for m in compare]
@@ -102,7 +119,11 @@ for j, pair in enumerate(pairs, 1):
 gaps = pairs[:, second] - pairs[:, first]
 if np.isfinite(gaps[:, :2]).all():
     print("Dice 和 HD95 差都小于零的检查数", ((gaps[:, 0] < 0) & (gaps[:, 1] < 0)).sum())
-print("各切面汇总，按减法顺序列出两个均值、平均差和配对区间")
+    print("检查数　HD95 降低　HD95 升高")
+    for label, group_mask in [("Dice 提高", gaps[:,0]>0), ("Dice 降低", gaps[:,0]<0)]:
+        print(label, (group_mask & (gaps[:,1]<0)).sum(), (group_mask & (gaps[:,1]>0)).sum())
+    print("至少一项持平", ((gaps[:,0]==0) | (gaps[:,1]==0)).sum())
+print("各切面汇总，按上表顺序列出两个均值、平均差和配对区间")
 
 for vname in data["views"]:
     group=data["cohort"][data["cohort_view"]==vname]
@@ -116,7 +137,7 @@ for vname in data["views"]:
             print(name, "所选方法缺少该指标的队列记录")
             continue
         lo,hi=np.quantile(diff[indices,k].mean(1),[.025,.975])
-        print(f"{name}: {group[:,idx1,k].mean():.3f} / {group[:,idx2,k].mean():.3f}, 差 {diff[:,k].mean():+.3f} [{lo:+.3f}, {hi:+.3f}]")
+        print(f"{name}　{group[:,idx2,k].mean():.3f} / {group[:,idx1,k].mean():.3f}, 差 {diff[:,k].mean():+.3f} [{lo:+.3f}, {hi:+.3f}]")
 
 # %% [markdown]
-# 在 A3C 表里选一行，算一次 Dice 差和 HD95 差。对照 31 次检查的平均差和区间，解释为什么同为负数，两个指标的含义却不同。
+# 保留第 138 帧的双图。图注先写白圈的距离和整帧 Dice，再写 A3C 队列的 Dice 差、HD95 差和各自的配对区间。

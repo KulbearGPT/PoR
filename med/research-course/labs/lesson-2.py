@@ -1,17 +1,11 @@
 # %% [markdown]
-# # 第 2 课　知道内膜，能画出设备的心肌带吗？
+# # 第 2 课　知道内缘，能画出设备的心肌带吗？
 #
-# 课前问题：一排相邻像素中心相距 0.5 mm；从最后一个腔内中心向外数，第 1、3、5 个中心有哪几个落在 2 mm 带内？
+# 沿第 38 帧的设备内缘重画两次心肌，比较 3 毫米和首帧平均宽度。保留第 3 帧的测量图和两张第 38 帧的图，用白箭头说明起点与长度各从哪里来。
 #
-# 从课页下载 cases.npz、open-arc.npz。在本机，把数据和笔记本放在同一目录。在 Colab 打开笔记本，出现文件选择框时选齐这些数据文件。
+# 从课页下载 `cases.npz` 和 `open-arc.npz`。本机运行时与笔记本放在同一目录。在 Colab 出现文件选择框时选齐两个数据文件。
 #
-# 课前阅读：[SciPy 的距离变换示例](https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.distance_transform_edt.html#examples)。在 sampling=[2,1] 的例子中，各沿行、列移动一格，距离各是多少？
-
-# %% [markdown]
-# 先在下格写出三个像素中心到腔内的距离。
-
-# %%
-我的距离 = []  # 第 1、3、5 格，单位 mm
+# [SciPy 的距离变换示例](https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.distance_transform_edt.html#examples)中，`sampling=[2,1]` 表示行距 2 毫米、列距 1 毫米。
 
 # %%
 from pathlib import Path
@@ -51,7 +45,9 @@ arc = load_course_file("open-arc")
 i = int(arc["index"])
 
 # %% [markdown]
-# 把 width_mm 改为 4、8、12，观察瓣口是否也长出了一条带。腔内取负，腔外取正，每一格存的是到另一类最近像素中心的距离。
+# ## 从一张封闭的腔室掩膜开始
+#
+# 左图用负数表示腔内，正数表示腔外。右图沿整个血池外扩，青线在瓣口之间连成一条横带。`width_mm` 默认为 8，换成 4 或 12 毫米，瓣口和侧壁会一起变窄或变宽。网页白圈右移一格时读数由 1.336 增至 2.004 毫米，后一格落在 2 毫米带外。
 
 # %%
 c = cases["cavity"][i]
@@ -60,7 +56,7 @@ d = edt(~c, sampling=spacing) - edt(c, sampling=spacing)
 # 网页白圈的起点和右边一格。行列从 0 开始。
 for col in (176, 177):
     distance = d[143, col]
-    print(f"行 143，列 {col}，距离 {distance:.3f} mm，落在 2 mm 带内：{0 < distance <= 2}")
+    print(f"行 143，列 {col}，距离 {distance:.3f} mm，落在 2 mm 带内　{0 < distance <= 2}")
 width_mm, offset_mm = 8., 0.
 band = (offset_mm < d) & (d <= offset_mm + width_mm)
 fig, axs = plt.subplots(1, 2, figsize=(7, 3.5))
@@ -73,7 +69,9 @@ plt.tight_layout()
 plt.show()
 
 # %% [markdown]
-# 测首个跟踪时刻每对对应顶点间的直线距离。把平均值沿后来一帧的真实开弧向外量；运行时试着把 w 改成 3 mm。
+# ## 在第 3 帧测量，沿第 38 帧的开弧重画
+#
+# 第 3 帧的 46 对点提供平均宽度。第 38 帧的内缘提供起点和方向。先保留 `w = mean_width` 的图，改成 `w = 3` 后重跑下格。白箭头从同一处出发，终点随长度移动。
 
 # %%
 lengths = np.linalg.norm(arc["outer0_mm"] - arc["inner0_mm"], axis=1)
@@ -103,7 +101,8 @@ plt.tight_layout()
 plt.show()
 print("下面五行使用预先保存的掩膜。w 只改变右图的外缘。")
 for width, mask in zip(arc["widths"], arc["bands"]):
-    print(f"{width:.3f} mm   Dice {dice(mask, cases['wall'][i]):.3f}")
+    ref = cases["wall"][i]
+    print(f"{width:.3f} mm   Dice {dice(mask, ref):.3f}   多画 {(mask & ~ref).sum()} 格   漏画 {(~mask & ref).sum()} 格")
 
 # %% [markdown]
-# 把 w 从 mean_width 改成 3，重画右图。白箭头的哪一端没动？如果只有灰度视频，程序怎么找到这一端？
+# 第 38 帧上，3 毫米带漏画 4,030 格，Dice 为 0.468。首帧均宽 8.813 毫米时只漏画 340 格，Dice 达到 0.969。两次都用了这帧的设备内缘。若只给灰度图，还要先找出白箭头的起点。

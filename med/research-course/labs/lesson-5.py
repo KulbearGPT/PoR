@@ -1,17 +1,9 @@
 # %% [markdown]
 # # 第 5 课　只有腔室描线，怎么教模型画心肌？
 #
-# [课前阅读](https://echonet.github.io/dynamic/)。读 EchoNet-Dynamic 数据说明中 Tracings 一段。ED 和 ES 的坐标描的是哪条边？在笔记里画一个箭头，指向能由这组坐标确定的那一侧。
-#
-# 只给你腔室描线和一把毫米尺，生成的心肌带里，哪条边有医生的依据，哪条边由你指定？
+# 把同一帧的两条训练带与人工心肌对照，再用两组短训和完整实验做一张配对差表。全程用增加训练带的一组减去原有监督组。
 #
 # 从课页下载 cases.npz、features.npz、paired-results.npz。在本机，把数据和笔记本放在同一目录。在 Colab 打开笔记本，出现文件选择框时选齐这些数据文件。
-
-# %% [markdown]
-# 先把判断写在下一格。后面三张图都取自 CAMUS 的同一帧，先预测把宽度改大时哪条边会移动。
-
-# %%
-我的判断 = ""
 
 # %%
 from pathlib import Path
@@ -47,6 +39,11 @@ def overlay(ax, image, prediction=None, reference=None):
 
 cases = load_course_file("cases")
 
+# %% [markdown]
+# ## 准备图像与解码器
+#
+# 下面沿用第四课的模型。运行到 `band` 定义结束，程序已按行号配好图像与冻结特征。`source` 是 CAMUS 训练图，`target` 是设备训练图，`held` 留给最后评分。
+
 # %%
 """A shared uncertain distance field observed through a specified physical wall interval."""
 import math
@@ -57,9 +54,6 @@ from torch.nn import functional as F
 def block(inputs,outputs):
     return nn.Sequential(nn.Conv2d(inputs,outputs,3,padding=1),nn.GroupNorm(4,outputs),nn.SiLU(),
                          nn.Conv2d(outputs,outputs,3,padding=1),nn.GroupNorm(4,outputs),nn.SiLU())
-
-
-
 
 
 class VirtualObserver(nn.Module):
@@ -112,7 +106,7 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 cache = load_course_file("features")
 
 idx = cache["index"]
-# 行号对齐同一帧的图像、五帧观测和毫米距离；网络输入里没有参考描线。
+# 行号对齐同一帧的图像、五帧观测和毫米距离，网络输入里没有参考描线。
 def inputs(rows):
     def tensor(a): return torch.as_tensor(a, device=device)
     return (tensor(cases["image"][idx[rows], None]), tensor(cache["priors"][rows]),
@@ -142,15 +136,22 @@ support = torch.as_tensor(np.arange(dd.shape[1])[None, :, None] <= last[:, None,
 def band(rows, offset, width):
     return ((field[rows] > offset) & (field[rows] <= offset + width) & support[rows]).float()
 
+# %% [markdown]
+# ## 一条内缘，两种宽度
+#
+# 橙虚线围住血池。前两图的青线来自距离阈值，末图的青线来自人工心肌。人工心肌只在这里揭开，供比较用。
+
 # %%
 i = int(source[3])
 fig, axes = plt.subplots(1, 3, figsize=(9, 3))
 c = cavities[i]
+print(cases["exam"][idx[i]], "第", cases["frame"][idx[i]], "帧")
+assert not ((band([i], 0, 5) > 0) & (band([i], 0, 12) == 0)).any()
 for ax, width in zip(axes[:2], [5.,12.]):
     mask = band([i], 0, width)[0].cpu().numpy().astype(bool)
     overlay(ax, cases["image"][idx[i]], mask, c)
     truth = cases["wall"][idx[i]]
-    print(f"{width:g} mm：带内 {mask.sum()}，与人工重合 {(mask & truth).sum()}，多画 {(mask & ~truth).sum()}")
+    print(f"{width:g} mm　带内 {mask.sum()}，与人工重合 {(mask & truth).sum()}，多画 {(mask & ~truth).sum()}，漏画 {(~mask & truth).sum()}")
     ax.set_title(f"{width:g} mm")
 overlay(axes[2], cases["image"][idx[i]], cases["wall"][idx[i]], c)
 axes[2].set_title("Manual wall")
@@ -158,7 +159,9 @@ plt.tight_layout()
 plt.show()
 
 # %% [markdown]
-# 开关两边看同样的图和腔室。六位 CAMUS 训练患者分两半：前三位提供腔和壁，后三位在训练中只露出腔。两组在前三位上都画合成带；实验组另外在后三位上画。设备检查和优化步相同。运行两次短训构成一次配对。
+# ## 两组各训练 18 步
+#
+# 两组都用前 3 位患者的人工心肌和合成带，也都学后 3 位的腔室。只有 `extra_targets=True` 时，后 3 位的合成带才参与损失。初始化、抽图顺序和每步宽度完全相同。
 
 # %%
 # 更改随机种子或步数时，两组都沿用同一张取样表。
@@ -219,10 +222,9 @@ for j, row in enumerate(held):
     plt.show()
 
 # %% [markdown]
-# 先写一句只看这次短训时你会下的结论。接下来打开论文的全部配对结果。论文中新增的带来自 EchoNet 描线；课堂用 CAMUS 的遮盖练习代替这个来源。
-
-# %%
-单次结论 = ""
+# ## 与完整实验对照
+#
+# 下面读取 24 次四腔心检查的存档。额外训练带来自 EchoNet。先看六例预算下第 1 组的逐检查差，再看所有训练组的平均差与配对区间。
 
 # %%
 archive = load_course_file("paired-results")
@@ -255,10 +257,12 @@ for j, (a, b) in enumerate(zip(before, after), 1):
 print(f"第 1 组平均差 {(after-before).mean():+.5f}")
 paper_delta = paper_comparison("joint", "no_echo_virtual", 6)
 print("24 次检查中，训练组平均配对差为正的次数", (paper_delta.mean(axis=0) > 0).sum())
-print("短训差减去论文六组平均差", round(local_delta.mean() - paper_delta.mean(), 4))
+print("实验　额外训练带来源　留出材料　平均 Dice 差")
+print(f"课堂　CAMUS　3 次检查各一帧　{local_delta.mean():+.4f}")
+print(f"完整　EchoNet　24 次检查　{paper_delta.mean():+.4f}")
 for b in [1,3]:
     print("预算", b)
     paper_comparison("joint","no_echo_virtual",b)
 
 # %% [markdown]
-# 用前两行核对减法。再比较课堂三帧和论文 24 次检查的平均差。六例档有三个不同的初始化，每个结果在六组里各出现两次。
+# 保留上面的两行对照表。给表加一句说明，交代两次实验的训练材料和评估范围。六例预算下只有三个不同的初始化，各重复列出两次。

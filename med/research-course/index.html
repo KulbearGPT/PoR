@@ -37,25 +37,25 @@
 <div class="item-copy">
 <h3>心室腔找准了，心肌呢？
 </h3>
-<p>同一个模型描出了左心室的腔和壁。沿着它画的线走一圈，你会先信哪一条？
+<p>在第 38 帧上比较自动轮廓和参考描线，看看腔室和心肌的重合程度为什么不同。
 </p>
 </div><span class="item-arrow" aria-hidden="true">↗</span></a><a class="material-row material-row-short" href="lesson-2.html"><span class="item-number">02</span>
 <div class="item-copy">
-<h3>知道内膜，能画出设备的心肌带吗？
+<h3>知道内缘，能画出设备的心肌带吗？
 </h3>
-<p>先借用设备已经描好的内膜。沿它向外走几毫米，能走到设备画的外缘吗？
+<p>沿设备描出的内缘量壁厚，把第 3 帧的平均宽度用在第 38 帧，比较重建的外缘与设备描线。
 </p>
 </div><span class="item-arrow" aria-hidden="true">↗</span></a><a class="material-row material-row-short" href="lesson-3.html"><span class="item-number">03</span>
 <div class="item-copy">
-<h3>冻结模型，只改三个数
+<h3>沿自动内缘重画，心肌会更准吗？
 </h3>
-<p>只有灰度视频时，内缘也得由模型来找。沿着自动预测的内缘重画心肌，能比原来的预测更贴近设备描线吗？
+<p>固定分割模型，用六次检查确定偏移、宽度和收笔条件，再看同一套参数在不同检查上的表现。
 </p>
 </div><span class="item-arrow" aria-hidden="true">↗</span></a><a class="material-row material-row-short" href="lesson-4.html"><span class="item-number">04</span>
 <div class="item-copy">
-<h3>让解码器决定哪里该厚、哪里该收住
+<h3>怎样只把心尖那一段画厚一点？
 </h3>
-<p>心尖画窄了，侧壁却刚好。怎样让模型只在心尖多画一点？
+<p>让解码器在同一帧上按两套规则画出心肌带，观察训练前后心尖和侧壁的轮廓变化。
 </p>
 </div><span class="item-arrow" aria-hidden="true">↗</span></a>
 <a class="material-row material-row-short" href="lesson-5.html"><span class="item-number">05</span>

@@ -1,17 +1,9 @@
 # %% [markdown]
 # # 第 6 课　这点提升，究竟来自哪一步？
 #
-# [课前阅读](https://www.itl.nist.gov/div898/handbook/pri/section3/pri333.htm)。读 NIST 的全因子设计表 3.2 第一行。把两个因素写成“怎样输出心肌”和“训练时加不加固定宽度带”。在纸上画四格，先圈出能回答你问题的两格。
-#
-# 要判断换一种输出画法有没有帮助，你会圈哪两个格子？它们要共享哪些条件？
+# 只换心肌输出方式，比较短训三帧与完整实验的结果。最后用四个条件的分数做一张表，解释两列输出差的变化。
 #
 # 从课页下载 cases.npz、features.npz、paired-results.npz。在本机，把数据和笔记本放在同一目录。在 Colab 打开笔记本，出现文件选择框时选齐这些数据文件。
-
-# %% [markdown]
-# 把课前圈出的两个格子写在这里。
-
-# %%
-我圈的两格 = ""
 
 # %%
 from pathlib import Path
@@ -47,6 +39,11 @@ def overlay(ax, image, prediction=None, reference=None):
 
 cases = load_course_file("cases")
 
+# %% [markdown]
+# ## 准备图像与解码器
+#
+# 下面沿用第四课的模型。运行到 `band` 定义结束，程序已按行号配好图像与冻结特征。`source` 是 CAMUS 训练图，`target` 是设备训练图，`held` 留给最后评分。
+
 # %%
 """A shared uncertain distance field observed through a specified physical wall interval."""
 import math
@@ -57,9 +54,6 @@ from torch.nn import functional as F
 def block(inputs,outputs):
     return nn.Sequential(nn.Conv2d(inputs,outputs,3,padding=1),nn.GroupNorm(4,outputs),nn.SiLU(),
                          nn.Conv2d(outputs,outputs,3,padding=1),nn.GroupNorm(4,outputs),nn.SiLU())
-
-
-
 
 
 class VirtualObserver(nn.Module):
@@ -112,7 +106,7 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 cache = load_course_file("features")
 
 idx = cache["index"]
-# 行号对齐同一帧的图像、五帧观测和毫米距离；网络输入里没有参考描线。
+# 行号对齐同一帧的图像、五帧观测和毫米距离，网络输入里没有参考描线。
 def inputs(rows):
     def tensor(a): return torch.as_tensor(a, device=device)
     return (tensor(cases["image"][idx[rows], None]), tensor(cache["priors"][rows]),
@@ -143,7 +137,9 @@ def band(rows, offset, width):
     return ((field[rows] > offset) & (field[rows] <= offset + width) & support[rows]).float()
 
 # %% [markdown]
-# 匹配解码器有同一个七通道输出层。直接方案读取掩膜分数，结构化方案从距离、宽度和开口算出心肌概率。两行均使用毫米距离输入和距离回归损失。
+# ## 两种心肌输出
+#
+# 两组用相同的七通道输出层。直接输出读取像素分数，结构化输出用内缘位置、带宽和开口算分。两组都学内缘距离。
 
 # %%
 WIDTH = 14.232
@@ -172,10 +168,11 @@ class Matched(VirtualObserver):
         return -mu/scale,inner,native_logit+pri[:,1].float(),pred,mu
 
 # %% [markdown]
-# 先决定固定宽度监督开或关。两组读取相同冻结特征、批次、标签，并保持相同步数和初始参数。
+# ## 先复现加固定带的一列
+#
+# 默认 `fixed = True`，两组都增加宽 14.232 毫米的训练带，使用同一份取样表各训练 16 步。下面的差值都按结构化输出减直接输出计算。
 
 # %%
-# 圈两格。列是生成固定宽度带与否，行是直接输出或结构化输出。
 fixed = True  # 改成 False，重复同一个输出结构对比
 pair = ("reg_fixed", "structure_fixed") if fixed else ("reg","structure")
 steps = 16
@@ -225,10 +222,9 @@ for j, row in enumerate(held):
     plt.show()
 
 # %% [markdown]
-# 写下 fixed 的值和三帧平均差。在完整实验里找到同一列，比较差值的方向和大小。
-
-# %%
-只凭一次我会写 = ""
+# ## 查完整实验的四格表
+#
+# 先对照相同监督下的短训与完整实验。六例预算下，左列的差是 C − A，右列是 D − B。程序用同一训练组、同一次检查的四个分数计算两列之差，再按检查重抽。
 
 # %%
 archive = load_course_file("paired-results")
@@ -255,18 +251,19 @@ paper_delta = paper_comparison(pair[1],pair[0],6)
 print("本次减去六组平均", round(local_delta.mean()-paper_delta.mean(),4))
 for b in [1,3,6]:
     j=list(archive["budgets"]).index(b)
-    print("预算", b, "；行：直接、结构化；列：仅真实、有固定带")
+    print("预算", b, "次检查。上行直接输出，下行结构化输出。左列仅真实标注，右列另加固定带")
     print(np.round([[archive[k][j].mean() for k in row] for row in
                     [("reg","reg_fixed"),("structure","structure_fixed")]],4))
 without = paper_comparison("structure","reg",6)
 with_fixed = paper_comparison("structure_fixed","reg_fixed",6)
 interaction = with_fixed - without
 print("两种输出差随监督改变了多少", interaction.mean().round(4), "配对区间", interval(interaction).round(4))
-print("同预算完整系统与配平阶梯的直接头")
+print("平均输出差", round((with_fixed.mean()+without.mean())/2, 4))
+print("六例预算，完整系统减另一套直接输出模型")
 paper_comparison("joint","direct",6)
 print("一例预算，固定带，输出结构的预设比较")
 primary = paper_comparison("structure_fixed","reg_fixed",1)
-print("等效界 ±0.005；整个区间落在界内吗？", np.all(np.abs(interval(primary)) < .005))
+print("整个区间落在等效界 ±0.005 内　", np.all(np.abs(interval(primary)) < .005))
 
 # %% [markdown]
-# 把四格表填好。先算 C − A 和 D − B，再算 (D − B) − (C − A)。交互差的区间包含零吗？
+# 保留六例预算下的四格表，附上两列各自的输出差和交互差区间。后面另列的完整系统比较和一例等效比较使用不同条件。

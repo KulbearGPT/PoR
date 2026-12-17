@@ -5,10 +5,11 @@
 <title>换到三腔心，哪条轮廓画得更好？ · MED 科研课程</title>
 <link rel="stylesheet" href="../next-steps/lesson.css"><link rel="stylesheet" href="research.css"><link rel="stylesheet" href="experiments.css">
 <link rel="stylesheet" href="study.css?v=2">
+<link rel="stylesheet" href="textbook.css?v=1">
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
-<header class="top"><a href="../index.html">MED / 心超分割</a><nav><a href="index.html">科研课程</a><a href="#practice">动手练习</a></nav></header>
+<header class="top"><a href="../index.html">MED / 心超分割</a><nav><a href="index.html">科研课程</a><a href="#class">课堂重点</a></nav></header>
 <div class="layout">
 <aside><nav aria-label="科研课程"><b>科研课程</b><a href="lesson-1.html"><span>01</span>读两套参考描线</a>
 <a href="lesson-2.html"><span>02</span>从内膜量出一条带</a>
@@ -19,170 +20,215 @@
 <a href="lesson-7.html"><span>07</span>数清标注预算</a>
 <a href="lesson-8.html" aria-current="page"><span>08</span>换切面，看边界</a></nav></aside>
 <main id="main" data-lesson="8">
-<header class="hero"><p class="eyebrow">科研课程 · 第 8 课</p><h1>换到三腔心，哪条轮廓画得更好？</h1><p class="lead">在四腔心学会画壁以后，把同一模型用到三腔心。两条轮廓各有一处画得更好，该选哪一条？</p></header>
+<header class="hero"><p class="eyebrow">科研课程 · 第 8 课</p><h1>换到三腔心，哪条轮廓画得更好？</h1><p class="lead">第 138 帧上，学习模型的轮廓经过了一个三参数标定没画到的点。整幅图的心肌 Dice 却从 0.5195 降到 0.5094。把面积和距离分开算，就能解释这两个结果。</p></header>
 <nav class="phases" aria-label="第 8 课学习安排">
   <a href="#read">课前阅读</a>
   <a href="#class">课堂重点</a>
   <a href="#post">课后阅读</a>
   <a href="#practice">实验</a>
-  <a href="#report">汇报模板</a>
+  <a href="#summary">小结</a>
 </nav>
 
 <section id="read" class="phase">
-<p class="eyebrow">课前阅读 · 50 分钟</p>
-<h2>同一个模型换个切面，怎样算画得好？</h2>
+<p class="eyebrow">课前阅读 · 约 50 分钟，含原文选读</p>
+<h2>从四腔心换到三腔心</h2>
 
-<h3 id="new-view">先写下哪些东西保持不动 <small>10 分钟</small></h3>
-<p>前七课反复出现的第 38 帧，是从心尖方向同时看见四个心腔的切面。第七课把训练检查从三次增加到六次，比较的是在相同切面上遇到新检查会怎样。现在冻结用六次四腔心设备检查适配后的方法，再让它处理别的切面。要检验的是它已经学会的画法能迁移多远。如果一边看三腔心的参考一边重新调宽度，研究问题就变成了在新切面上再标定一次能做到什么程度。</p>
-<p>在纸上分「适配」与「评估」两栏。把六次四腔心训练检查、训练好的参数、三腔心图像和三腔心参考放进去。假如你看过三腔心分数才决定用哪一套权重，最后要用哪一批数据检验选择？</p>
+<h3 id="new-view">探头转动以后</h3>
+<p>前几课反复出现的第 38 帧，画面里同时有左右心房和左右心室。这个切面叫心尖四腔心，简写为 A4C。A 来自 <em>apical</em>，指从心尖方向观察，C 来自 <em>chamber</em>，数字对应切面名称中的腔数。</p>
+<p>绕心室长轴转动探头，切过的组织随之改变。二腔心（A2C）主要显示左心房和左心室。三腔心（A3C）长轴切面还可看到左心室流出道和主动脉的一部分。血池旁的结构变了，模型以前赖以判断瓣口在哪里、心肌该在哪里收笔的线索也会变化。</p>
+<figure class="plate">
+  <div class="stage">
+    <div><span>二腔心 · 第 35 帧</span><img src="images/A2C-reference.png" width="256" height="256" alt="二腔心的设备心肌参考"></div>
+    <div><span>三腔心 · 第 138 帧</span><img src="images/A3C-reference.png" width="256" height="256" alt="三腔心设备描线在图右侧提前收笔"></div>
+  </div>
+  <figcaption>图 1　两次不同检查的设备描线。图中橙色虚线都标出心肌。右图的两侧带端停在很不一样的高度。</figcaption>
+</figure>
+<p>第七课增加四腔心训练材料，评估的仍是四腔心。这一课把六次四腔心设备检查训练好的参数固定下来，直接处理新切面。三腔心描线只在预测完成后用于评分。这个安排能观察模型把原有画法带到新切面时的表现，称为跨切面迁移。</p>
+<p>如果先看完三腔心成绩，再挑一套带宽或权重，三腔心参考就已经参加了选择。此时要评估这套新选择的效果，还需要另一批未参与选择的检查。</p>
 
-<h3>认清 A4C、A2C 和 A3C <small>10 分钟</small></h3>
-<p>A 表示从心尖方向观察（apical），数字对应切面名称中的心腔数，C 来自 chamber。先把 A4C、A2C、A3C 分别记成四腔心、二腔心和三腔心。</p>
-<p>想象把探头绕心室长轴转一点。血池仍然是血池，切过的那片组织和腔室旁边的结构却换了。二腔心主要显示左心房和左心室，三腔心长轴切面还可看到左心室流出道与主动脉的一部分。前几课用来判断「该在这里收笔」的相邻结构，在新图里未必落在原来的位置。打开<a href="#observe">课堂切面图</a>，先沿橙虚线找出这张参考把哪一片算作心肌，再去比较青线。</p>
-<p>点切面按钮时留意检查号。三幅图来自不同检查，患者、帧和参考都跟着变。比较两种方法时，先固定切面和帧，再切换预测。到队列表里，也先在同一列内比较两行。</p>
-
-<h3>面积相同，离得也一样远吗？ <small>15 分钟</small></h3>
-<p>打开<a href="lesson-1.html#interpret">第一课的像素练习</a>。这次在纸上画连续五个参考格，预测盖住前四格，第五个预测格先画在旁边，再移到很远的地方。两次重合格数变了吗？给两幅图算 Dice，再量最远那格离参考多远。</p>
-<details><summary>核对面积</summary>
-<p>预测和参考都是五格，重合四格，两次 Dice 都是 0.8。单个远点会影响最大距离。用百分位概括整条边界时，它的影响还取决于其他点的距离和总点数。</p></details>
-
-<h3>给两种指标做一次预测 <small>15 分钟</small></h3>
-<p>第一课的 Dice 衡量区域重合，这次还要量边界相隔多少毫米。HD95 描述误差偏大的那部分边界点，具体算法在<a href="#distances">课后的双向距离练习</a>里。打开 Metrics Reloaded 的 Segmentation Metrics Playground。从重合状态移动预测，再在一侧添一小段。分别记下 Dice 和 HD95 怎么变。网页练习随后换成真实三腔心轮廓。 <a href="https://metrics-reloaded.dkfz.de/metric-demo/segmentation">Metrics Reloaded · 互动练习</a></p>
-<p>给 Dice 和 HD95 各画一个箭头，标出你希望它变大还是变小。找一幅两个指标给出不同排序的图。</p>
-<div class="question" id="prediction"><label for="decision">两条预测中，一条多盖住了一点心肌，另一条少了一截偏远的假轮廓。若你关心较大边界偏差，先看哪个指标？要确定到底是哪一段壁偏了，还需要回到哪张图？</label><textarea rows="2" id="decision" placeholder="先记下你对图或实验的判断"></textarea><span class="saved" role="status"></span></div>
-<p class="handoff">带着你的两幅格子图来上课。准备指出哪里多画、哪里漏画，再猜哪种误差会被距离指标发现。</p>
+<h3 id="prediction">两幅图可以同分，偏差却相隔很远</h3>
+<p>回到<a href="lesson-1.html#interpret">第一课的五格算例</a>。设一排参考像素占第 1 至 5 格。两份预测都选了前 4 格，最后一格分别放在第 6 格和第 15 格。两次各漏掉第 5 格，又在外面多画一格。</p>
+<div class="working">
+  <p><b>两次 Dice</b>　2 × 4 ÷ (5 + 5) = 0.80</p>
+  <p><b>第 6 格离参考最近处</b>　6 − 5 = 1 格</p>
+  <p><b>第 15 格离参考最近处</b>　15 − 5 = 10 格</p>
+</div>
+<p>把多画的一格移到远处，重合数量没有变化，距离却增加了九格。Dice 越高，区域重合越好。要说明轮廓隔了多远，还要给边界点逐个量距离。</p>
+<p>本课用两个以毫米计的指标。HD95 描述偏差较大的那部分边界点，ASSD 描述双向平均边界距离，二者越低越好。最远的单个点未必影响第 95 百分位，它在整条边界里占多大比例也很重要。</p>
+<p class="reading">指标导读　<a href="https://metrics-reloaded.dkfz.de/metric-demo/segmentation">Metrics Reloaded 的分割演示</a>能把预测整体移动，也能只改变一小块区域。对照上面的五格例子，可以看到重合数和边界位置分别怎样影响排序。</p>
 </section>
 
 <section id="class" class="phase">
-<p class="eyebrow">课堂讨论 · 30 分钟</p>
-<h2>一个点贴得更近，为什么整片心肌反而重合得更少？</h2>
-<p><strong>前 10 分钟 · 解释两个 +0.018</strong>　打开上周的曲线。哪一次比较少用了 15 帧？换成另一个六例模型，差值是多少？上周这些检查都来自哪个切面？</p>
-<p><a href="lesson-7.html#report">打开上周的汇报提纲</a> · <a href="#prediction">回看课前判断</a></p>
-<p><strong>接下来 15 分钟 · 从一个点看到 31 次检查</strong>　如果白圈里的边界完全对齐，整片心肌的 Dice 会升高吗？</p>
+<p class="eyebrow">课堂重点 · 30 分钟</p>
+<h2>从第 138 帧的一处带端到 31 次检查</h2>
+<p class="agenda"><strong>开场 5–7 分钟</strong>　先<a href="lesson-7.html#report">汇报上周实验</a>，用上周的比较表说明换一个六例对照后，结论怎样变化。接下来用 15 分钟计算局部距离并对照三腔心的整批结果，余下时间讨论并打开实验。</p>
 
-<h3 id="observe">10–15 分钟　看同一帧，先不揭分数</h3>
-<p>保持「三腔心 A3C」，在「三参数标定」和「学习模型」之间切换。盯住心尖和左下方的带端，猜一猜哪种画法盖住更多参考心肌。再点「揭开这帧的分数」。</p>
-<p>三参数标定沿用第三课的全局偏移、宽度和开口。学习模型根据图像估计各处的几何信息。两条青线都和同一条设备橙线比较。想看时间信息可能带来什么差别，可以再切到看单帧的 2D U-Net 和看五帧的 3D U-Net。</p>
-<figure class="experiment" id="views"><div class="stage"><div><span>设备参考</span><img data-side="left" src="images/A3C-reference.png" alt="设备参考" width="256" height="256"></div><div><span>预测叠加参考</span><img data-side="right" src="images/A3C-continuous.png" alt="预测叠加参考" width="256" height="256"></div></div><fieldset id="which-view"><legend>切面</legend><div class="options"><button type="button" data-choice="A4C" aria-pressed="false">四腔心 A4C</button><button type="button" data-choice="A2C" aria-pressed="false">二腔心 A2C</button><button type="button" data-choice="A3C" aria-pressed="true">三腔心 A3C</button></div></fieldset><fieldset id="which-method"><legend>比较方法</legend><div class="options"><button type="button" data-choice="nnunet" aria-pressed="false">原始 nnU-Net</button><button type="button" data-choice="width" aria-pressed="false">只标宽度</button><button type="button" data-choice="continuous" aria-pressed="true">三参数标定</button><button type="button" data-choice="unet2d" aria-pressed="false">2D U-Net</button><button type="button" data-choice="unet3d" aria-pressed="false">3D U-Net</button><button type="button" data-choice="joint" aria-pressed="false">学习模型</button></div></fieldset><figcaption aria-live="polite">橙虚线是设备参考，青实线是模型预测。</figcaption><details id="scores"><summary>揭开这帧的分数</summary><p></p></details></figure>
+<h3 id="observe">同一帧的两种画法</h3>
+<figure class="plate">
+  <div class="stage">
+    <div><span>三参数标定</span><img src="images/A3C-continuous.png" width="256" height="256" alt="青线在左下方的带端提前转回，右侧伸向下方"></div>
+    <div><span>学习模型</span><img src="images/A3C-joint.png" width="256" height="256" alt="青线在左下方更接近设备描线，心尖上方仍有偏差"></div>
+  </div>
+  <figcaption>图 2　三腔心检查 5970，第 138 帧。橙虚线是设备参考，青实线是预测。图右侧两份预测都比设备延伸得更远。</figcaption>
+</figure>
+<p>左图用第三课的三个全局参数调整原有预测。右图的模型根据图像估计各处几何。沿两图左侧室壁向下走，到了接近图底的地方，青线绕过心肌带的末端，折回血池一侧。下面把转弯的地方放大。</p>
+<figure class="plate">
+  <div class="stage">
+    <div><span>三参数标定</span><img src="images/boundary-continuous.png" width="256" height="256" alt="白圈左上方的最近青线与参考点相距 2.61 毫米"></div>
+    <div><span>学习模型</span><img src="images/boundary-joint.png" width="256" height="256" alt="青线通过白圈中心，距离为零"></div>
+  </div>
+  <figcaption>图 3　白圈中心是同一个设备边界像素，短白线连接最近的预测边界点。右图两点重合。</figcaption>
+</figure>
+<p>行列从 0 开始，白圈中心在原图第 240 行、第 99 列。标定预测中最近的边界点在第 236 行、第 97 列。两点相差 4 行、2 列。图像每行间距约 0.5490 毫米，每列约 0.7052 毫米，两个方向要分别换算。</p>
+<div class="working">
+  <p><b>纵向</b>　4 × 0.5490 ≈ 2.196 毫米</p>
+  <p><b>横向</b>　2 × 0.7052 ≈ 1.410 毫米</p>
+  <p><b>直线距离</b>　√(2.196² + 1.410²) ≈ 2.61 毫米</p>
+</div>
+<p>学习模型的预测边界正好经过第 240 行、第 99 列，距离为零。这个点的确画得更近。回到图 2，心尖和另一侧室壁还有很长一段轮廓，整帧评分还会计入那些位置。</p>
 
-<h3>15–20 分钟　白圈里只量一个点</h3>
-<figure class="paired"><div class="stage"><div><span>三参数标定</span><img src="images/boundary-continuous.png" width="256" height="256" alt="第 138 帧瓣口附近的局部放大，示出设备参考点到最近预测边界点的距离"></div><div><span>学习模型</span><img src="images/boundary-joint.png" width="256" height="256" alt="同一局部、同一参考点，预测边界经过该点"></div></div><figcaption>三腔心第 138 帧，放大原图左下方的带端。白圈中心是同一个设备参考边界像素，短白线指向最近的预测边界像素；两者重合时只看到圈。</figcaption></figure>
-<p>先定位白圈。这是从原图左上角数起第 240 行、第 99 列的格子（行列从零开始）。固定这个设备边界像素，朝最近的青色预测边界量：三参数标定相距约 2.61 毫米，学习模型在同一个格子上经过，距离是零。这就是「局部更接近」的一项可重复观察。它只用了从参考找预测的一个点，尚未算整张图的 HD95。</p>
-<p>Dice 数重合像素，越大越好。HD95 先量预测边界各点到最近参考边界的毫米距离，再反向量一遍，取两个方向第 95 百分位数中较大的一个。ASSD 取两个方向平均距离的均值。这两项越小越好。</p>
-
-<h3 id="interpret">20–25 分钟　把一帧换成31 次检查</h3>
-<p>第 138 帧上，标定和学习模型的 Dice 分别约为 0.5195 和 0.5094，HD95 分别为 24.65 和 23.06 毫米。把「学习模型减标定」写在纸上。换成 31 次检查的平均值，两个差还是同号吗？</p>
-<div class="table-wrap"><table><caption>六次四腔心检查适配后 · 三腔心留出队列</caption><thead><tr><th scope="col">指标</th><th scope="col">三参数标定</th><th scope="col">学习模型</th><th scope="col">学习模型减标定 [95% 区间]</th></tr></thead><tbody><tr><th scope="row">Dice ↑</th><td>0.663</td><td>0.652</td><td>-0.011 [-0.024, +0.002]</td></tr><tr><th scope="row">HD95 ↓（mm）</th><td>20.84</td><td>19.23</td><td>-1.61 [-2.49, -0.82]</td></tr><tr><th scope="row">ASSD ↓（mm）</th><td>3.15</td><td>3.12</td><td>-0.04 [-0.15, +0.07]</td></tr></tbody></table></div>
-<p>先读 Dice 和 HD95 两行。两个差都为负，哪一项更接近设备参考？再读 ASSD。三行里，哪两行的区间包含零？</p>
-
-<h3>25–30 分钟　给项目写两句结论</h3>
-<p>用两句话写结论。第一句交代在什么切面训练、在哪些检查上评分、参考由谁提供。第二句用 Dice 和 HD95 的差及区间说明，哪一种误差减小了。</p>
+<h3 id="interpret">三个指标的方向</h3>
+<p>第 138 帧上，学习模型的 Dice 从标定的 0.5195 降到 0.5094，HD95 从 24.65 降到 23.06 毫米，ASSD 从 4.27 降到 3.75 毫米。数值都变小，区域重合变差，两项边界距离却都有改善。</p>
+<p>这幅图特意选自 Dice 降低、HD95 也降低的例子。要估计这种情况在新检查里有多常见，需要把所有留出的三腔心检查放在一起。先在每次检查里汇总各帧，再让 31 次检查等权参与平均。</p>
+<div class="table-wrap"><table>
+<caption>表 1　三腔心设备参考，学习模型减三参数标定，距离单位为毫米</caption>
+<thead><tr><th scope="col">指标</th><th scope="col">标定</th><th scope="col">学习模型</th><th scope="col">平均差和配对 95% 区间</th></tr></thead>
+<tbody>
+<tr><th scope="row">Dice ↑</th><td>0.663</td><td>0.652</td><td>−0.011 [−0.024, +0.002]</td></tr>
+<tr><th scope="row">HD95 ↓</th><td>20.84</td><td>19.23</td><td>−1.61 [−2.49, −0.82]</td></tr>
+<tr><th scope="row">ASSD ↓</th><td>3.15</td><td>3.12</td><td>−0.04 [−0.15, +0.07]</td></tr>
+</tbody></table></div>
+<p>表中差值用未舍入的分数计算。HD95 的区间全部低于零，Dice 和 ASSD 的区间都包含零。由此可见，边界上偏差较大的部分有所改善，区域整体是否更吻合、平均距离是否更短，证据就没有这样清楚。</p>
+<p class="handoff"><strong>本节课的结论</strong>　相对于三参数标定，学习模型在 31 次三腔心检查上的平均 HD95 缩短约 1.61 毫米。白圈只说明其中一处的位置变化，整片心肌的平均 Dice 没有显示出提高。</p>
 </section>
 
 <section id="post" class="phase">
-<p class="eyebrow">课后阅读 · 120–150 分钟</p>
-<h2>从一段轮廓到三十一行配对结果</h2>
-<p>前 120 分钟包括读原文、看图和动笔复核。最后一道选读题约需 30 分钟。Notebook 实验另计。</p>
+<p class="eyebrow">课后阅读 · 约 120–150 分钟，含原文选读</p>
+<h2>重合像素和边界距离各保留了什么信息</h2>
 
-<h3>先把两份面积账算完 <small>25 分钟</small></h3>
-<p>换成面积问题，数的东西就变了。参考在这一帧占 3,650 格。标定带盖住其中 2,493 格，另外多画 3,455 格；学习模型盖住 2,178 格，另外多画 2,725 格。减少多画的同时，漏画会怎样变？把这些数代回第一课的 Dice 公式，就能理解为什么圈出的一处明明靠近了，整帧 Dice 却从约 0.520 降到 0.509。</p>
-<p>在纸上列出两行，列名用「重合、多画、漏画」。把每一行的三格填好，再按第一课的方法算 Dice。若预测少画了一大块，为什么还不能确定分数是升是降？</p>
-<details><summary>核对第 138 帧</summary>
-<p>标定漏 1,157 格，预测共 5,948 格，Dice 约 0.5195。学习模型漏 1,472 格，预测共 4,903 格，手算 Dice 约 0.5093。多画少了 730 格，重合也少了 315 格。</p><p>为什么网页显示 0.5094？手算用 4,356 ÷ 8,553。和第一课一样，Notebook 和网页在分子、分母各加 1 作平滑，4,357 ÷ 8,554 ≈ 0.5094。</p></details>
-<p>读 <a href="https://arxiv.org/abs/2104.05642">Common Limitations of Image Processing Metrics</a> 的摘要，再从原文挑一幅分割反例。遮住分数试着排序。把它和课前的五格图相比，哪个指标遗漏了你在意的那种错误？</p>
+<h3>少画了一千多格之后</h3>
+<p>设备把第 138 帧的 3,650 个像素划为心肌。三参数标定选中了 5,948 格，其中 2,493 格落在设备心肌中。学习模型只选中 4,903 格，其中 2,178 格与设备重合。</p>
+<div class="table-wrap"><table>
+<caption>表 2　第 138 帧，单位为像素</caption>
+<thead><tr><th scope="col">预测</th><th scope="col">预测总数</th><th scope="col">重合</th><th scope="col">多画</th><th scope="col">漏画</th></tr></thead>
+<tbody>
+<tr><th scope="row">三参数标定</th><td>5,948</td><td>2,493</td><td>3,455</td><td>1,157</td></tr>
+<tr><th scope="row">学习模型</th><td>4,903</td><td>2,178</td><td>2,725</td><td>1,472</td></tr>
+</tbody></table></div>
+<p>两份预测相差 1,045 格。一方面，设备心肌以外的多画数减少了 3,455 − 2,725 = 730 格。另一方面，覆盖到的参考心肌也少了 2,493 − 2,178 = 315 格。白圈里贴近的那一点，补不回整幅图上损失的重合。</p>
+<div class="working">
+  <p><b>标定 Dice</b>　2 × 2,493 ÷ (5,948 + 3,650) ≈ 0.5195</p>
+  <p><b>学习模型 Dice</b>　2 × 2,178 ÷ (4,903 + 3,650) ≈ 0.5093</p>
+  <p><b>学习模型平滑后</b>　(4,356 + 1) ÷ (8,553 + 1) ≈ 0.5094</p>
+</div>
+<p>和第一课一样，Notebook 在分子、分母各加 1 作平滑。最后一位的差来自这个约定。两种算法都保留了同一个排序。</p>
+<p class="reading">论文选读 · 约 30 分钟　<a href="https://arxiv.org/abs/2104.05642">Common Limitations of Image Processing Metrics</a> 从不同分割错误得到相似分数的例子出发。结合表 2，重合计数里没有留下多画像素相隔多远的信息。</p>
 
-<h3 id="distances">沿两个方向走一遍边界 <small>30 分钟</small></h3>
-<p>设想沿预测外缘走一圈，每经过一个边界像素就记一笔：到最近的参考边界像素有几毫米？把这一串距离按小到大排好，取第 95 百分位附近的读数。它描述这一个方向上偏差较大部分的尺度。最孤立的几个远点有时不会反映在这个数里，真要找某一段突出在哪里，仍然需要看图。</p>
-<p>为什么还要从参考反向再走一圈？假如预测只画对了参考边界中的一小段，它已画出的点都可能贴着参考，但参考里被遗漏的一大段离预测还很远。课程程序各做一次最近距离计算，在两个第 95 百分位数中取较大值，得到 HD95；若分别取两个方向的平均距离，再将两个平均数等权合起来，得到这里的 ASSD。两者都要用图像文件中的行列间距，截图上放大两倍不应使毫米读数翻倍。</p>
-<p>对第 138 帧，标定与学习模型的 HD95 分别为 24.65 与 23.06 毫米，ASSD 分别约 4.27 与 3.75 毫米。白圈处从 2.61 变成零，整帧 HD95 只降约 1.59 毫米，因为后者还计入了其余边界和反向距离。想检验自己是否混用了尺度，可以把单位和对象写在数旁边：一个参考点的毫米数、一帧边界的毫米数、一帧区域的重合分。</p>
-<p>在 Notebook 中找到 <code>binary_erosion</code>。把心肌区域往里缩一层，再与原掩膜取不同的格子，就取得了它的边界。距离变换给每个格子填入到另一条边界的最近距离，<code>sampling=spacing</code> 负责把两个轴各自的格距换成毫米。只有在本条边界的位置上读取那些距离，后面的平均数和百分位数才是在量边界。若对整张图的所有格子取平均，大块背景也会参与，那已经是另一个量。</p>
-<p>纸上还可以做个极端例子：预测只剩一个小岛，正好落在参考长边的一处。由预测出发，大部分点离参考很近；由参考出发，远处许多点都找不到靠近的预测。若预测索性为空，最近距离连起点都没有。课堂代码明确处理空掩膜，一边为空时用图像对角线长度作惩罚。复算别人的表格，像素间距、边界提取方法以及空掩膜约定都值得一起记录。</p>
-<p>在一排等距格子上让参考边界点落在 0、1、2、3、4，预测只留 0、1。分别写出两个方向的最近距离。每格一毫米，按本课的定义计算 ASSD。若预测点数比参考少，直接拼接两串数字求平均会有什么不同？</p>
-<details><summary>核对双向平均</summary>
-<p>从预测出发是 [0, 0]，从参考出发是 [0, 0, 1, 2, 3]。两个方向的均值是 0 和 1.2 毫米，等权平均得 0.6 毫米。直接合并七个数会得到约 0.86 毫米，点更多的方向占了更高权重。</p></details>
+<h3 id="distances">从两条边界分别出发</h3>
+<p>程序先用 <code>binary_erosion</code> 把心肌掩膜向内缩一层。原掩膜中被去掉的格子就是边界，包括靠血池的内缘、外缘和两侧带端。接着对参考边界做距离变换，让整张图的每个位置存下到最近参考边界的毫米数。最后只读取预测边界上的数，得到从预测到参考的距离序列。</p>
+<p>这个方向容易发现多伸出去的青线。若模型只画对了参考的一小段，已经画出的点个个贴近参考，这份序列反而可能全是零。交换起点和终点，沿参考边界去找预测，就能量到遗漏的长段。</p>
+<p>设参考边界点位于一条直线的 0、1、2、3、4 毫米处，预测只剩 0、1 两点。沿两个方向分别求最近距离，得到两串长度不同的数。</p>
+<div class="working">
+  <p><b>预测到参考</b>　[0, 0]，均值 0 毫米</p>
+  <p><b>参考到预测</b>　[0, 0, 1, 2, 3]，均值 6 ÷ 5 = 1.2 毫米</p>
+  <p><b>双向平均距离 ASSD</b>　(0 + 1.2) ÷ 2 = 0.6 毫米</p>
+</div>
+<p>如果直接拼在一起取平均，会得到 6 ÷ 7 ≈ 0.86 毫米，点更多的方向占了更高权重。本课给两个方向相同的权重。计算 HD95 时，程序分别把两串距离排序，求各自的第 95 百分位，再取两者中较大的值。</p>
+<div class="table-wrap"><table>
+<caption>表 3　第 138 帧两个方向的距离，单位为毫米</caption>
+<thead><tr><th scope="col">方法和方向</th><th scope="col">均值</th><th scope="col">第 95 百分位</th></tr></thead>
+<tbody>
+<tr><th scope="row">标定，预测到参考</th><td>5.817</td><td>24.647</td></tr>
+<tr><th scope="row">标定，参考到预测</th><td>2.730</td><td>4.337</td></tr>
+<tr><th scope="row">学习，预测到参考</th><td>4.999</td><td>23.059</td></tr>
+<tr><th scope="row">学习，参考到预测</th><td>2.505</td><td>4.599</td></tr>
+</tbody></table></div>
+<p>标定的 ASSD 约为 (5.817 + 2.730) ÷ 2 ≈ 4.27 毫米。HD95 取 24.647 与 4.337 中较大的 24.647 毫米。学习模型的 HD95 同样取自预测到参考这一方向，约为 23.059 毫米。</p>
+<p>图 3 的白圈则从参考量到预测。这个点的距离从 2.61 降到零，同一方向的第 95 百分位却从 4.337 增到 4.599 毫米。拿一个画对的点解释整条边界，甚至会把变化方向说反。</p>
+<p>若有一张掩膜为空，另一张非空，就找不到可配对的边界。课堂代码用图像对角线的物理长度作为距离惩罚。两张都空时距离记零。边界提取方式、像素间距和空掩膜约定都会影响复算结果。</p>
 
-<h3>分清 HD95 的 95 和区间的 95% <small>30 分钟</small></h3>
-<p>我们选第 138 帧，是因为它同时出现了 Dice 下降和 HD95 改善。要看这种情况有多常见，打开 Notebook 的 A3C 表。每行是一次检查，先在检查内汇总各帧，再比较两个方法。数一数有多少行的 Dice 差和 HD95 差都小于零。</p>
-<details><summary>核对 31 行里的两项差值</summary><p>第 1 行 Dice 差约 +0.0215，HD95 差约 −3.24 毫米，两项都改善。第 3 行 Dice 差约 −0.0253，HD95 差约 +0.21 毫米，两项都变差。逐行看完，有 14 行像第 138 帧那样，两个差都小于零，重合变少，HD95 也变小。</p></details>
-<p>先把减法方向固定为学习模型减标定。对于 Dice，负值表示区域重合变少；对于 HD95，负值表示较大边界偏差缩小。这两个数同为负号，实际指向相反。三腔心 Dice 的检查配对区间从 −0.024 到 +0.002，平均值略低，区间仍包含零。HD95 的区间从 −2.49 到 −0.82 毫米，落在减少的一侧。ASSD 的差约 −0.04 毫米，区间从 −0.15 到 +0.07。较大偏差的减小在这批检查中比较清楚，平均边界距离的变化还难判断。</p>
-<p>HD95 的 95 指一帧内边界距离的第 95 百分位。把这个指标按检查汇总，再对 31 次检查取平均，得到学习模型的 19.23 毫米。表中 95% 区间来自反复重抽这 31 行配对结果。前者描述边界上偏差较大的位置，后者描述平均差随检查样本的变化。</p>
-<p>回到<a href="../lessons.html#l4-boot">检查重抽</a>。在一张纸上画出一行检查的两个方法，再画出整张表。第一个 95 要把哪些距离排序？第二个区间要按什么单位有放回地重抽？同一行的两个结果能否分开抽？用「毫米」和「重抽得到的平均差」分别给两幅图标轴。</p>
+<h3>观察 31 行里同时出现的变化</h3>
+<p>把减法方向固定为学习模型减标定。第 1 次检查的 Dice 差约 +0.0215，HD95 差约 −3.24 毫米，两项都改善。第 3 次检查分别为 −0.0253 和 +0.21 毫米，两项都变差。把每次检查按这两个符号归类，有四种组合。</p>
+<div class="table-wrap"><table>
+<caption>表 4　三腔心检查数，行看重合，列看边界</caption>
+<thead><tr><th scope="col">Dice 变化</th><th scope="col">HD95 降低</th><th scope="col">HD95 升高</th><th scope="col">合计</th></tr></thead>
+<tbody>
+<tr><th scope="row">提高</th><td>9</td><td>2</td><td>11</td></tr>
+<tr><th scope="row">降低</th><td>14</td><td>6</td><td>20</td></tr>
+<tr><th scope="row">合计</th><td>23</td><td>8</td><td>31</td></tr>
+</tbody></table></div>
+<p>有 14 次检查像课堂示例那样，Dice 和 HD95 同时下降。另有 9 次检查在距离缩短的同时提高了重合。符号能数出有多少次改善，每次改善的幅度仍要回到原始差值。</p>
+<p>HD95 的 95 是对一帧内的边界距离排序。先把各帧 HD95 在检查内汇总，再平均 31 次检查，学习模型得到 19.23 毫米。表 1 里另一个 95% 来自检查重抽。每轮有放回地抽 31 次检查，求平均差，重复一万轮后取第 2.5 和第 97.5 百分位。</p>
+<p class="reading">方法回顾　<a href="../lessons.html#l4-boot">检查重抽的算例</a>说明了为什么同一次检查的两个方法要一起抽。这里每次抽入的是一整行检查结果。</p>
 
-<h3>换切面，再换参考来源 <small>35 分钟</small></h3>
-<div class="experiment switches" id="cohort"><fieldset id="which-metric"><legend>队列指标</legend><div class="options"><button type="button" data-choice="0" aria-pressed="true">Dice ↑</button><button type="button" data-choice="1" aria-pressed="false">HD95 ↓</button><button type="button" data-choice="2" aria-pressed="false">ASSD ↓</button></div></fieldset><div class="readout" aria-live="polite"></div></div>
-<p>在队列表里选 Dice，每列都用学习模型减三参数标定。四腔心 24 次检查的平均差约 +0.018，二腔心 26 次约 −0.004，三腔心 31 次约 −0.011。三列都用设备参考。换成人工描线时，第一课里哪一个问题又出现了？</p>
-<details><summary>换回四腔心或人工描线，结论怎么变？</summary><p>同一套六例权重在 24 次四腔心设备检查上，学习模型 Dice 0.750，三参数标定 0.732。CAMUS 的官方 50 位测试患者使用人工参考；在四腔心，公开 nnU-Net 为 0.885，学习模型为 0.862。写结论时，把切面和参考来源留在句子里。</p></details>
-<p>最后回到研究起点。同一幅心超能画出不同的心肌带，要决定哪套方法适合某项任务，先写出你希望它模仿的参考、将来使用的切面和最在意的误差。若任务特别关心远离参考的一段边界，就报告 HD95 并保留局部叠图；若下游需要心肌区域整体吻合，也要报告 Dice。</p>
-<p>读<a href="../lessons.html#l4-conclusion">入门课的结论示例</a>。写一句只适用于 A3C 设备参考的话。再尝试把设备参考换成人工参考，指出这张表里还缺哪组同条件数据。最后对照第一课，说明为什么只报心室腔分数还回答不了心肌的问题。</p>
-<details><summary>选读 · 30 分钟，官方五折能回答相同预算的问题吗？</summary>
-<p>读下面的五折结果，把训练折、训练用量、留出折和参考来源列成两行。若要检验网络本身的差异，补画一个两组都只用六例的实验，再写下需要保存的五份名单。比较两个模型时，同一检查的留出折编号应当怎样对应？</p>
-<p>EchoXFlow 官方五折的 Task 3 在每个训练折只给本方法六次检查，完整训练折的 3D U-Net 则可用该折全部标注。心肌 Dice 分别为 0.679 和 0.684，配对差约 −0.005 [−0.017, 0.007]；腔室分别为 0.879 和 0.900。试给这组结果写一句只谈心肌的图注，再看看加上腔室后需不需要改写。</p>
-<p>读最后的五折比较时，再用第七课的办法数训练材料。每一折都有自己的训练和留出检查，本方法只从训练折取六次检查，另一方法使用该折全部标注。这个比较可以报告两种使用条件下各自达到什么成绩；若问题改成「相同标注量下换一个网络会怎样」，就需要重新配平预算。即使最后都在同一张表里报 Dice，研究问题仍由训练和评估的安排决定。</p>
-</details>
+<h3 id="cohort">新切面上的比较</h3>
+<p>下方可切换的三张示例图来自不同检查。固定一张图切换模型，左边始终是同一份设备描线。除了两种主要方法，还可以对照原始 nnU-Net、只标定宽度的版本、读取单帧的 2D U-Net 和读取五帧的 3D U-Net。图下的分数随方法切换，表格始终并列本课的两种方法。</p>
+<figure class="experiment" id="views"><div class="stage"><div><span>设备参考</span><img data-side="left" src="images/A3C-reference.png" alt="设备参考" width="256" height="256"></div><div><span>预测叠加参考</span><img data-side="right" src="images/A3C-continuous.png" alt="预测叠加参考" width="256" height="256"></div></div><fieldset id="which-view"><legend>切面</legend><div class="options"><button type="button" data-choice="A4C" aria-pressed="false">四腔心 A4C</button><button type="button" data-choice="A2C" aria-pressed="false">二腔心 A2C</button><button type="button" data-choice="A3C" aria-pressed="true">三腔心 A3C</button></div></fieldset><fieldset id="which-method"><legend>比较方法</legend><div class="options"><button type="button" data-choice="nnunet" aria-pressed="false">原始 nnU-Net</button><button type="button" data-choice="width" aria-pressed="false">只标宽度</button><button type="button" data-choice="continuous" aria-pressed="true">三参数标定</button><button type="button" data-choice="unet2d" aria-pressed="false">2D U-Net</button><button type="button" data-choice="unet3d" aria-pressed="false">3D U-Net</button><button type="button" data-choice="joint" aria-pressed="false">学习模型</button></div></fieldset><div class="readout" id="scores" aria-live="polite"><p></p></div><figcaption aria-live="polite">橙虚线是设备参考，青实线是模型预测。</figcaption></figure>
+<p>整批成绩按切面分别汇总。每一列内部，各方法都面对相同的设备参考。三列并排可以看到排序怎样变化，跨列还同时换了检查，不能把全部分差都归给探头角度。</p>
+<div class="table-wrap"><table>
+<caption>表 5　六例预算下各切面的平均心肌 Dice</caption>
+<thead><tr><th scope="col">方法</th><th scope="col">A4C · 24 次</th><th scope="col">A2C · 26 次</th><th scope="col">A3C · 31 次</th></tr></thead>
+<tbody>
+<tr><th scope="row">原始 nnU-Net</th><td>0.693</td><td>0.613</td><td>0.601</td></tr>
+<tr><th scope="row">只标宽度</th><td>0.721</td><td>0.635</td><td>0.649</td></tr>
+<tr><th scope="row">三参数标定</th><td>0.732</td><td>0.679</td><td>0.663</td></tr>
+<tr><th scope="row">2D U-Net</th><td>0.708</td><td>0.625</td><td>0.482</td></tr>
+<tr><th scope="row">3D U-Net</th><td>0.714</td><td>0.625</td><td>0.475</td></tr>
+<tr><th scope="row">学习模型</th><td>0.750</td><td>0.675</td><td>0.652</td></tr>
+</tbody></table></div>
+<div class="table-wrap"><table>
+<caption>表 6　同一批检查的平均距离，每格依次为 HD95 和 ASSD，单位为毫米</caption>
+<thead><tr><th scope="col">方法</th><th scope="col">A4C</th><th scope="col">A2C</th><th scope="col">A3C</th></tr></thead>
+<tbody>
+<tr><th scope="row">只标宽度</th><td>6.03，2.17</td><td>6.47，2.62</td><td>23.30，3.38</td></tr>
+<tr><th scope="row">三参数标定</th><td>5.35，2.03</td><td>5.88，2.35</td><td>20.84，3.15</td></tr>
+<tr><th scope="row">2D U-Net</th><td>6.49，2.22</td><td>9.87，3.17</td><td>28.90，5.87</td></tr>
+<tr><th scope="row">3D U-Net</th><td>6.35，2.07</td><td>8.81，2.78</td><td>26.91，5.79</td></tr>
+<tr><th scope="row">学习模型</th><td>4.73，1.69</td><td>6.25，2.26</td><td>19.23，3.12</td></tr>
+</tbody></table></div>
+<p>原始 nnU-Net 的队列存档只报告 Dice。对照表 5 的三参数标定和学习模型，两者的 Dice 差从四腔心的 +0.018 变成二腔心的 −0.004 和三腔心的 −0.011。表 6 里三腔心的 HD95 则仍是学习模型较低。四腔心上观察到的区域重合优势没有随模型一起保留下来。</p>
+
+<h3>换一套参考，再看训练预算</h3>
+<p>第一课谈过人工描线和设备追踪的区别。在 CAMUS 官方 50 位测试患者的四腔心人工参考上，公开 nnU-Net 的心肌 Dice 为 0.885，学习模型为 0.862。对照表 5 的第一列，模型的排序发生了变化。数据集和参考来源一起变了，单独估计描线规则的影响仍需要同帧的两套参考。</p>
+<p>EchoXFlow 官方五折的 Task 3 还提供了另一种比较。每一折，学习模型从训练折取六次检查，3D U-Net 使用该训练折全部标注。两者的心肌 Dice 分别为 0.679 和 0.684，配对差约 −0.005，区间 [−0.017, +0.007]。腔室 Dice 则分别为 0.879 和 0.900。</p>
+<p>这组结果同时改变了训练预算和方法。要隔离网络本身的影响，可以让两种方法在每一折使用同样六次训练检查，保存这五份名单，再按相同的留出折编号配对。这样就把第六课的对照和第七课的预算放进了同一个设计。</p>
+<p class="reading">结论写法　<a href="../lessons.html#l4-conclusion">入门课的结论示例</a>把训练条件、评估材料和指标放在一起。表 1 只使用三腔心设备参考，若要换成人工参考，还需要相应切面的人工心肌描线。</p>
 </section>
 
-<section id="practice">
-<p class="eyebrow">动手实验 · 时间另计</p>
-<h2>从第 138 帧查到 31 次检查</h2>
-<p>保留默认的 <code>view = "A3C"</code> 和 <code>compare = ("continuous", "joint")</code>。前者指定切面，后者依次是三参数标定和学习模型。先看第 138 帧叠图，再读 31 行配对表。每项依次列出标定、学习模型、后者减前者。选一行手算两次差，再与表后的 A3C 汇总比较。</p>
-<div class="downloads"><a class="primary" download href="labs/lesson-8.ipynb">下载 Notebook</a><a download href="labs/lesson-8.py">Python 源码</a><a download href="data/view-comparison.npz">三切面图像、掩膜与结果 <small>.npz</small></a></div><p>在 <a href="https://colab.research.google.com/">Colab</a> 上传 Notebook。从第一格开始运行，出现文件选择框时选齐本课的 .npz 文件。</p>
+<section id="practice" class="phase">
+<p class="eyebrow">动手实验 · 一个任务</p>
+<h2>给第 138 帧写一则有整批结果的图注</h2>
+<p>保留第 138 帧的并排图，配一则图注。先说明白圈处和整帧重合的变化，再用 31 次检查的结果说明哪一种边界误差减小了。</p>
+<div class="downloads"><a class="primary" download href="labs/lesson-8.ipynb">下载 Notebook</a><a download href="labs/lesson-8.py">Python 源码</a><a download href="data/view-comparison.npz">三切面图像、掩膜与结果 <small>.npz</small></a></div>
+<p>在 <a href="https://colab.research.google.com/">Colab</a> 用「文件 → 上传笔记本」打开 <code>lesson-8.ipynb</code>。从第一格开始运行，出现文件选择框时选 <code>view-comparison.npz</code>。本机使用 Jupyter 时，把数据和笔记本放在同一目录。</p>
+<ol class="steps">
+<li><strong>定位白圈。</strong> 保留 <code>view = "A3C"</code> 和 <code>compare = ("continuous", "joint")</code>。程序画出第 240 行、第 99 列的白圈，打印两个最近边界点。</li>
+<li><strong>核对整帧。</strong> 程序从掩膜重新计算重合、多画、漏画和三项指标。用两幅图下的计数解释为何白圈处距离归零，整帧 Dice 仍降低。</li>
+<li><strong>给图注补上队列结果。</strong> 读 31 行配对结果和最后的 A3C 汇总。按学习模型减标定的顺序，写下 Dice 与 HD95 的平均差和区间，保留距离单位。</li>
+</ol>
 </section>
 
-<section id="report" class="phase">
-<p class="eyebrow">结课汇报 · 10 分钟</p>
-<h2>结课汇报，哪一种误差确实减小了？</h2>
-<p>用一张局部图和一张 31 次检查的汇总表回答第一课的问题。先指出哪段外缘贴得更近，再说这批检查支持哪一种改善。</p>
-<details><summary>怎样把白圈、整帧和整批检查连起来？</summary>
-<p>白圈处的距离从 2.61 毫米降到零。整帧少重合了 315 格。31 次检查的平均 HD95 降低约 1.61 毫米，Dice 差的区间跨过零。哪一句能从图上看到，哪一句需要逐检查的结果？</p>
-</details>
-<form id="weekly-update" autocomplete="off">
-<div class="report-row">
-  <label for="update-question">研究问题</label>
-  <small>1 分钟</small>
-  <p id="hint-question">回看第一课，项目要模仿谁的描线？最在意哪项误差？</p>
-  <textarea id="update-question" name="question" rows="2" aria-describedby="hint-question"></textarea>
+<section id="summary" class="phase">
+<p class="eyebrow">本课小结</p>
+<h2>三腔心上，较大的边界偏差减小了</h2>
+<p>用六次四腔心检查适配后，在 31 次三腔心检查上与设备参考比较，学习模型比三参数标定的平均 HD95 低 1.61 毫米，配对区间为 [−2.49, −0.82] 毫米。心肌 Dice 平均低 0.011，区间包含零。若关心整片心肌的重合，现有结果还没有显示出学习模型的优势。</p>
+<p>第一课的一条室壁让我们看见，血池对齐以后，心肌外缘仍可能偏开。第八课又把这件事推进了一步。即使同样评价心肌，也要区分一处边界、整片区域和一批新检查，才能说清一种画法好在哪里。</p>
+<div id="report">
+<h3>结课口头汇报 <small>5–7 分钟</small></h3>
+<ol class="report-list">
+  <li><strong>收获</strong>　结合第 138 帧，说明哪一种误差减小了，哪一种没有显示改善。</li>
+  <li><strong>困难</strong>　讲讲最难解释的一段边界，或两个指标给出不同排序的地方。</li>
+  <li><strong>尝试</strong>　说说你怎样用距离、像素数和配对结果核查解释，还有哪些疑点。</li>
+  <li><strong>展望</strong>　提出下一步最想验证的比较，说明需要补哪种参考或固定哪一项训练条件。</li>
+</ol>
 </div>
-<div class="report-row">
-  <label for="update-method">我做了什么</label>
-  <small>2 分钟</small>
-  <p id="hint-method">在哪个切面适配？冻结了什么？在哪些检查上比较哪两种方法？</p>
-  <textarea id="update-method" name="method" rows="2" aria-describedby="hint-method"></textarea>
-</div>
-<div class="report-row">
-  <label for="update-evidence">我看到了什么</label>
-  <small>2 分钟</small>
-  <p id="hint-evidence">用一帧图和一张队列表，报告两个指标的方向、单位和区间。</p>
-  <textarea id="update-evidence" name="evidence" rows="2" aria-describedby="hint-evidence"></textarea>
-</div>
-<div class="report-row">
-  <label for="update-problem">我遇到的问题</label>
-  <small>2 分钟</small>
-  <p id="hint-problem">为什么看白圈和看整条心肌带会有不同判断？</p>
-  <textarea id="update-problem" name="problem" rows="2" aria-describedby="hint-problem"></textarea>
-</div>
-<div class="report-row">
-  <label for="update-attempt">我的解释和尝试</label>
-  <small>2 分钟</small>
-  <p id="hint-attempt">你怎样核对距离、重合格数和逐检查配对？还存在哪些解释？</p>
-  <textarea id="update-attempt" name="attempt" rows="2" aria-describedby="hint-attempt"></textarea>
-</div>
-<div class="report-row">
-  <label for="update-next">下一步和想讨论的问题</label>
-  <small>1 分钟</small>
-  <p id="hint-next">哪项结果可以写进摘要？若想推广到人工描线，还缺哪个对照？</p>
-  <textarea id="update-next" name="next" rows="2" aria-describedby="hint-next"></textarea>
-</div>
-
-<div class="report-actions">
-  <button type="button" id="export-update">下载汇报提纲（.txt）</button>
-  <span class="saved" role="status">草稿保存在当前浏览器，换设备前请下载。</span>
-</div>
-</form>
 </section>
 <p class="source"><a href="sources.html">图像、模型与数据来源</a></p>
 <footer><a href="lesson-7.html">← 上一课</a><a href="index.html">回到课程目录 →</a></footer>
 </main>
 </div>
-<script src="lesson.js"></script><script src="experiments-data.js"></script><script src="experiments.js?v=2"></script>
-<script src="study.js?v=2"></script>
-</body></html>
+<script src="experiments-data.js"></script>
+<script src="experiments.js?v=3"></script>
+<script src="textbook.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+main p, main li, main dd, main figcaption { overflow-wrap: anywhere; }
+.plate {
+  margin-block: 22px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #fffefa;
+}
+.plate figcaption { padding: 10px 14px; font-weight: 500; }
+.plate .stage > div { display: flex; justify-content: center; }
+.plate .stage span { z-index: 1; }
+.plate .stage img { max-width: 342px; }
+.agenda, .reading { color: var(--muted); font-size: 15px; }
+.reading { border-left: 2px solid #9bbfb8; padding-left: 14px; margin: 14px 0 24px; }
+.references dd { margin-bottom: 16px; }
+.working { margin: 18px 0; background: var(--pale); padding: 10px 18px; border-radius: 5px; }
+.working p { margin: .3em 0; font-variant-numeric: tabular-nums; }
+.working p:nth-child(4n + 3):not(:last-child) { margin-top: 14px; }
+td, thead th:not(:first-child) { text-align: right; }
+.steps, .report-list { padding-left: 1.5em; }
+.steps li, .report-list li { margin: .7em 0; }
+li::marker { color: var(--teal); font-weight: 600; }
+#report { border-top: 1px solid var(--line); margin-top: 1.5em; }
+#report h3 { margin-top: 1.2em; }
+#report small { color: var(--muted); font-size: .8em; font-weight: 400; white-space: nowrap; }
+
+.table-wrap { overflow-x: auto; margin: 16px 0; }
+.table-wrap table { margin: 0; }
+main table { font-size: 15px; line-height: 1.6; }
+main th, main td { vertical-align: top; }
+main h3 small { font-size: .78em; }
+main .stage img { height: auto; }
+#scores { padding: 0 16px; overflow: auto; }
+#scores table { margin: 10px 0 16px; }
+#scores p { font-size: 14px; }
+@media(max-width: 650px) {
+  .plate figcaption { padding: 9px; font-size: 13px; }
+  .working { padding: 10px; }
+  main table { font-size: 13px; }
+  #scores { padding: 0 8px; }
+  main th, main td { padding: 6px 4px; }
+  main .table-wrap td { overflow-wrap: normal; }
+}
+@media print {
+  figure, table, .working { break-inside: avoid; print-color-adjust: exact; }
+  .downloads { display: none; }
+}

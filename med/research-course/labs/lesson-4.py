@@ -1,17 +1,11 @@
 # %% [markdown]
-# # 第 4 课　让解码器决定哪里该厚、哪里该收住
+# # 第 4 课　怎样只把心尖那一段画厚一点？
 #
-# 课前问题：如果只想把心尖一小段的外缘向外推，保持两侧壁和瓣口原样，上一课的三个数能指定这个位置吗？
+# 先用已有权重重现第 38 帧上的两种预测，再从头训练同结构的解码器。在三次留出检查中，选出 Dice 变化最小的一例，用像素变化图解释它的得分。
 #
-# 从课页下载 cases.npz、features.npz、decoder-weights.npz。在本机，把数据和笔记本放在同一目录。在 Colab 打开笔记本，出现文件选择框时选齐这些数据文件。
+# 从课页下载 `cases.npz`、`features.npz` 和 `decoder-weights.npz`。本机运行时与笔记本放在同一目录。在 Colab 可以选择 GPU，出现文件选择框时选齐三个数据文件。
 #
-# 课前阅读：[DINOv2 论文图 1](https://arxiv.org/pdf/2304.07193#page=2)。DINOv2 看当前帧，提供外观特征；冻结的 ConvLSTM 看截至当前帧的一段视频，给出已有的腔室和心肌预测。试着在图上圈出一段想单独调整的壁。
-
-# %% [markdown]
-# 写下只想移动心尖一段时，上一课受什么限制。先重放论文权重，然后在 Colab 的 GPU 运行时给新解码器做短训。
-
-# %%
-我的解释 = ""
+# [DINOv2 图 1](https://arxiv.org/pdf/2304.07193#page=2)用颜色展示图块特征。这里的特征来自当前帧，另有冻结的 ConvLSTM 在五帧上得到的腔室和心肌预测。
 
 # %%
 from pathlib import Path
@@ -48,7 +42,9 @@ def overlay(ax, image, prediction=None, reference=None):
 cases = load_course_file("cases")
 
 # %% [markdown]
-# 以下是论文解码器的可执行定义。阅读从 state() 的 mu、native_width、gate 三行开始。
+# ## 从特征得到局部几何
+#
+# `state` 返回的 `mu` 描述位置，`sigma` 控制边界过渡，`native_width` 给出局部宽度，`gate` 参与决定在哪里收笔。后面的 `observe` 按指定的规则把这些数转成预测。
 
 # %%
 """A shared uncertain distance field observed through a specified physical wall interval."""
@@ -115,7 +111,7 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 cache = load_course_file("features")
 weights = load_course_file("decoder-weights")
 idx = cache["index"]
-# 行号对齐同一帧的图像、五帧观测和毫米距离；网络输入里没有参考描线。
+# 行号对齐同一帧的图像、五帧观测和毫米距离。网络输入里没有参考描线。
 def inputs(rows):
     def tensor(a): return torch.as_tensor(a, device=device)
     return (tensor(cases["image"][idx[rows], None]), tensor(cache["priors"][rows]),
@@ -126,7 +122,9 @@ paper.eval()
 print(device, "· 当前帧外观网格", cache["tokens"].shape[1:], "· 时间路径示例", cache["route"][0])
 
 # %% [markdown]
-# 同一张图分别按人工协议和设备协议读出。中间一格按各处的局部宽度画。右格换成全圈共用的设备宽度，同时应用设备的偏移和开口偏置。这一帧只有设备参考，叠在右格。
+# ## 用已经训练好的解码器画第 38 帧
+#
+# `paper` 只计算一次共享状态。左图核对腔室，中图按人工规则使用局部宽度，右图按设备规则使用公共宽度、偏移和开口偏置。这里有设备参考，缺少这帧的人工参考。
 
 # %%
 example = int(np.flatnonzero(cases["exam"][idx] == "exam_2721f1a8ff5e5c90")[0])
@@ -144,6 +142,10 @@ i = idx[example]
 print("对应的五帧", cache["route"][example])
 print("特征行", example, "→ 病例行", i, "→ 帧号", cases["frame"][i])
 print(f"设备画法的公共宽度 {float(paper.protocol[1].clamp(-2,4).exp().detach()):.2f} mm")
+for row in (80, 135):
+    for name, mask in (("人工规则预测", manual[0]), ("设备规则预测", machine[0])):
+        columns = np.flatnonzero(mask[row, 128:].cpu().numpy() > 0) + 128
+        print(f"{name}　第 {row} 行右侧心肌所在列", columns)
 fig, axs = plt.subplots(1, 3, figsize=(10, 3.5))
 overlay(axs[0], cases["image"][i], state[0][0].cpu().numpy() <= 0, cases["cavity"][i])
 overlay(axs[1], cases["image"][i], manual[0].cpu().numpy() > 0)
@@ -153,10 +155,12 @@ plt.tight_layout()
 plt.show()
 
 # %% [markdown]
-# 现在从头训练同结构解码器。本课每个训练检查取一帧，同时监督心室腔和壁。上面用过的论文权重只用于重放。
+# ## 在同一个新模型上比较训练前后
+#
+# 另建的 `net` 从头训练 16 步。每步抽取一张 CAMUS 和一张 EchoXFlow 图，分别监督心室腔和心肌。训练前后用同一套设备规则画同三帧。变化图的青绿色表示新增，粉色表示移出。
 
 # %%
-# 修改 steps 可看同一训练过程中轮廓怎么移动。每步取一张 CAMUS 和一张 EchoXFlow。
+# 每步取一张 CAMUS 和一张 EchoXFlow，训练前后都在相同的留出帧评分。
 steps = 16
 torch.manual_seed(42)
 rng = np.random.default_rng(42)
@@ -220,4 +224,4 @@ for row, before, after, score0, score1 in zip(test, before_masks, after_masks, b
     print(f"移出 {removed.sum()} 格，其中 {np.sum(removed & ~reference)} 格在设备参考外")
 
 # %% [markdown]
-# 在第 38 帧上指出两种画法的外缘从哪里分开。从三行输出中找出 Dice 变化最小的一例。在这例的第三幅图挑一小段，看青色新增或粉色移出的像素落在哪里，再回到前两幅图核对它和橙色参考的关系。
+# 课堂运行中 be94 的 Dice 增加约 0.0038，变化最小。移出的 364 格里，286 格原先多画，78 格原本正确。新增的 4 格全在参考外。多画净减少 282 格，漏画增加 78 格。图旁的计数来自本次运行，计算环境不同可能使少量边缘像素的归属变化。

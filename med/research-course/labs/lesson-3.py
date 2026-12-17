@@ -1,17 +1,11 @@
 # %% [markdown]
-# # 第 3 课　冻结模型，只改三个数
+# # 第 3 课　沿自动内缘重画，心肌会更准吗？
 #
-# 课前问题：若内缘已经对齐，心肌带却整体偏厚，你先改偏移、宽度还是开口？
+# 比较 5c90 与 be94 的三幅预测。每次用三参数结果分别减原模型和只调宽度的分数，结合一段具体室壁来解释差值。
 #
-# 从课页下载 cases.npz。在本机，把数据和笔记本放在同一目录。在 Colab 打开笔记本，出现文件选择框时选齐这些数据文件。
+# 从课页下载 `cases.npz`。本机运行时与笔记本放在同一目录。在 Colab 出现文件选择框时选这个文件。
 #
-# 课前阅读：[nnU-Net 项目介绍](https://github.com/MIC-DKFZ/nnUNet#nnunet)。如果训练好的模型只交给你一张标签图，你可以从哪里量出带宽？
-
-# %% [markdown]
-# 把课前选择写下来，同时预测改动这个参数会移动哪条边。
-
-# %%
-我的参数 = ""
+# [nnU-Net 项目介绍](https://github.com/MIC-DKFZ/nnUNet#nnunet)说明了模型怎样配置分割流程。练习从已经保存的标签图开始，腔室提供距离，心房和心肌提供收笔线索。
 
 # %%
 from pathlib import Path
@@ -62,7 +56,9 @@ def render(d, g, offset, width, bias):
     return (expit(offset + width - d) - expit(offset - d)) * expit(g + bias)
 
 # %% [markdown]
-# 下格先锁定六次检查，再最小化软 Dice 损失。距离和瓣口提示都从自动标签计算。
+# ## 从六次检查拟合三个数
+#
+# 每次检查贡献五帧。从自动标签得到的距离 d 和瓣口提示 g 保持不变。让偏移、宽度和开口偏置一起变化，寻找平均软 Dice 损失较小的组合。
 
 # %%
 from scipy.optimize import minimize
@@ -70,7 +66,7 @@ import torch
 torch.set_num_threads(2)
 
 def fit_protocol(items):
-    # 裁去远离内膜的像素以加速拟合；分母中的参考面积取自整帧。
+    # 裁去远离内膜的像素以加速拟合。分母中的参考面积取自整帧。
     samples = []
     for d, g, y in items:
         near = (d > -18) & (d < 45)
@@ -100,7 +96,9 @@ params = fit_protocol([(*fields[i], cases["wall"][i]) for i in train])
 print("偏移 mm、带宽 mm、开口偏置", params.round(3))
 
 # %% [markdown]
-# 带宽基线从 2 到 14 mm 中选择；六次检查各贡献五帧。等参数锁定，再打开三次独立课堂检查。
+# ## 在另外三次检查上比较三种画法
+#
+# 只调宽度的画法用同一批三十帧选出平均 Dice 最高的宽度。三种预测从左到右依次是原模型、只调宽度、三个参数。最后两列都是用三参数得分减去同一行的另一个分数。
 
 # %%
 widths = np.arange(2, 15, 2)
@@ -108,6 +106,8 @@ def width_mask(i, width):
     d, g = fields[i]
     return (d > 0) & (d <= width) & (g >= 0)
 scores = [np.mean([dice(width_mask(i, w), cases["wall"][i]) for i in train]) for w in widths]
+for width, score in zip(widths, scores):
+    print(f"{width:2} mm   训练帧平均 Dice {score:.4f}")
 chosen = widths[np.argmax(scores)]
 print("训练检查选出的宽度", chosen, "mm")
 print("拟合用的检查", sorted({str(e)[-4:] for e in cases["exam"][train]}))
@@ -121,6 +121,10 @@ for i in held:
     fig, axs = plt.subplots(1, 3, figsize=(9, 3.4))
     fig.suptitle(f"{str(cases['exam'][i])[-4:]} · frame {cases['frame'][i]}")
     predictions = [cases["label"][i] == 2, width_mask(i, chosen), render(*fields[i], *params) > .5]
+    if str(cases["exam"][i]).endswith("5c90"):
+        for name, mask in zip(["原模型", "只调宽度", "三个参数", "设备参考"], predictions + [cases["wall"][i]]):
+            columns = np.flatnonzero(mask[80, 128:]) + 128
+            print(f"{name}　第 80 行右侧心肌所在列", columns)
     for ax, mask, name in zip(axs, predictions, ["Frozen", "Width fit", "Three parameters"]):
         overlay(ax, cases["image"][i], mask, cases["wall"][i])
         ax.set_title(name)
@@ -128,4 +132,4 @@ for i in held:
     plt.show()
 
 # %% [markdown]
-# 选 5c90，解释最后两列为什么一正一负。再找一例排序不同的检查，圈出你最想单独调整的一段壁。
+# 5c90 的三参数结果比只调宽度高约 0.0457，比原模型低约 0.0231。第 80 行右侧，它把宽度组的心肌带从 150–166 列移到了 152–168 列，仍然比设备早 7 格结束。be94 的排序变了，三参数比只调宽度低约 0.0391，比原模型高约 0.0429。

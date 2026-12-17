@@ -1,17 +1,14 @@
 # %% [markdown]
 # # 第 7 课　标三次检查，能省下一半标注吗？
 #
-# [课前阅读](https://scikit-learn.org/stable/modules/cross_validation.html#group-k-fold)。读 scikit-learn 的 Group K-fold 三受试者例子。找出编号 1 的样本在哪一次划分里一起进入测试。把 subject 换成检查，把 sample 换成视频帧。
-#
-# 只能标三十帧，你会从一次检查取三十帧，还是从六次检查各取五帧？你想让模型学会哪种变化？
+# 在十三种训练组合上拟合三个参数。结合完整实验，给三例模型做一张比较表，写明换哪种六例模型时可以少标十五帧。
 #
 # 从课页下载 cases.npz、paired-results.npz。在本机，把数据和笔记本放在同一目录。在 Colab 打开笔记本，出现文件选择框时选齐这些数据文件。
 
 # %% [markdown]
-# 写下同样三十帧要分给几次检查，以及你的理由。
-
-# %%
-我选择的检查数 = 0
+# ## 准备三参数标定
+#
+# 沿用第三课的距离计算和拟合函数。偏移和宽度以毫米计，第三个数调节瓣口处的保留程度。
 
 # %%
 from pathlib import Path
@@ -38,13 +35,6 @@ def load_course_file(name):
 def dice(a, b):
     return (2 * (a & b).sum() + 1) / (a.sum() + b.sum() + 1)
 
-def overlay(ax, image, prediction=None, reference=None):
-    ax.imshow(image, cmap="gray", vmin=0, vmax=255)
-    for mask, color, style in ((reference, "#ffba70", "--"), (prediction, "#43decc", "-")):
-        if mask is not None and mask.any() and not mask.all():
-            ax.contour(mask, levels=[0.5], colors=[color], linewidths=1.2, linestyles=[style])
-    ax.set_axis_off()
-
 cases = load_course_file("cases")
 
 # %%
@@ -67,7 +57,7 @@ import torch
 torch.set_num_threads(2)
 
 def fit_protocol(items):
-    # 裁去远离内膜的像素以加速拟合；分母中的参考面积取自整帧。
+    # 裁去远离内膜的像素以加速拟合，分母中的参考面积取自整帧。
     samples = []
     for d, g, y in items:
         near = (d > -18) & (d < 45)
@@ -107,7 +97,9 @@ def paper_comparison(left, right, budget, other_budget=None):
     return differences
 
 # %% [markdown]
-# 按论文设计逐一取训练子集，把六次检查档的同一套标定只拟合一次。最后一列是课堂三次独立检查各一帧的结果。
+# ## 按检查号选取训练帧
+#
+# 每个编号取五帧。六种单例、六种三例组合和一个全集共需十三次拟合。各行末尾都用相同三次留出检查各一帧评分。
 
 # %%
 train = np.flatnonzero(cases["split"]=="pilot")
@@ -129,14 +121,16 @@ for b, budget in enumerate(archive["budgets"]):
         # 上一课的 24 例结果已缓存。这里核查自己在训练检查上得到的参数。
         saved = archive["parameters"][b,group]
         if not np.allclose(subsets[members][0],saved,atol=.05):
-            print("与论文参数不同：",members,saved.round(3))
+            print("与论文参数不同　",members,saved.round(3))
 assert len(subsets)==13
 for budget in (1, 3, 6):
     scores = [score for members, (_, score) in subsets.items() if len(members) == budget]
     print(f"{budget} 例训练，{len(scores)} 种组合，课堂三帧平均 Dice 范围 {min(scores):.4f} 至 {max(scores):.4f}")
 
 # %% [markdown]
-# 画论文的预算曲线。每条线各点均按相同的 24 次评估检查计算，阴影是按检查重抽样的区间。
+# ## 完整实验的学习曲线
+#
+# 各条线都在同一批 24 次四腔心检查上评分。阴影是各方法自身的区间，下一格直接对逐检查差值计算区间。
 
 # %%
 fig, ax = plt.subplots(figsize=(6,3.5))
@@ -154,16 +148,18 @@ plt.show()
 
 # %%
 for b in [1,3,6]:
-    print("完整模型 减 三参数标定；训练检查", b)
+    print("完整模型 减 三参数标定，训练检查", b)
     paper_comparison("joint","continuous",b)
 print("完整实验，24 次留出检查的平均 Dice")
 for name, k in [("joint", 3), ("joint", 6), ("continuous", 6), ("budget_direct", 6), ("no_virtual", 6)]:
     pos = list(archive["budgets"]).index(k)
     print(f"{k} 例 {name}　{archive[name][pos].mean():.5f}")
-print("三例完整模型 减 六例早期直接输出")
-paper_comparison("joint","budget_direct",3,6)
-print("三例完整模型 减 六例同架构无合成")
-paper_comparison("joint","no_virtual",3,6)
+
+print("三例完整模型减各个六例模型")
+for name in ["budget_direct", "no_virtual", "joint"]:
+    print("六例对照", name)
+    d = paper_comparison("joint",name,3,6)
+    print("24 次检查中差为正的次数", (d.mean(axis=0)>0).sum())
 
 # %% [markdown]
-# 从十三次拟合里挑两个单例，比较三帧平均分。换到完整实验，固定三例完整模型，说清两次换了谁和它比较。
+# 把最后三组结果排成一张表。六例对照依次是早期直接输出、去掉合成监督的同架构模型和完整模型。表注写明减少的检查数和帧数。
