@@ -17,8 +17,28 @@
   padding:45px 0 15px;
 }
 
+.hero .research-question {
+  margin: 14px 0 12px;
+  color: var(--teal);
+  font-size: clamp(19px, 2.2vw, 25px);
+  line-height: 1.45;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
 .hero .lead {
-  max-width:36em;
+  margin: 0 0 12px;
+  max-width: 42em;
+  font-size: clamp(16px, 1.55vw, 18px);
+  line-height: 1.75;
+}
+
+:lang(zh) .hero h1 {
+  font-size: clamp(26px, 3.7vw, 46px);
+}
+
+@media (max-width: 740px) {
+  :lang(zh) .hero h1 { font-size: clamp(24px, 7vw, 36px); }
 }
 
 .hero h1 {

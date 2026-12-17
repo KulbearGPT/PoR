@@ -40,8 +40,8 @@
           <span class="item-number" aria-hidden="true">01</span>
           <div class="item-copy">
             <span class="item-label">科研第 1 课</span>
-            <h3>心室腔找准了，心肌呢？</h3>
-            <p>在第 38 帧上比较自动轮廓和参考描线，看看腔室和心肌的重合程度为什么不同。</p>
+            <h3>基线模型与误差分析</h3>
+            <p>为什么心室腔找准了，心肌却画不准？</p>
           </div>
           <span class="item-arrow" aria-hidden="true">↗</span>
         </a>
@@ -49,8 +49,8 @@
           <span class="item-number" aria-hidden="true">02</span>
           <div class="item-copy">
             <span class="item-label">科研第 2 课</span>
-            <h3>知道内缘，能画出设备的心肌带吗？</h3>
-            <p>沿设备描出的内缘量壁厚，把第 3 帧的平均宽度用在第 38 帧，比较重建的外缘与设备描线。</p>
+            <h3>几何假设与可行性验证</h3>
+            <p>如果已经知道内缘，能不能直接向外画出心肌？</p>
           </div>
           <span class="item-arrow" aria-hidden="true">↗</span>
         </a>
@@ -58,8 +58,8 @@
           <span class="item-number" aria-hidden="true">03</span>
           <div class="item-copy">
             <span class="item-label">科研第 3 课</span>
-            <h3>沿自动内缘重画，心肌会更准吗？</h3>
-            <p>固定分割模型，用六次检查确定偏移、宽度和收笔条件，再看同一套参数在不同检查上的表现。</p>
+            <h3>参数标定与基线改进</h3>
+            <p>如果内缘也由模型预测，我们还能这样做吗？</p>
           </div>
           <span class="item-arrow" aria-hidden="true">↗</span>
         </a>
@@ -67,8 +67,8 @@
           <span class="item-number" aria-hidden="true">04</span>
           <div class="item-copy">
             <span class="item-label">科研第 4 课</span>
-            <h3>怎样只把心尖那一段画厚一点？</h3>
-            <p>让解码器在同一帧上按两套规则画出心肌带，观察训练前后心尖和侧壁的轮廓变化。</p>
+            <h3>模型设计与结构化预测</h3>
+            <p>固定宽度解决不了局部差异，能不能让模型自己学习？</p>
           </div>
           <span class="item-arrow" aria-hidden="true">↗</span>
         </a>
@@ -76,8 +76,8 @@
           <span class="item-number" aria-hidden="true">05</span>
           <div class="item-copy">
             <span class="item-label">科研第 5 课</span>
-            <h3>只有腔室描线，怎么教模型画心肌？</h3>
-            <p>遮住人工外缘，从同一条内膜生成两种训练带，再看额外监督对留出检查的影响。</p>
+            <h3>弱监督与合成标注</h3>
+            <p>只有心室腔描线的数据，能不能也用来训练心肌分割模型？</p>
           </div>
           <span class="item-arrow" aria-hidden="true">↗</span>
         </a>
@@ -85,8 +85,8 @@
           <span class="item-number" aria-hidden="true">06</span>
           <div class="item-copy">
             <span class="item-label">科研第 6 课</span>
-            <h3>这点提升，究竟来自哪一步？</h3>
-            <p>用四个训练条件拆开输出画法和额外监督，在同一帧、同一批检查上比较。</p>
+            <h3>消融实验与全因子设计</h3>
+            <p>模型的提升究竟来自结构设计，还是额外的监督？</p>
           </div>
           <span class="item-arrow" aria-hidden="true">↗</span>
         </a>
@@ -94,8 +94,8 @@
           <span class="item-number" aria-hidden="true">07</span>
           <div class="item-copy">
             <span class="item-label">科研第 7 课</span>
-            <h3>标三次检查，能省下一半标注吗？</h3>
-            <p>从五帧和一次检查的区别出发，比较不同标注预算下两种方法的表现。</p>
+            <h3>标注预算与学习曲线</h3>
+            <p>我们需要多少标注，新方法才能体现出优势？</p>
           </div>
           <span class="item-arrow" aria-hidden="true">↗</span>
         </a>
@@ -103,8 +103,8 @@
           <span class="item-number" aria-hidden="true">08</span>
           <div class="item-copy">
             <span class="item-label">科研第 8 课</span>
-            <h3>换到三腔心，哪条轮廓画得更好？</h3>
-            <p>对同一帧分别量区域重合和边界距离，再用三十一例三腔心检查检验读图判断。</p>
+            <h3>跨切面泛化与边界评价</h3>
+            <p>换一个训练时没有见过的心脏切面，方法还有效吗？</p>
           </div>
           <span class="item-arrow" aria-hidden="true">↗</span>
         </a>

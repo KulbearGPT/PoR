@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
-<title>这点提升，究竟来自哪一步？ · MED 科研课程</title>
-<link rel="stylesheet" href="../next-steps/lesson.css"><link rel="stylesheet" href="research.css"><link rel="stylesheet" href="experiments.css">
+<title>消融实验与全因子设计 · MED 科研课程</title>
+<link rel="stylesheet" href="../next-steps/lesson.css"><link rel="stylesheet" href="research.css?v=2"><link rel="stylesheet" href="experiments.css">
 <link rel="stylesheet" href="study.css?v=2">
 <link rel="stylesheet" href="textbook.css?v=1">
 </head>
@@ -11,16 +11,18 @@
 <a class="skip" href="#main">跳到正文</a>
 <header class="top"><a href="../index.html">MED / 心超分割</a><nav><a href="index.html">科研课程</a><a href="#class">课堂重点</a></nav></header>
 <div class="layout">
-<aside><nav aria-label="科研课程"><b>科研课程</b><a href="lesson-1.html"><span>01</span>读两套参考描线</a>
-<a href="lesson-2.html"><span>02</span>从内膜量出一条带</a>
-<a href="lesson-3.html"><span>03</span>在六次检查上标定</a>
-<a href="lesson-4.html"><span>04</span>从图像学习局部几何</a>
-<a href="lesson-5.html"><span>05</span>从腔室描线借监督</a>
-<a href="lesson-6.html" aria-current="page"><span>06</span>分开比较两种改动</a>
-<a href="lesson-7.html"><span>07</span>数清标注预算</a>
-<a href="lesson-8.html"><span>08</span>换切面，看边界</a></nav></aside>
+<aside><nav aria-label="科研课程"><b>科研课程</b><a href="lesson-1.html"><span>01</span>误差分析</a>
+<a href="lesson-2.html"><span>02</span>几何假设</a>
+<a href="lesson-3.html"><span>03</span>参数标定</a>
+<a href="lesson-4.html"><span>04</span>结构化预测</a>
+<a href="lesson-5.html"><span>05</span>弱监督</a>
+<a href="lesson-6.html" aria-current="page"><span>06</span>消融实验</a>
+<a href="lesson-7.html"><span>07</span>标注预算</a>
+<a href="lesson-8.html"><span>08</span>跨切面泛化</a></nav></aside>
 <main id="main" data-lesson="6">
-<header class="hero"><p class="eyebrow">科研课程 · 第 6 课</p><h1>这点提升，究竟来自哪一步？</h1><p class="lead">在六次检查上训练，把直接输出心肌改成沿内缘画带，平均 Dice 提高了 0.0060。两种模型都加上固定宽度的训练带后，同一项改动却让平均分降低了 0.0046。</p></header>
+<header class="hero"><p class="eyebrow">科研课程 · 第 6 课</p><h1>消融实验与全因子设计</h1>
+<p class="research-question">模型的提升究竟来自结构设计，还是额外的监督？</p>
+<p class="lead">前一课，我们利用只有腔室描线的数据生成了额外的训练目标。与此同时，模型本身的输出方式也发生了变化。现在我们需要把这两项改动分开，看看它们各自带来了什么影响。</p></header>
 <nav class="phases" aria-label="第 6 课学习安排">
   <a href="#read">课前阅读</a>
   <a href="#class">课堂重点</a>
@@ -190,7 +192,7 @@
 </div>
 </section>
 <p class="source"><a href="sources.html">图像、模型与数据来源</a></p>
-<footer><a href="lesson-5.html">← 上一课</a><a href="lesson-7.html">下一课 · 数清标注预算 →</a></footer>
+<footer><a href="lesson-5.html">← 上一课 · 弱监督</a><a href="lesson-7.html">下一课 · 标注预算 →</a></footer>
 </main>
 </div>
 <script src="textbook.js?v=1"></script>

@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
-<title>换到三腔心，哪条轮廓画得更好？ · MED 科研课程</title>
-<link rel="stylesheet" href="../next-steps/lesson.css"><link rel="stylesheet" href="research.css"><link rel="stylesheet" href="experiments.css">
+<title>跨切面泛化与边界评价 · MED 科研课程</title>
+<link rel="stylesheet" href="../next-steps/lesson.css"><link rel="stylesheet" href="research.css?v=2"><link rel="stylesheet" href="experiments.css">
 <link rel="stylesheet" href="study.css?v=2">
 <link rel="stylesheet" href="textbook.css?v=1">
 </head>
@@ -11,16 +11,18 @@
 <a class="skip" href="#main">跳到正文</a>
 <header class="top"><a href="../index.html">MED / 心超分割</a><nav><a href="index.html">科研课程</a><a href="#class">课堂重点</a></nav></header>
 <div class="layout">
-<aside><nav aria-label="科研课程"><b>科研课程</b><a href="lesson-1.html"><span>01</span>读两套参考描线</a>
-<a href="lesson-2.html"><span>02</span>从内膜量出一条带</a>
-<a href="lesson-3.html"><span>03</span>在六次检查上标定</a>
-<a href="lesson-4.html"><span>04</span>从图像学习局部几何</a>
-<a href="lesson-5.html"><span>05</span>从腔室描线借监督</a>
-<a href="lesson-6.html"><span>06</span>分开比较两种改动</a>
-<a href="lesson-7.html"><span>07</span>数清标注预算</a>
-<a href="lesson-8.html" aria-current="page"><span>08</span>换切面，看边界</a></nav></aside>
+<aside><nav aria-label="科研课程"><b>科研课程</b><a href="lesson-1.html"><span>01</span>误差分析</a>
+<a href="lesson-2.html"><span>02</span>几何假设</a>
+<a href="lesson-3.html"><span>03</span>参数标定</a>
+<a href="lesson-4.html"><span>04</span>结构化预测</a>
+<a href="lesson-5.html"><span>05</span>弱监督</a>
+<a href="lesson-6.html"><span>06</span>消融实验</a>
+<a href="lesson-7.html"><span>07</span>标注预算</a>
+<a href="lesson-8.html" aria-current="page"><span>08</span>跨切面泛化</a></nav></aside>
 <main id="main" data-lesson="8">
-<header class="hero"><p class="eyebrow">科研课程 · 第 8 课</p><h1>换到三腔心，哪条轮廓画得更好？</h1><p class="lead">第 138 帧上，学习模型的轮廓经过了一个三参数标定没画到的点。整幅图的心肌 Dice 却从 0.5195 降到 0.5094。把面积和距离分开算，就能解释这两个结果。</p></header>
+<header class="hero"><p class="eyebrow">科研课程 · 第 8 课</p><h1>跨切面泛化与边界评价</h1>
+<p class="research-question">换一个训练时没有见过的心脏切面，方法还有效吗？</p>
+<p class="lead">前七课一直在四腔心图像上比较模型。现在保留六次检查训练出的参数，把模型用到二腔心和三腔心。先看三腔心第 138 帧上的一个边界点，再看整次检查和全部 31 次检查。</p></header>
 <nav class="phases" aria-label="第 8 课学习安排">
   <a href="#read">课前阅读</a>
   <a href="#class">课堂重点</a>
@@ -232,7 +234,7 @@
 </div>
 </section>
 <p class="source"><a href="sources.html">图像、模型与数据来源</a></p>
-<footer><a href="lesson-7.html">← 上一课</a><a href="index.html">回到课程目录 →</a></footer>
+<footer><a href="lesson-7.html">← 上一课 · 标注预算</a><a href="index.html">回到课程目录 →</a></footer>
 </main>
 </div>
 <script src="experiments-data.js"></script>

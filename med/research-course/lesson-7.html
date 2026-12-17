@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
-<title>标三次检查，能省下一半标注吗？ · MED 科研课程</title>
-<link rel="stylesheet" href="../next-steps/lesson.css"><link rel="stylesheet" href="research.css"><link rel="stylesheet" href="experiments.css">
+<title>标注预算与学习曲线 · MED 科研课程</title>
+<link rel="stylesheet" href="../next-steps/lesson.css"><link rel="stylesheet" href="research.css?v=2"><link rel="stylesheet" href="experiments.css">
 <link rel="stylesheet" href="study.css?v=2">
 <link rel="stylesheet" href="textbook.css?v=1">
 </head>
@@ -11,16 +11,18 @@
 <a class="skip" href="#main">跳到正文</a>
 <header class="top"><a href="../index.html">MED / 心超分割</a><nav><a href="index.html">科研课程</a><a href="#class">课堂重点</a></nav></header>
 <div class="layout">
-<aside><nav aria-label="科研课程"><b>科研课程</b><a href="lesson-1.html"><span>01</span>读两套参考描线</a>
-<a href="lesson-2.html"><span>02</span>从内膜量出一条带</a>
-<a href="lesson-3.html"><span>03</span>在六次检查上标定</a>
-<a href="lesson-4.html"><span>04</span>从图像学习局部几何</a>
-<a href="lesson-5.html"><span>05</span>从腔室描线借监督</a>
-<a href="lesson-6.html"><span>06</span>分开比较两种改动</a>
-<a href="lesson-7.html" aria-current="page"><span>07</span>数清标注预算</a>
-<a href="lesson-8.html"><span>08</span>换切面，看边界</a></nav></aside>
+<aside><nav aria-label="科研课程"><b>科研课程</b><a href="lesson-1.html"><span>01</span>误差分析</a>
+<a href="lesson-2.html"><span>02</span>几何假设</a>
+<a href="lesson-3.html"><span>03</span>参数标定</a>
+<a href="lesson-4.html"><span>04</span>结构化预测</a>
+<a href="lesson-5.html"><span>05</span>弱监督</a>
+<a href="lesson-6.html"><span>06</span>消融实验</a>
+<a href="lesson-7.html" aria-current="page"><span>07</span>标注预算</a>
+<a href="lesson-8.html"><span>08</span>跨切面泛化</a></nav></aside>
 <main id="main" data-lesson="7">
-<header class="hero"><p class="eyebrow">科研课程 · 第 7 课</p><h1>标三次检查，能省下一半标注吗？</h1><p class="lead">每次检查标 5 帧，从六次减到三次，设备训练帧数就减半了。三次检查训练的模型能否保住分数，取决于它准备替换哪一个六例模型。</p></header>
+<header class="hero"><p class="eyebrow">科研课程 · 第 7 课</p><h1>标注预算与学习曲线</h1>
+<p class="research-question">我们需要多少标注，新方法才能体现出优势？</p>
+<p class="lead">上次比较两种输出方式时，我们固定了训练用的检查数。这次每份视频仍标 5 帧。我们分别用一次、三次和六次检查训练模型，再沿着学习曲线比较两种方法。</p></header>
 <nav class="phases" aria-label="第 7 课学习安排">
   <a href="#read">课前阅读</a>
   <a href="#class">课堂重点</a>
@@ -210,7 +212,7 @@
 </div>
 </section>
 <p class="source"><a href="sources.html">图像、模型与数据来源</a></p>
-<footer><a href="lesson-6.html">← 上一课</a><a href="lesson-8.html">下一课 · 换切面，看边界 →</a></footer>
+<footer><a href="lesson-6.html">← 上一课 · 消融实验</a><a href="lesson-8.html">下一课 · 跨切面泛化 →</a></footer>
 </main>
 </div>
 <script src="experiments-data.js"></script>

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#fbfaf7">
-<title>沿自动内缘重画，心肌会更准吗？ · MED 科研课程</title>
+<title>参数标定与基线改进 · MED 科研课程</title>
 <link rel="stylesheet" href="../next-steps/lesson.css">
-<link rel="stylesheet" href="research.css">
+<link rel="stylesheet" href="research.css?v=2">
 <link rel="stylesheet" href="study.css?v=2">
 <link rel="stylesheet" href="textbook.css?v=1">
 </head>
@@ -18,19 +18,20 @@
 </header>
 <div class="layout">
 <aside>
-<nav aria-label="科研课程"><b>科研课程</b><a href="lesson-1.html" ><span>01</span>读两套参考描线</a><a href="lesson-2.html" ><span>02</span>从内膜量出一条带</a><a href="lesson-3.html" aria-current="page"><span>03</span>在六次检查上标定</a><a href="lesson-4.html" ><span>04</span>从图像学习局部几何</a>
-<a href="lesson-5.html"><span>05</span>从腔室描线借监督</a>
-<a href="lesson-6.html"><span>06</span>分开比较两种改动</a>
-<a href="lesson-7.html"><span>07</span>数清标注预算</a>
-<a href="lesson-8.html"><span>08</span>换切面，看边界</a>
+<nav aria-label="科研课程"><b>科研课程</b><a href="lesson-1.html" ><span>01</span>误差分析</a><a href="lesson-2.html" ><span>02</span>几何假设</a><a href="lesson-3.html" aria-current="page"><span>03</span>参数标定</a><a href="lesson-4.html" ><span>04</span>结构化预测</a>
+<a href="lesson-5.html"><span>05</span>弱监督</a>
+<a href="lesson-6.html"><span>06</span>消融实验</a>
+<a href="lesson-7.html"><span>07</span>标注预算</a>
+<a href="lesson-8.html"><span>08</span>跨切面泛化</a>
 </nav>
 </aside>
 <main id="main" data-lesson="3">
 <header class="hero">
 <p class="eyebrow">科研课程 · 第 3 课
 </p>
-<h1>沿自动内缘重画，心肌会更准吗？</h1>
-<p class="lead">冻结原来的分割模型，只用六次检查选一套画法。第 38 帧上，三个参数画出的心肌 Dice 是 0.700。这个分数比只调宽度高，却比原模型低。</p>
+<h1>参数标定与基线改进</h1>
+<p class="research-question">如果内缘也由模型预测，我们还能这样做吗？</p>
+<p class="lead">上次画心肌时，设备给出了每一帧的起点。遇到一段只有灰度图像的新视频，我们得先从模型的预测里找内缘，再用另外六次检查选定一套画法。</p>
 </header>
 <nav class="phases" aria-label="第 3 课学习安排">
   <a href="#read">课前阅读</a>
@@ -229,7 +230,7 @@
 </section>
 <p class="source"><a href="sources.html">图像、模型与数据来源</a>
 </p>
-<footer><a href="lesson-2.html">← 上一课</a><a href="lesson-4.html">下一课 · 从图像学习局部几何 →</a>
+<footer><a href="lesson-2.html">← 上一课 · 几何假设</a><a href="lesson-4.html">下一课 · 结构化预测 →</a>
 </footer>
 </main>
 </div>
