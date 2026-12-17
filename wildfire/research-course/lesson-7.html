@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="../../med/next-steps/lesson.css">
 <link rel="stylesheet" href="../../med/research-course/research.css">
 <link rel="stylesheet" href="../../med/research-course/study.css">
-<link rel="stylesheet" href="wildfire.css?v=2">
-<script src="wildfire.js?v=2" defer></script>
+<link rel="stylesheet" href="wildfire.css?v=3">
+<script src="wildfire.js?v=3" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,148 +32,123 @@
 <header class="hero">
 <p class="eyebrow">RESEARCH COURSE · WEEK 07</p>
 <h1>What if a sensor is missing for a whole year?</h1>
-<p class="lead">Compare historical gaps with simulated outages and set a limit on how much performance you would give up.</p>
+<p class="lead">The archive has two early years with no second VIIRS feed. We can compare models on those fires. To measure what the missing feed costs, we also need a year in which we can turn it off.</p>
 </header>
 <nav class="phases" aria-label="Week 7 study plan">
-<a href="#read">Before class</a><a href="#class">Meeting</a><a href="#post">After class</a><a href="#practice">Lab</a><a href="#report">Report</a>
+<a href="#read">Before class</a><a href="#class">In class</a><a href="#post">After class</a><a href="#practice">Lab</a><a href="#summary">Summary</a>
 </nav>
 <section id="read" class="phase">
-<p class="path-note">For each Foundations reading, stop at the next heading and use Back to return here.</p>
-<p class="eyebrow">PRE-READING · 45 MIN</p>
-<h2>When zero has two meanings</h2>
-<h3>Read the availability column <small>15 min</small></h3>
-<p>A temperature reading of zero and a missing thermometer record could both appear as 0 in a spreadsheet. Give the sheet a second column called available. Write rows for a valid zero, a positive measurement and a missing record. Try to reconstruct the three histories after hiding that column.</p>
-<p>Use <a href="../lessons.html#w3-why">Missing observations</a> to distinguish a missing group of channels from an observed absence of fire. In the historical archive the second VIIRS signal is unavailable for 2016–17. Other years can have gaps on individual dates. Draw one calendar where a sensor is absent all year and another with occasional missed days. Which calendar could be mistaken for a change in fire activity?</p>
-<h3>Plan a controlled outage <small>20 min</small></h3>
-<p>Keep the original model inputs on the desk. Place cards for the second VIIRS, GOES and MODIS beside them. On the first pass leave all available cards in place. On the second remove every extra group. On the third remove only the second VIIRS. Include each removed group’s availability flag.</p>
-<p>Make a table with a column per test period and one row per condition. In which period might removing the second VIIRS make no difference? Explain why a comparison between two different years would change more than just sensor access.</p>
-<h3>Write your rule early <small>10 min</small></h3>
-<p>Imagine a gain of 0.020 AP with extra sensors and a loss of 0.012 during the worst outage. A tolerance of 0.010 means you accept a drop of at most one hundredth of an AP point on a 0–1 scale. Write it as a positive number. That sets the lower limit at −0.010. Would you reject the model for that one period, or average over the nine checks?</p>
-<div id="policy"></div>
-<p>Choose your rule before opening the bars. The loss limit applies to the nine missing-data comparisons. The gain target applies to the mean over three archive periods with extra observations. We use equal weights within each set. A value exactly on either limit qualifies under your rule.</p>
-<details><summary>Check the input states</summary><p>An observed zero is (value 0, available 1). Missing can be encoded as (value 0, available 0). Removing a sensor that is already absent should leave correctly encoded inputs unchanged.</p></details>
-<p><a href="#prediction">Write your prediction</a></p>
-<div class="report-row">
-  <label for="prediction">Before you look</label>
-  <p id="prediction-hint">What is the largest AP loss you will tolerate? State the conditions that must pass your rule.</p>
-  <textarea id="prediction" name="prediction" rows="3" aria-describedby="prediction-hint"></textarea>
+<p class="eyebrow">BEFORE CLASS · 45 MIN INCLUDING THE READINGS</p>
+<h2>Two ways to get a row of zeros</h2>
+<p>Imagine a fire map that arrives on time each morning. For a week the second satellite reports no heat at the location we are following. The next week its files stop arriving. If the data pipeline fills every missing map with zeros, the two weeks can look exactly alike to a model.</p>
+<p>An <strong>availability flag</strong> records whether the measurement was available. For a binary detection map, two numbers can describe the three situations below. The first is the value passed to the model. The second tells the model how to read it.</p>
+<div class="table-wrap">
+<table>
+<caption>Table 1. Three possible records for one sensor at one location</caption>
+<thead><tr><th scope="col">Input record</th><th scope="col">Detection</th><th scope="col">Available</th></tr></thead>
+<tbody>
+<tr><th scope="row">Map arrived, no detection here</th><td>0</td><td>1</td></tr>
+<tr><th scope="row">Map arrived, heat detected here</th><td>1</td><td>1</td></tr>
+<tr><th scope="row">Map missing, value filled in</th><td>0</td><td>0</td></tr>
+</tbody>
+</table>
 </div>
-<p class="saved" role="status">Notes save in this browser.</p>
+<p>An available map can still contain a patch obscured by clouds. Availability answers a question about the input record. In <a href="lesson-6.html#read">the label audit</a>, we saw why the conditions at a particular square matter even when a file arrives on time.</p>
+<p class="reading"><strong>Foundations · 10 min</strong> <a href="../lessons.html#w3-why">Missing observations</a> illustrates how the same numerical zero can stand for a measurement or a filled gap. The gray region marks the part hidden from the model. Our outage experiment removes every channel belonging to a sensor, including its availability flag.</p>
+
+<h3 id="prediction">Which VIIRS is missing</h3>
+<p>Two satellites in this course carry VIIRS instruments. We call the one that provides the official detection map for a given period the primary source. If NOAA-20 supplies that map, <em>other VIIRS</em> refers to Suomi NPP. If Suomi NPP supplies it, the other instrument is on NOAA-20. Recording both roles keeps a change of source from looking like a change in fire activity.</p>
+<p>The course archive lacks the extra VIIRS feed in 2016–17. The original fire map still exists. The other extra groups, MODIS and GOES, can still contribute where available. Later periods can have gaps on particular dates even though the second VIIRS feed exists for those years.</p>
+<p>In the notebook’s availability plot, the denominator for a year is the set of samples selected for diagnosis that year. A value near one means the feed was available for almost all of those samples. It tells us little about dates outside the sample or the fraction of the ground visible through cloud.</p>
+
+<h3>Two ways a model can use the extra maps</h3>
+<p><strong>Stacked</strong>, called <em>Concat</em> in the archive, puts the original and extra channels into one network. A filter can learn to rely on both at once. When the extra maps disappear, the original channels still reach the network, but the filter receives a combination of values it may rarely have seen during training.</p>
+<p><strong>Frozen fallback</strong> keeps a copy of the original model and learns an adjustment to its forecast. At a cell where every extra group is absent, a switch blocks the adjustment. One available group can keep that switch open. Losing the other VIIRS alone is therefore a different test from losing every extra feed.</p>
 </section>
+
 <section id="class" class="phase">
-<p class="eyebrow">RESEARCH MEETING · 30 MIN</p>
-<h2>Read a difficult year before the average</h2>
-<p><strong>0–10 min · Your update</strong></p>
-<p>Show the two rows from your label audit. Explain when tomorrow’s sensor evidence was allowed. How would you check the same location if an instrument were absent for a year?</p>
-<p><a href="lesson-6.html#report">Open last week’s notes</a> · <a href="#prediction">Revisit your prediction</a></p>
-<h3>10–15 min · Read one year group</h3>
-<p>Start with Stacked and Archive. Find 2016–17. A bar compares the selected method with the original-input baseline on that period. Which direction represents a loss? Read the actual number before estimating its length.</p>
-<p><strong>What stays in the model?</strong> Stacked feeds the original and extra channels into one network. Frozen fallback keeps a copy of the original model and learns a correction. A switch called a <em>gate</em> blocks that correction when every extra group is absent. The original channels are still available. A single group remaining can keep the gate open.</p>
-<figure id="demo" class="demo">
-<figcaption id="origin">Practice example · Generated for this exercise</figcaption>
-<details id="case-file"><summary>Use the course cases from your student folder</summary>
-<p>Open <code>cases.json</code> from your student folder. The file stays on your device. Reloading the page restores the practice example.</p>
-<label>Local case file <input type="file" accept=".json" id="case"></label>
-<p id="message" role="status"></p><button id="reset" type="button">Return to practice</button></details>
-<div id="controls"></div>
-<div id="display"></div>
-<output id="reading" aria-live="polite"></output>
-<p class="key" id="key"></p>
+<p class="eyebrow">IN CLASS · 30 MIN</p>
+<h2>Four periods under three input conditions</h2>
+<p class="agenda">We start with a 5–7 minute <a href="lesson-6.html#report">update on disputed labels</a>. The next 15 minutes cover the matrix and the arithmetic for one period. We use the remaining time to discuss a loss limit and open the outage lab.</p>
 
-<noscript>Enable JavaScript to use the viewer and save your notes.</noscript>
-</figure>
-<h3>15–20 min · Turn off one group</h3>
-<p>Stay in the same column of your notes. Remove the other VIIRS, then remove all extras. Compare the change from the archive reading. What remained available to the baseline each time?</p>
-<h3>20–25 min · Apply the rule</h3>
-<p>Before switching to Frozen fallback, repeat your cutoff. Check the lowest bar under each outage. Where does the average tell a more favorable story than the worst period?</p>
-<h3>25–30 min · Choose a hard case</h3>
-<p>Save a period where missing inputs affect your decision. Decide whether the next model should preserve a score, an ordering or every individual prediction.</p>
+<p>Each row below holds the test fires and tomorrow’s labels fixed. <strong>Archive</strong> uses the inputs as they arrived, including any natural gaps. In the other two columns we run the same trained model again after removing the indicated groups. Every comparison keeps the original inputs available.</p>
+<div class="table-wrap">
+<table>
+<caption>Table 2. The twelve comparisons for one candidate, grouped by test period</caption>
+<thead><tr><th scope="col">Period</th><th scope="col">Archive</th><th scope="col">All extras off</th><th scope="col">Other VIIRS off</th></tr></thead>
+<tbody>
+<tr><th scope="row">2016–17</th><td><strong>Historical gap</strong></td><td>Simulated</td><td>Already absent</td></tr>
+<tr><th scope="row">2018–19</th><td>Gain</td><td>Simulated</td><td>Simulated</td></tr>
+<tr><th scope="row">2020–21</th><td>Gain</td><td>Simulated</td><td>Simulated</td></tr>
+<tr><th scope="row">2022–23</th><td>Gain</td><td>Simulated</td><td>Simulated</td></tr>
+</tbody>
+</table>
+</div>
+<p>The three <em>Gain</em> cells estimate the average benefit during periods with the extra VIIRS feed. Their differences can be negative. The other nine cells cover missing inputs. One is the historical gap, four remove all extras and four remove only the other VIIRS. In the early period, removing an already absent feed should leave the encoded inputs unchanged. That repeated condition is a useful test of how we represent missing data.</p>
+
+<h3>Two differences for one outage</h3>
+<p>Suppose the original model has average precision (AP) of 0.400 on a particular period. Stacked scores 0.430 using the archive and 0.390 after all extra groups disappear. We can compare the outage score with either of the other two scores.</p>
+<div class="working">
+<p><strong>Archive advantage over the original model</strong><br>0.430 − 0.400 = +0.030</p>
+<p><strong>Outage difference from the original model</strong><br>0.390 − 0.400 = −0.010</p>
+<p><strong>Change in Stacked when the feeds disappear</strong><br>0.390 − 0.430 = −0.040</p>
+</div>
+<p>During the outage a team using Stacked gives up one AP point compared with a team using the original model. Stacked itself has lost four points since the feeds went away. Three of those points were its previous advantage. Subtracting the two differences from the original model gives the same change, −0.010 − (+0.030) = −0.040, because the same 0.400 cancels out.</p>
+<div id="demo" data-lesson="7"></div>
+<p>For the historical gap, the archive is already the missing-feed condition. Its change against its own archive is zero by definition. A candidate can still score below the original model in that period. We lack a second forecast for those same fires with the missing feed restored.</p>
 </section>
+
 <section id="post" class="phase">
-<p class="eyebrow">POST-READING · 120–150 MIN</p>
-<h2>Which kind of missingness did you test?</h2>
+<p class="eyebrow">AFTER CLASS · 100–120 MIN INCLUDING THE READINGS</p>
+<h2>What a simulated outage isolates</h2>
+<p>Suppose Stacked performs poorly in 2016–17. An absent sensor is one possible explanation. The fires might also be concentrated in a different landscape, or tomorrow’s official map might contain fewer detections per image. Even the fraction of positives affects the precision a model can achieve at a given false alarm rate. Moving across years changes all of these things together.</p>
+<p>Moving across one row in a later period lets us remove a feed while leaving the landscape, official map and trained model unchanged. If the model loses ground, we have measured the cost of withholding that feed for these particular fires. Applying that estimate to 2016–17 would require a further assumption that the earlier fires would have responded similarly.</p>
+<p class="reading"><strong>Foundations · 15 min</strong> <a href="../lessons.html#w3-scen">Controlled missingness scenarios</a> compares complete maps with blank regions of different sizes. <a href="../lessons.html#w3-test">Robustness evaluation</a> repeats the comparison on the same hidden locations. Here we keep that pairing and change which entire sensor group disappears.</p>
 
-<h3>Track who supplied the label <small>40 min</small></h3>
-<p>Suppose NOAA-20 supplies the official map for a year. Which satellite would count as the other VIIRS that year? Draw a two-column provenance log for each year. Record the source of the official map and the source used as an additional measurement.</p>
-<p>Read the availability plot in the notebook. A fraction near one refers to the selected samples. A sensor can deliver a file on a cloudy day. Explain what you would check before comparing availability across years with different fire seasons or different event selection.</p>
-<h3>Separate history from simulation <small>40 min</small></h3>
-<p>Natural gaps come with real differences in location, year and observation practice. Simulated outages let you take the very same images and remove a group at evaluation. If a stacked model loses ground on earlier years, make a list of three possible causes. Which one can the controlled removal test directly?</p>
-<p>Read <a href="../lessons.html#w3-aug">Training with hidden inputs</a>. Sensor dropout sometimes hides a complete group during training so that the model gets practice using the remaining channels. Draw a three-bit mask for the three groups. List all eight possible patterns. In the training notebook each group is independently hidden with probability 0.25. Calculate how often all three are deliberately hidden.</p>
-<h3>Read nine checks without losing the denominator <small>40 min</small></h3>
-<p>The archive supplies one test period with a historical absence. The two simulated conditions each cover four periods. Make nine boxes, one for each evaluation. Connect the boxes that use the same test fires. Write your tolerance above the boxes.</p>
-<p>Each bar shows <strong>candidate AP − baseline AP</strong> within the same period. To measure the effect of turning sensors off, subtract the candidate’s Archive bar from its outage bar for that period. Try it on paper before reading the worked example.</p>
-<details><summary>One period, two different losses</summary>
-<p>Suppose the original model scores 0.400, a stacked model scores 0.430 with its usual inputs and 0.390 when extras disappear. The outage bar is 0.390 − 0.400 = −0.010. The stacked model’s own change is 0.390 − 0.430 = −0.040. The first tells you what you give up relative to the original model. The second measures reliance on extra inputs.</p>
-<p>Now subtract the two bars, −0.010 − (+0.030). You get the same −0.040 because the baseline is identical in both. With different test fires or a different baseline you would lose this cancellation.</p></details>
-<p>Write down the period, the condition and both differences. Bring your rule and the lowest row to <a href="lesson-8.html#decision">week eight</a>. That lesson asks whether the observed gap is precise enough to trust.</p>
-<details><summary>Check the mask calculation</summary><p>The probability of hiding every group is 0.25³ = 1/64. The probability of deliberately hiding none is 0.75³, about 42%. Actual missingness can remove more observations before this experiment begins.</p></details>
-<details><summary>Optional · Compare two selection rules · 30 min</summary><p>Construct four outage differences with a positive average and one loss beyond your limit. Write a recommendation under an average-only rule and another under a worst-period rule. Choose the rule you would keep and explain whose use case it reflects.</p></details>
+<h3>Withholding a measurement during training</h3>
+<p>A network that sees every feed together on most training days has little reason to learn how to forecast without one. <strong>Sensor dropout</strong> gives it recurring examples of missing groups. For each training example, a separate random choice determines whether to hide the other VIIRS, MODIS and GOES. Hiding a group sets both its measurements and its availability flag to zero. Tomorrow’s label stays in place.</p>
+<p>In the course training exercise, each group has a one-in-four chance of being hidden. There are eight possible patterns of keep and hide decisions. They have different probabilities because keeping a group is three times as likely as hiding it.</p>
+<div class="working">
+<p><strong>Hide all three</strong> ¼ × ¼ × ¼ = 1/64</p>
+<p><strong>Keep all three</strong> ¾ × ¾ × ¾ = 27/64, about 42%</p>
+<p><strong>Hide only the other VIIRS</strong> ¼ × ¾ × ¾ = 9/64</p>
+</div>
+<p>These probabilities describe the deliberate removals. If the other VIIRS was already missing, hiding both remaining groups is enough to leave no extras. With both originally available, that happens with probability ¼ × ¼ = 1/16. The historical gap changes how often the network actually encounters a complete outage.</p>
+<p class="reading"><strong>Foundations · 15 min</strong> In <a href="../lessons.html#w3-aug">Training with hidden inputs</a>, two models continue from the same weights for the same number of updates. That comparison separates exposure to missing inputs from the benefit of extra training time. The hiding probabilities there apply to a different experiment on the fire channel.</p>
+
+<h3 id="policy">Choosing a gain target and a loss limit</h3>
+<p>Suppose a team requires an average gain of 0.010 AP over the three archive periods with the extra feed. It can tolerate a loss of 0.005 AP under missing inputs. These are two separate requirements. The first sets a minimum of +0.010. The second sets a floor of −0.005. A difference exactly on either boundary qualifies under this rule.</p>
+<p>A team that needs every tested period to meet the floor uses the <strong>lowest</strong> of the nine differences. A team interested in average performance across the specified conditions uses their <strong>mean</strong>. If the archive gain is +0.020 and one outage costs 0.012, the first requirement passes and the worst-period requirement fails. A favorable mean could still satisfy the average rule.</p>
+<p>Giving all nine entries equal weight assigns two entries to the same early VIIRS gap and another to the early all-off simulation. Later periods each contribute two entries. Equal weights over this table describe a particular set of tests. Estimating the average loss a service would experience would require evidence about how often each outage occurs.</p>
+<p class="reading"><strong>Foundations · 10 min</strong> <a href="../lessons.html#w3-rule">Decision rules</a> puts a minimum requirement on complete inputs alongside a mean score for hidden inputs. The same idea works here. Choosing both requirements before comparing candidates keeps a large gain in one condition from quietly changing the acceptable loss in another.</p>
 </section>
+
 <section id="practice" class="phase">
-<p class="eyebrow">RESEARCH LAB · 50–75 MIN</p>
-<h2>Save an outage chart</h2>
-<p>Use <code>lesson-7.ipynb</code> and <code>wildfire-mini.npz</code> from your student folder. Start with <code>method = 0</code>.</p>
-<p>In the notebook, copy the three values from <a href="#policy">your rule</a>. Run Stacked (called Concat in the archive), then set <code>method = 4</code> for Frozen fallback. Save both charts. Underline the worst period and the two changes in that row. Report which candidate meets your rule and why.</p>
-<details><summary>Run the analysis in Jupyter or Colab</summary>
-<p>In Jupyter, open the notebook in <code>labs</code>. In <a href="https://colab.research.google.com/">Colab</a>, choose File → Upload notebook. Run the cells in order on a CPU and select the NPZ file when prompted.</p>
-
-</details>
-<div class="report-row">
-  <label for="plan">My experiment</label>
-  <p id="plan-hint">Which sensor will you switch off first? Which period will you use for comparison?</p>
-  <textarea id="plan" name="plan" rows="3" aria-describedby="plan-hint"></textarea>
-</div>
-<p><a href="#report">Prepare your 10-minute update →</a></p>
-<details class="extension"><summary>Optional training · Practice missing inputs</summary>
-<p>Train stacked models with and without whole-sensor dropout. Compare normal inputs, other VIIRS off and all extras off. State whether the same model wins under all three conditions.</p>
-<p class="key"><code>train-7.ipynb</code> · Allow about 3 GPU hours for the planned run. Start in quick mode. The larger <code>wildfire-train-v1.h5</code> file is supplied separately. See the training guide in your student folder.</p>
-<div class="report-row">
-  <label for="run">Training log</label>
-  <p id="run-hint">Record the run name, seed, epoch, validation score and one question raised by the plot.</p>
-  <textarea id="run" name="run" rows="3" aria-describedby="run-hint"></textarea>
-</div>
-</details>
+<p class="eyebrow">LAB · 50–75 MIN</p>
+<h2 id="plan">Compare two models on one outage chart each</h2>
+<p>Open <code>lesson-7.ipynb</code> in the private <code>labs</code> folder with <code>wildfire-mini.npz</code> beside it. If your instructor has approved <a href="https://colab.research.google.com/">Colab</a> for these data, choose File → Upload notebook and select the NPZ file when prompted.</p>
+<ol class="steps">
+<li>Use the availability plot to locate the historical gap. Before viewing the model charts, record a gain target, a positive loss limit and a choice of mean or worst period in the notebook.</li>
+<li>Run the period comparison for method 0, Stacked, then method 4, Frozen fallback. Keep the same rule for both charts.</li>
+<li>Place the charts together. In one caption, identify the lowest row for each model, give both differences in that row and explain which models meet both requirements. Keep the rule and charts for <a href="lesson-8.html#decision">week eight</a>.</li>
+</ol>
+<p id="run">The optional <code>train-7.ipynb</code> in the private pack compares stacked models trained with and without sensor dropout.</p>
 </section>
-<section id="report" class="phase">
-<p class="eyebrow">WEEKLY RESEARCH UPDATE · 10 MIN</p>
-<h2>Prepare next week’s update</h2>
-<p>Put the worst period beside your original limit. Show how the result changes when you switch models.</p>
-<details><summary>Example opening</summary><p>“With my usual inputs I’d choose the stacked model. When I switched off the extra sensors, the worst period cost more than I was willing to lose.”</p></details>
-<form id="weekly-update" autocomplete="off">
-<div class="report-row">
-  <label for="question">Research question</label><small>1 min</small>
-  <p id="question-hint">Which outage did you expect to matter most?</p>
-  <textarea id="question" name="question" rows="3" aria-describedby="question-hint"></textarea>
+
+<section id="summary" class="phase">
+<p class="eyebrow">SUMMARY</p>
+<h2>A year without a sensor tests the model under a real gap</h2>
+<p>We can measure how a candidate compares with the original model during that year. To estimate the cost of losing the feed itself, we also need the same fires observed with the feed available. In our example, removing the extras cost Stacked four AP points and left it one point behind the original model. A model designed to restore the original forecast can avoid that last loss when every extra group disappears.</p>
+<div id="report">
+<h3>Next week’s oral update <small>5–7 min</small></h3>
+<ol class="report-list">
+<li><strong>What you learned.</strong> Use one period to explain both differences on your chart.</li>
+<li><strong>What was difficult.</strong> Identify the condition that made the choice between models hardest.</li>
+<li><strong>What you tried.</strong> Compare the two methods under your rule and explain what the historical gap still leaves unresolved.</li>
+<li><strong>Looking ahead.</strong> Preview <a href="lesson-8.html#read">exact fallback</a> and describe what you would compare at a single cell when all extras disappear.</li>
+</ol>
 </div>
-<div class="report-row">
-  <label for="method">What I did</label><small>2 min</small>
-  <p id="method-hint">Which sensors and flags did you remove?</p>
-  <textarea id="method" name="method" rows="3" aria-describedby="method-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="evidence">What I found</label><small>2 min</small>
-  <p id="evidence-hint">Give your gain target, loss limit and choice of mean or worst case. Which period came closest to changing your decision?</p>
-  <textarea id="evidence" name="evidence" rows="3" aria-describedby="evidence-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="problem">What surprised me</label><small>2 min</small>
-  <p id="problem-hint">Which year challenged your rule?</p>
-  <textarea id="problem" name="problem" rows="3" aria-describedby="problem-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="attempt">What I tried and why</label><small>2 min</small>
-  <p id="attempt-hint">What did the simulated outage isolate?</p>
-  <textarea id="attempt" name="attempt" rows="3" aria-describedby="attempt-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="next">Next step</label><small>1 min</small>
-  <p id="next-hint">Must a fallback reproduce every score exactly?</p>
-  <textarea id="next" name="next" rows="3" aria-describedby="next-hint"></textarea>
-</div>
-<div class="report-actions"><button type="button" id="export">Download this week’s notes</button>
-<button type="button" id="all">Download all weeks</button></div>
-<p class="saved" role="status">Notes save in this browser.</p>
-</form></section>
+</section>
 <footer><a href="lesson-6.html">← Disputed labels</a><a href="lesson-8.html">Exact fallback →</a></footer>
 </main></div>
 </body></html>

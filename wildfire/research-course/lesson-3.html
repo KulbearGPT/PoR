@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="../../med/next-steps/lesson.css">
 <link rel="stylesheet" href="../../med/research-course/research.css">
 <link rel="stylesheet" href="../../med/research-course/study.css">
-<link rel="stylesheet" href="wildfire.css?v=2">
-<script src="wildfire.js?v=2" defer></script>
+<link rel="stylesheet" href="wildfire.css?v=3">
+<script src="wildfire.js?v=3" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,143 +32,173 @@
 <header class="hero">
 <p class="eyebrow">RESEARCH COURSE · WEEK 03</p>
 <h1>Why does the fire line turn at right angles?</h1>
-<p class="lead">Slide a grid across a fixed forecast to test whether a sharp edge follows the model’s patch boundaries.</p>
+<p class="lead">A fire can follow a straight boundary in the landscape. A model can also leave a straight edge where two image patches meet. A repeating pattern every four cells gives us a way to tell these explanations apart.</p>
 </header>
 <nav class="phases" aria-label="Week 3 study plan">
-<a href="#read">Before class</a><a href="#class">Meeting</a><a href="#post">After class</a><a href="#practice">Lab</a><a href="#report">Report</a>
+<a href="#read">Before class</a><a href="#class">In class</a><a href="#post">After class</a><a href="#practice">Lab</a><a href="#summary">Summary</a>
 </nav>
 <section id="read" class="phase">
-<p class="path-note">For each Foundations reading, stop at the next heading and use Back to return here.</p>
-<p class="eyebrow">PRE-READING · 55 MIN</p>
-<h2>A straight edge in a moving fire</h2>
-<h3>Read a map as a grid of numbers <small>15 min</small></h3>
-<p>A sharp change in color could mark a real transition in the landscape. It could also come from the way a model rebuilds an image. Open <a href="../lessons.html#w2-train">Training a forecaster</a> and follow one score back to its input neighborhood. Sketch an eight-by-eight map. Draw a curved front across it, then replace each four-by-four block with its average brightness.</p>
-<p>Compare the outline you drew with the four block averages. The model has a harder task than filling each block with one value. It needs enough local information to recover where inside a block the curve passed. Circle one boundary where your coarse drawing loses that detail.</p>
-<h3>Measure a seam <small>30 min</small></h3>
-<p>Write 1, 2, 2, 3, 9, 8, 8, 9 in a row. Take the absolute difference between neighbors. Write each answer in the gap it measures. There are seven gaps. Mark the one between the fourth and fifth cells as a patch boundary. Divide the jump there by the mean jump in the six other gaps.</p>
-<p>Shift the divider one place right, keeping the numbers still. Repeat the calculation. Which gap counts as a boundary now? Make a drawing of what you would expect if a seam appeared every four cells. Then draw one sharp diagonal edge that crosses the same grid at many different positions.</p>
-<h3>Blind your first judgment <small>10 min</small></h3>
-<p>Look at forecasts A, B and C in the viewer with the grid hidden. Trace two right-angle turns or long straight edges. Predict which map will have the largest ratio on an aligned grid. Record your ranking before you reveal the model names.</p>
-<details><summary>Check the one-dimensional ratio</summary><p>The gaps are 1, 0, 1, 6, 1, 0, 1. The aligned ratio is 6 ÷ (4/6) = 9. Move the divider one place right and the ratio becomes 1 ÷ (9/6), about 0.67.</p></details>
-<p><a href="#demo">Open the viewer</a> · <a href="#prediction">Write your prediction</a></p>
-<div class="report-row">
-  <label for="prediction">Before you look</label>
-  <p id="prediction-hint">Which forecast looks most tiled? What change when you slide the grid would weaken your explanation?</p>
-  <textarea id="prediction" name="prediction" rows="3" aria-describedby="prediction-hint"></textarea>
-</div>
-<p class="saved" role="status">Notes save in this browser.</p>
-</section>
-<section id="class" class="phase">
-<p class="eyebrow">RESEARCH MEETING · 30 MIN</p>
-<h2>Move the ruler, keep the image still</h2>
-<p><strong>0–10 min · Your update</strong></p>
-<p>Show last week’s AP bars. Explain one ranking change and one part of the map you still distrust. Which edge would you inspect first?</p>
-<p><a href="lesson-2.html#report">Open last week’s notes</a> · <a href="#prediction">Revisit your prediction</a></p>
-<h3>10–15 min · Find a change by eye</h3>
-<p>Pick one prediction with the grid hidden. Follow the edge through two turns. Point to a second edge four cells away. Is it parallel? Use the copy on the right to check that the overlay itself has not created the impression.</p>
-<figure id="demo" class="demo">
-<figcaption id="origin">Practice example · Generated for this exercise</figcaption>
-<details id="case-file"><summary>Use the course cases from your student folder</summary>
-<p>Open <code>cases.json</code> from your student folder. The file stays on your device. Reloading the page restores the practice example.</p>
-<label>Local case file <input type="file" accept=".json" id="case"></label>
-<p id="message" role="status"></p><button id="reset" type="button">Return to practice</button></details>
-<div id="controls"></div>
-<div id="display"></div>
-<output id="reading" aria-live="polite"></output>
-<p class="key" id="key"></p>
+<p class="eyebrow">BEFORE CLASS · 45 MIN INCLUDING THE READINGS</p>
+<h2>A bend hidden inside a patch</h2>
+<p>Imagine a thin, curved line of detections crossing an eight-by-eight map. Divide the map into four squares, each four cells wide and four cells high. A model could summarize a square by the fraction of its cells that lit up. Four bright cells give 4 ÷ 16 = 0.25 whether they form a line along the northern edge or a tight square in the southern corner.</p>
+<p>If we filled each square with its average, an entire patch would change color at once. A curve could become a staircase, with turns at the corners of those four squares. This simple reconstruction shows what information can disappear when a model represents an area with fewer numbers.</p>
+<p>In an image model, the <strong>encoder</strong> turns input pixels into features that describe the surrounding area. The <strong>decoder</strong> uses those features to rebuild a map with one forecast per cell. A coarse feature can carry good evidence that a fire is nearby and still say little about the side of a patch where it lies.</p>
+<p class="reading"><strong>Foundations · 10 min</strong> <a href="../lessons.html#w2-train">Training a forecaster</a> traces how neighboring cells contribute to a single output. The small model there can use a broad neighborhood and still return one score at each original position. In the patch example, several positions share a coarse description.</p>
 
-<noscript>Enable JavaScript to use the viewer and save your notes.</noscript>
+<h3 id="prediction">Measuring a single edge</h3>
+<p>A seam is an abrupt change at the join between patches. The raw forecast at each position is a <strong>logit</strong>. One way to measure a seam is to take the absolute difference between the logits on either side. Taking the absolute value lets a drop of six count just as much as a rise of six.</p>
+<figure class="plate">
+<svg viewBox="0 0 520 210" role="img" aria-label="Eight raw scores, 1, 2, 2, 3, 9, 8, 8, 9. The first divider crosses the gap from 3 to 9. A second divider shifted one position right crosses the gap from 9 to 8." xmlns="http://www.w3.org/2000/svg">
+<g font-family="system-ui,sans-serif" font-size="18" text-anchor="middle" fill="#173d3d">
+<g transform="translate(20 10)">
+<rect x="2" width="56" height="40" rx="3" fill="#e3eeec"/><text x="30" y="26">1</text>
+<rect x="62" width="56" height="40" rx="3" fill="#e3eeec"/><text x="90" y="26">2</text>
+<rect x="122" width="56" height="40" rx="3" fill="#e3eeec"/><text x="150" y="26">2</text>
+<rect x="182" width="56" height="40" rx="3" fill="#e3eeec"/><text x="210" y="26">3</text>
+<rect x="242" width="56" height="40" rx="3" fill="#f9d39d"/><text x="270" y="26">9</text>
+<rect x="302" width="56" height="40" rx="3" fill="#f9d39d"/><text x="330" y="26">8</text>
+<rect x="362" width="56" height="40" rx="3" fill="#f9d39d"/><text x="390" y="26">8</text>
+<rect x="422" width="56" height="40" rx="3" fill="#f9d39d"/><text x="450" y="26">9</text>
+<text x="60" y="73" fill="#586e6f" font-weight="400">1</text>
+<text x="120" y="73" fill="#586e6f" font-weight="400">0</text>
+<text x="180" y="73" fill="#586e6f" font-weight="400">1</text>
+<text x="240" y="73" fill="#a03713" font-weight="700">6</text>
+<text x="300" y="73" fill="#586e6f" font-weight="400">1</text>
+<text x="360" y="73" fill="#586e6f" font-weight="400">0</text>
+<text x="420" y="73" fill="#586e6f" font-weight="400">1</text>
+<path d="M240 -6v54" stroke="#a03713" stroke-width="4"/>
+<text x="26" y="73" font-size="14">Gap</text></g>
+<g transform="translate(20 110)">
+<rect x="2" width="56" height="40" rx="3" fill="#e3eeec"/><text x="30" y="26">1</text>
+<rect x="62" width="56" height="40" rx="3" fill="#e3eeec"/><text x="90" y="26">2</text>
+<rect x="122" width="56" height="40" rx="3" fill="#e3eeec"/><text x="150" y="26">2</text>
+<rect x="182" width="56" height="40" rx="3" fill="#e3eeec"/><text x="210" y="26">3</text>
+<rect x="242" width="56" height="40" rx="3" fill="#f9d39d"/><text x="270" y="26">9</text>
+<rect x="302" width="56" height="40" rx="3" fill="#f9d39d"/><text x="330" y="26">8</text>
+<rect x="362" width="56" height="40" rx="3" fill="#f9d39d"/><text x="390" y="26">8</text>
+<rect x="422" width="56" height="40" rx="3" fill="#f9d39d"/><text x="450" y="26">9</text>
+<text x="60" y="73" fill="#586e6f" font-weight="400">1</text>
+<text x="120" y="73" fill="#586e6f" font-weight="400">0</text>
+<text x="180" y="73" fill="#586e6f" font-weight="400">1</text>
+<text x="240" y="73" fill="#586e6f" font-weight="400">6</text>
+<text x="300" y="73" fill="#a03713" font-weight="700">1</text>
+<text x="360" y="73" fill="#586e6f" font-weight="400">0</text>
+<text x="420" y="73" fill="#586e6f" font-weight="400">1</text>
+<path d="M300 -6v54" stroke="#a03713" stroke-width="4"/>
+<text x="26" y="73" font-size="14">Gap</text></g>
+</g></svg>
+<figcaption>Figure 1. The upper numbers in each strip are raw model scores. The numbers below measure changes between neighbors. The divider moves from the gap of six to the next gap of one.</figcaption>
 </figure>
-<h3>15–20 min · Move the grid</h3>
-<p>Turn on the aligned grid. Read the ratio aloud as a comparison of two mean jumps. Shift the grid by one, two and three cells. Record all four readings for this image before switching forecasts.</p>
-<h3>20–25 min · Reveal the models</h3>
-<p>Compare the three profiles. A peak at one offset suggests a repeating pattern. Now reveal which model produced each map. Does the version with a detail path change the peak, the appearance or both?</p>
-<h3>25–30 min · Choose a second window</h3>
-<p>Sketch a crop shifted four rows up. Mark the original grid origin. Decide whether you expect the peak to move when the window shifts by exactly one patch.</p>
+<p>The eight cells leave seven gaps. With the divider after the fourth cell, the change across it is |9 − 3| = 6. The other six changes sum to 4. A <strong>jump ratio</strong> compares the mean change across the marked boundaries with the mean change everywhere else.</p>
+<div class="working">
+<p><b>Divider after cell four</b> 6 ÷ (4/6) = 9.</p>
+<p><b>Divider after cell five</b> 1 ÷ (9/6) ≈ 0.67.</p>
+</div>
+<p>After the move, the gap of six goes into the denominator and a gap of one takes its place in the numerator. At the first divider the jump is nine times the mean elsewhere. The new boundary is quieter than its surroundings. A single large jump could belong to a genuine front. A model that leaves a seam at every patch edge gives us a more specific prediction about where many such jumps will fall.</p>
 </section>
+
+<section id="class" class="phase">
+<p class="eyebrow">IN CLASS · 30 MIN</p>
+<h2>A repeating grid over a fixed forecast</h2>
+<p class="agenda">The first 5–7 minutes are for the <a href="lesson-2.html#report">week two update</a> on pooled rankings. We spend 15 minutes placing a four-cell grid over a forecast, then discuss the three models and open the lab.</p>
+<p>Figure 1 moved just one divider. On a full map we mark every fourth gap. We number a gap by how many cells precede it, so gap 1 falls between the first and second cells. With eight cells, the first aligned line lies at gap 4. The next line would fall at the edge of the map, where there is no pair to measure.</p>
+<p>Sliding the whole grid one cell to the right puts lines at gaps 1 and 5. A new line has entered from the left. There are now two boundary gaps in the numerator and five other gaps in the denominator. This is why a shifted grid can give a different answer from a shifted single divider.</p>
+<div class="table-wrap">
+<table>
+<caption>Table 1. All four grid positions on the same strip from Figure 1</caption>
+<thead><tr><th scope="col">Offset</th><th scope="col">Marked gaps</th><th scope="col">Boundary mean</th><th scope="col">Other mean</th><th scope="col">Ratio</th></tr></thead>
+<tbody>
+<tr><th scope="row">0</th><td>4</td><td>6</td><td>4 ÷ 6</td><td>9.00</td></tr>
+<tr><th scope="row">1</th><td>1 and 5</td><td>(1 + 1) ÷ 2</td><td>8 ÷ 5</td><td>0.625</td></tr>
+<tr><th scope="row">2</th><td>2 and 6</td><td>(0 + 0) ÷ 2</td><td>10 ÷ 5</td><td>0</td></tr>
+<tr><th scope="row">3</th><td>3 and 7</td><td>(1 + 1) ÷ 2</td><td>8 ÷ 5</td><td>0.625</td></tr>
+</tbody>
+</table>
+</div>
+<p>After four moves we have the original grid again. The largest ratio is at offset zero. Here one gap explains that entire peak. In two dimensions we can look for similar jumps across many lines, in both directions. If unrelated fires show peaks at the same offset relative to the model’s patch boundaries, the model becomes a more plausible source of the pattern.</p>
+
+<h3>Three ways to reconstruct the map</h3>
+<p>The local viewer shows the same forecast twice. One copy carries the grid and the other leaves the edge visible. Res18 is the convolutional reference model. Swin processes image patches. Swin with a detail path gives its decoder another route to information at finer scales. The four ratios summarize the selected model’s map. Moving the grid highlights a different ratio on the same row.</p>
+<div id="demo" data-lesson="3"></div>
+<p>A diagonal edge usually cuts across several offsets. A long straight edge can line up with one grid by chance. The copy without lines helps us see whether the apparent bend exists in the forecast itself. The location of a peak and the number of separate edges behind it both matter.</p>
+</section>
+
 <section id="post" class="phase">
-<p class="eyebrow">POST-READING · 120–150 MIN</p>
-<h2>How a model puts the pixels back</h2>
+<p class="eyebrow">AFTER CLASS · 100–120 MIN INCLUDING THE READINGS</p>
+<h2>From the edge of a patch to a model comparison</h2>
+<h3>How information reaches the decoder</h3>
+<p>In a patch-based model such as Swin, a group of input cells becomes a vector of learned features. A vector can encode more than the average in our opening sketch. For instance, different components could respond to heat near the left and right edges. The model has to learn which distinctions to preserve.</p>
+<p>Swin uses attention to share information among nearby positions. Each position can give more weight to some neighbors than to others. Later layers shift the groups of positions that communicate, allowing information to pass across earlier boundaries. These shifts happen inside the model. The grid in Table 1 moves only after a forecast is complete.</p>
+<p>A fine-scale path gives the decoder features from before much of the spatial detail was compressed. Consider the thin bend in our first example. A coarse feature may say that a patch contains activity. A local feature could also tell the decoder that the strongest change is near the northern edge. Combining the two may put the bend back in the right place.</p>
+<p>Comparing Res18 with Swin changes several parts of the model at once. Comparing Swin with and without the detail path gives a closer test of that addition when both runs use the same inputs, training dates, optimizer schedule, number of steps and evaluation windows. The added path also gives the model more parameters. A further comparison with the same extra capacity at a coarse scale could help separate capacity from access to fine features.</p>
+<p class="reading"><strong>Foundations · 15 min</strong> In <a href="../lessons.html#w4-branches">Matched controls</a>, two branches receive the same amount of extra training. The equal budget isolates a change in schedule. The same principle keeps extra training time from explaining an apparent benefit of the detail path.</p>
 
-<h3>Trace one patch through a model <small>40 min</small></h3>
-<p>In a patch-based model such as Swin, groups of pixels become feature vectors. Windowed attention lets positions exchange information within a neighborhood. Later layers shift those neighborhoods. At the output, the decoder still needs a value for each original pixel. A coarse representation may preserve the presence of a fire while losing its exact edge.</p>
-<p>On your eight-by-eight sketch, draw a second path that carries fine features directly to the decoder. Identify which small bend it could help recover. Read <a href="../lessons.html#w4-branches">Matched controls</a> and specify a comparison that holds the training dates, inputs, evaluation windows and optimizer schedule fixed while adding that path.</p>
-<h3>Reconstruct the measurement <small>40 min</small></h3>
-<p>The analysis notebook takes differences in raw logits. Colors on screen come from the sigmoid. A change from 8 to 9 looks tiny on that scale, while a change from 0 to 1 looks larger. The raw jumps are identical. Write both jumps next to their displayed values. Which measurements belong in the same ratio?</p>
-<p>On a 32-by-32 window there are 31 gaps per row and 31 per column. For offset zero the boundaries fall after cells 4, 8, 12 and so on, counting from one. Count the boundary gaps in both directions. Read the transpose in the jump function. What would a horizontal-only calculation miss? If every interior gap were zero, report the denominator before interpreting the result.</p>
-<h3>Compare appearance with forecasting skill <small>40 min</small></h3>
-<p>A <strong>fold</strong> tells you which fires the researchers used for training and testing. A <strong>seed</strong> sets the random starting point for a run. Match both before subtracting two model scores. You’ll use this same pairing in week five.</p>
-<p>The four paired rows in the notebook each contain a test split and a training seed. Both columns express AP relative to the same reference model. Subtract the original column from the repaired column within each row. The common reference cancels. For practice use −0.030 and −0.012. What fraction of the original gap has closed?</p>
-<p>A smoother picture can hide a missed thin tongue of fire. Make one plot of jump ratio versus grid offset and a separate table of AP changes. State which one tests for seams and which one measures ranking. If one improves and the other gets worse, describe both before choosing a model.</p>
-<details><summary>Check the two calculations</summary><p>Seven boundary positions in each direction give 7 × 32 × 2 = 448 boundary pairs out of 1,984 pairs. The practice AP gain is 0.018, or 60% of a 0.030 deficit.</p></details>
-<details><summary>Optional · Stress-test the crop · 30 min</summary><p>Compare four windows shifted by zero through three rows. Track whether you measure phase from the full map or from the crop. A seam tied to a fixed full-map location can move in crop coordinates. Draw the coordinate change before you decide whether the result contradicts your hypothesis.</p></details>
+<h3>Why the colors can hide a large jump</h3>
+<p>The screen shows scores after the sigmoid transformation. Near the middle of the scale a change of one logit has a visible effect. Near the top the same raw change barely alters the displayed value.</p>
+<div class="table-wrap">
+<table>
+<caption>Table 2. Equal raw changes at different starting values</caption>
+<thead><tr><th scope="col">Raw logits</th><th scope="col">Raw jump</th><th scope="col">Displayed scores</th><th scope="col">Displayed jump</th></tr></thead>
+<tbody>
+<tr><th scope="row">0 to 1</th><td>1</td><td>0.5000 to 0.7311</td><td>≈ 0.2311</td></tr>
+<tr><th scope="row">8 to 9</th><td>1</td><td>0.999665 to 0.999877</td><td>≈ 0.00021</td></tr>
+</tbody>
+</table>
+</div>
+<p>The ratios in this lesson use raw logits on both sides of the division. That gives both changes in Table 2 the same weight. A ratio calculated on displayed scores instead would emphasize boundaries near the middle of the scale. The two measurements can lead to different conclusions even though the sigmoid preserves rank.</p>
+<p class="reading"><strong>Earlier lesson · 10 min</strong> The <a href="lesson-2.html#post">logit example in week two</a> shifts both cells of one image together. Adding the same constant to an entire image leaves all its raw neighbor differences intact. Its displayed differences can change.</p>
+
+<h3>Counting all the gaps in a square</h3>
+<p>A 32 × 32 crop has 31 horizontal gaps in each of 32 rows. Counting vertically adds another 31 gaps in each of 32 columns. The notebook reads the same square with rows and columns exchanged to include the second direction. A horizontal scan alone would miss a seam running straight across a row, where the jump occurs from one row to the next.</p>
+<div class="working">
+<p><b>All pairs</b> 31 × 32 × 2 = 1,984.</p>
+<p><b>Aligned boundaries</b> Gaps 4, 8, 12, 16, 20, 24 and 28 give 7 × 32 × 2 = 448 pairs.</p>
+<p><b>Other pairs</b> 1,984 − 448 = 1,536.</p>
+</div>
+<p>Offset one includes gap 1 through gap 29 at intervals of four, giving eight boundary positions in each direction. Each group therefore needs its own count when computing a mean. If the other pairs all have zero jump, the denominator is zero and the ratio is undefined. A very small denominator can also make a modest edge look dramatic.</p>
+
+<h3>Moving the crop by one patch</h3>
+<p>The default crop starts at full-map row 48. A line before full-map row 56 lies eight rows from the top of that crop. Moving the crop up to row 44 puts the same line 12 rows from its top. Both 8 and 12 are multiples of four. The alignment survives, while four new rows enter at the top and four leave at the bottom.</p>
+<p>A move to row 47 would put that same line nine rows from the top. Its local offset would become one. A peak changing position in crop coordinates can therefore come from a change in the origin alone. This is why the lab uses a move of four rows to study sensitivity to the sampled area.</p>
+
+<h3>A smaller seam and a better ranking</h3>
+<p>Jump ratios use predictions alone. Average precision uses the order of those predictions together with tomorrow’s detections. Smoothing a forecast could erase a seam while pushing a narrow line of genuine detections below neighboring background cells. The AP comparison tests whether the ranking improved.</p>
+<p>A <strong>fold</strong> determines which fires are used for training and testing. A <strong>seed</strong> controls random choices in a training run. The notebook gives four pairs of results, each matched on fold and seed. Both columns in a row subtract the same Res18 AP. Subtracting the two columns cancels that common reference.</p>
+<div class="working">
+<p><b>Illustrative differences from Res18</b> Swin −0.030 and Swin with detail −0.012.</p>
+<p><b>Gain from adding detail</b> −0.012 − (−0.030) = +0.018.</p>
+<p><b>Share of the original gap closed</b> 0.018 ÷ 0.030 = 60%.</p>
+</div>
+<p>In this example the detail path regains 1.8 AP points and still trails Res18 by 1.2 points. Across several pairs, the notebook divides the mean gain by the original mean deficit. A fraction recovered makes sense when there was a deficit to begin with. The stored AP values cover whole test splits and stay fixed when we move a local crop.</p>
 </section>
+
 <section id="practice" class="phase">
-<p class="eyebrow">RESEARCH LAB · 50–75 MIN</p>
-<h2>Plot all four offsets</h2>
-<p>Use <code>lesson-3.ipynb</code> and <code>wildfire-mini.npz</code> from your student folder. Start with <code>phase = 0</code>.</p>
-<p>Run the chart twice, first at <code>phase = 0</code> and then at <code>1</code>. The marker moves along the same curve because the chart already contains all four offsets. Next set <code>top = 44</code> in the crop cell and rerun the crop and chart. You’ve moved the window up four rows. Which curve changed most?</p>
-<p>The four AP pairs come from earlier training runs evaluated on whole test splits. Moving the grid or crop changes your local measurements. Those four stored pairs stay fixed.</p>
-<details><summary>Run the analysis in Jupyter or Colab</summary>
-<p>In Jupyter, open the notebook in <code>labs</code>. In <a href="https://colab.research.google.com/">Colab</a>, choose File → Upload notebook. Run the cells in order on a CPU and select the NPZ file when prompted.</p>
-
-</details>
-<div class="report-row">
-  <label for="plan">My experiment</label>
-  <p id="plan-hint">Where did you see a seam? Predict its strongest offset before you draw the grid.</p>
-  <textarea id="plan" name="plan" rows="3" aria-describedby="plan-hint"></textarea>
-</div>
-<p><a href="#report">Prepare your 10-minute update →</a></p>
-<details class="extension"><summary>Optional training · Restore a fine-scale path</summary>
-<p>Train the small Swin models with and without a convolutional detail path. Compare jump ratios for each offset and the validation AP at each model’s selected epoch.</p>
-<p class="key"><code>train-3.ipynb</code> · Allow about 3 GPU hours for the planned run. Start in quick mode. The larger <code>wildfire-train-v1.h5</code> file is supplied separately. See the training guide in your student folder.</p>
-<div class="report-row">
-  <label for="run">Training log</label>
-  <p id="run-hint">Record the run name, seed, epoch, validation score and one question raised by the plot.</p>
-  <textarea id="run" name="run" rows="3" aria-describedby="run-hint"></textarea>
-</div>
-</details>
+<p class="eyebrow">LAB · 50–75 MIN</p>
+<h2 id="plan">Compare the same grid alignment in two crops</h2>
+<p>Open <code>lesson-3.ipynb</code> in the <code>labs</code> folder of your student pack. Jupyter reads <code>wildfire-mini.npz</code> from the same folder. If your instructor has approved <a href="https://colab.research.google.com/">Colab</a> for these data, choose File → Upload notebook and select the NPZ file when prompted.</p>
+<ol class="steps">
+<li>Run the crop and chart cells with <code>top</code> at 48 and <code>phase</code> at 0. Locate the peak of one model’s curve and the corresponding edges in the image.</li>
+<li>Change <code>phase</code> to 1 and rerun the chart. The marker moves across the four existing measurements. Then set <code>top</code> to 44 and rerun both the crop and chart cells with the same marker.</li>
+<li>Keep the two offset plots with a caption giving the row origins, the selected model and the position and height of its peak in each crop. Explain what the four-row shift held fixed and which edges entered or left the crop.</li>
+</ol>
+<p id="run">Optional training in the private pack uses <code>train-3.ipynb</code> to compare small Swin models with and without the convolutional detail path.</p>
 </section>
-<section id="report" class="phase">
-<p class="eyebrow">WEEKLY RESEARCH UPDATE · 10 MIN</p>
-<h2>Prepare next week’s update</h2>
-<p>Lay the two crops side by side. Trace the same edge on both and show its peak on the offset plot.</p>
-<details><summary>Example opening</summary><p>“I drew the edge before I turned on the grid. Moving the grid one square changed the ratio. I tried a second crop to see if the peak stayed at the same offset.”</p></details>
-<form id="weekly-update" autocomplete="off">
-<div class="report-row">
-  <label for="question">Research question</label><small>1 min</small>
-  <p id="question-hint">What might create a straight edge?</p>
-  <textarea id="question" name="question" rows="3" aria-describedby="question-hint"></textarea>
+
+<section id="summary" class="phase">
+<p class="eyebrow">SUMMARY</p>
+<h2>Patch boundaries can turn a curve into a staircase</h2>
+<p>A decoder that loses the position of a bend inside a patch may put an abrupt change at the patch edge. A peak that follows the four-cell grid across different crops and fires supports that explanation. A single straight edge could also come from the landscape.</p>
+<p>The grid comparison measures a pattern in the forecast. Paired AP measures how well it ranks tomorrow’s detections. Even a decoder that preserves every detail has little to work with when a pass misses part of the fire. The next lesson brings in another view of that ground.</p>
+<div id="report">
+<h3>Next week’s oral update <small>5–7 min</small></h3>
+<ol class="report-list">
+<li><strong>What you learned.</strong> Show the two curves and explain what a peak at one offset means.</li>
+<li><strong>What was difficult.</strong> Point to an edge that could belong either to a patch boundary or to the landscape.</li>
+<li><strong>What you tried.</strong> Describe how the new crop changed the evidence and what the local measurement leaves unresolved.</li>
+<li><strong>Looking ahead.</strong> Preview <a href="lesson-4.html#read">the second satellite view</a> and describe one detail another pass might reveal.</li>
+</ol>
 </div>
-<div class="report-row">
-  <label for="method">What I did</label><small>2 min</small>
-  <p id="method-hint">Which crop, model and grid offsets did you compare?</p>
-  <textarea id="method" name="method" rows="3" aria-describedby="method-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="evidence">What I found</label><small>2 min</small>
-  <p id="evidence-hint">Show a curve and a paired AP difference.</p>
-  <textarea id="evidence" name="evidence" rows="3" aria-describedby="evidence-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="problem">What surprised me</label><small>2 min</small>
-  <p id="problem-hint">Which visual judgment disagreed with a reading?</p>
-  <textarea id="problem" name="problem" rows="3" aria-describedby="problem-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="attempt">What I tried and why</label><small>2 min</small>
-  <p id="attempt-hint">What happened four rows higher?</p>
-  <textarea id="attempt" name="attempt" rows="3" aria-describedby="attempt-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="next">Next step</label><small>1 min</small>
-  <p id="next-hint">Would a cleaner edge recover a signal the sensor missed?</p>
-  <textarea id="next" name="next" rows="3" aria-describedby="next-hint"></textarea>
-</div>
-<div class="report-actions"><button type="button" id="export">Download this week’s notes</button>
-<button type="button" id="all">Download all weeks</button></div>
-<p class="saved" role="status">Notes save in this browser.</p>
-</form></section>
+</section>
 <footer><a href="lesson-2.html">← Ranking forecasts</a><a href="lesson-4.html">A second view →</a></footer>
 </main></div>
 </body></html>

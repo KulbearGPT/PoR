@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="../../med/next-steps/lesson.css">
 <link rel="stylesheet" href="../../med/research-course/research.css">
 <link rel="stylesheet" href="../../med/research-course/study.css">
-<link rel="stylesheet" href="wildfire.css?v=2">
-<script src="wildfire.js?v=2" defer></script>
+<link rel="stylesheet" href="wildfire.css?v=3">
+<script src="wildfire.js?v=3" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,144 +32,121 @@
 <header class="hero">
 <p class="eyebrow">RESEARCH COURSE · WEEK 06</p>
 <h1>Did the fire go out, or did the signal disappear?</h1>
-<p class="lead">Audit tomorrow’s labels, then separate a change in scoring from a change in training.</p>
+<p class="lead">A satellite detects heat today. Tomorrow the same square is blank, yet another satellite sees heat one cell to the east. That small disagreement can change how we score an entire forecast.</p>
 </header>
 <nav class="phases" aria-label="Week 6 study plan">
-<a href="#read">Before class</a><a href="#class">Meeting</a><a href="#post">After class</a><a href="#practice">Lab</a><a href="#report">Report</a>
+<a href="#read">Before class</a><a href="#class">In class</a><a href="#post">After class</a><a href="#practice">Lab</a><a href="#summary">Summary</a>
 </nav>
 <section id="read" class="phase">
-<p class="path-note">For each Foundations reading, stop at the next heading and use Back to return here.</p>
-<p class="eyebrow">PRE-READING · 55 MIN</p>
-<h2>A dark pixel on the second day</h2>
-<h3>Start with the official record <small>15 min</small></h3>
-<p>Draw two days of a five-by-five grid. Mark a detection at the center today. Leave that same position dark tomorrow. The exercise calls this a go-out. The name describes a transition in the record. List three ground or observation histories compatible with it. Include a change in what the satellite could see.</p>
-<p>Read <a href="../lessons.html#w2-thr">Thresholded metrics</a>. Suppose the model gave this cell a high score. Against the official negative label, a thresholded forecast may count it as a false alarm. Would you be willing to overwrite the label on the strength of the model’s own score? Write down an independent observation that would help you investigate.</p>
-<h3>Choose a flagging rule <small>30 min</small></h3>
-<p>On a third grid mark where a second instrument detected heat tomorrow. A strict flag requires a go-out with another VIIRS detection at the same cell. The broader exercise rule also considers nearby detections from another VIIRS or MODIS and a cloud flag. A flagged cell goes on your list for review.</p>
-<p>Move the second detection one square east. Test both rules on the original center. Remove it, then add a cloud flag at the center. Make a table with one row for each version. Add an example where there was no detection today. Can that cell be a go-out?</p>
-<h3>Draw the deadline again <small>10 min</small></h3>
-<p>In week four the extra observations came from the input day. Here you inspect the following day to check labels after prediction. Draw arrows into a box marked forecast and another marked audit. Put all the next-day evidence into the appropriate box.</p>
-<details><summary>Check the center cell</summary><p>An adjacent detection can trigger the broad rule while failing the strict one. Cloud alone can trigger the broad flag for a go-out. If today’s cell was dark, neither rule in this exercise flags it.</p></details>
-<p><a href="#prediction">Write your prediction</a></p>
-<div class="report-row">
-  <label for="prediction">Before you look</label>
-  <p id="prediction-hint">Which evidence would make you flag a cell for review? Predict how excluding that cell could affect AP.</p>
-  <textarea id="prediction" name="prediction" rows="3" aria-describedby="prediction-hint"></textarea>
-</div>
-<p class="saved" role="status">Notes save in this browser.</p>
+<p class="eyebrow">BEFORE CLASS · 45 MIN INCLUDING THE READINGS</p>
+<h2>A detection disappears from the map</h2>
+<p>Follow one square through two daily fire maps. Today the instrument that supplies the official record detects heat there, so the square has a value of 1. Tomorrow the official map shows 0. In the lab this transition from 1 to 0 is called a <strong>go-out</strong>. The name describes what happened in the record.</p>
+<p>Several histories can produce the same pair of numbers. The fire may have died down. An active front may have moved into the next square. A cloud may have blocked the view during the satellite pass. Even under a clear sky, a brief flare between passes could leave no detection in tomorrow’s record.</p>
+<p>A forecaster that gives this square a high score may have a good reason. Today’s detections might form a continuous line through it. If the score exceeds the chosen threshold, the forecast calls for a detection tomorrow. Against the official 0, that call counts as a false alarm. Using the model’s confidence to correct the label would let the model help decide which of its own apparent mistakes count.</p>
+<p class="reading"><strong>Foundations · 10 min</strong> The four outcomes in <a href="../lessons.html#w2-thr">Thresholded metrics</a> show where a false alarm enters precision. The reference in this lesson is the official satellite record. A false alarm means the forecast disagreed with that record.</p>
+
+<h3 id="prediction">A second observation after the deadline</h3>
+<p>Suomi NPP and NOAA-20 each carry a VIIRS instrument. If one supplies the official map for the date, the other can give us a second view. MODIS provides another source of detections. Because the satellites can pass at different times and sample different areas on the ground, their maps can disagree even when both instruments work properly.</p>
+<p>In <a href="lesson-4.html#read">week four</a>, a second view that arrived before the forecast deadline could help predict tomorrow’s map. Here we wait until tomorrow and use the new evidence to examine the labels after the forecast has been made. Letting tomorrow’s cloud flag into today’s forecast would give the model information it could never have at that deadline.</p>
+<p>A <strong>flag</strong> marks a location for review. A <strong>scoring mask</strong> records which locations contribute to a metric. A flagged location can be left out of a calculation while its official label remains unchanged.</p>
+<p class="reading"><strong>Foundations · 10 min</strong> In <a href="../lessons.html#w3-why">Missing observations</a>, several observation histories produce the same zero in a model input. Here the ambiguous zero occurs one day later, in the map used for scoring.</p>
 </section>
+
 <section id="class" class="phase">
-<p class="eyebrow">RESEARCH MEETING · 30 MIN</p>
-<h2>When a higher score comes from a different test</h2>
-<p><strong>0–10 min · Your update</strong></p>
-<p>Show last week’s two contrasts and explain why the subtraction matters. If both methods were scored against the same imperfect reference, what would you still want to check?</p>
-<p><a href="lesson-5.html#report">Open last week’s notes</a> · <a href="#prediction">Revisit your prediction</a></p>
-<h3>10–15 min · Find the eligible cells</h3>
-<p>Start with Keep all. Read the pale cells as detections that disappeared from the official map. Select Strict. Which disappearances now have another detection at exactly the same location?</p>
-<figure id="demo" class="demo">
-<figcaption id="origin">Practice example · Generated for this exercise</figcaption>
-<details id="case-file"><summary>Use the course cases from your student folder</summary>
-<p>Open <code>cases.json</code> from your student folder. The file stays on your device. Reloading the page restores the practice example.</p>
-<label>Local case file <input type="file" accept=".json" id="case"></label>
-<p id="message" role="status"></p><button id="reset" type="button">Return to practice</button></details>
-<div id="controls"></div>
-<div id="display"></div>
-<output id="reading" aria-live="polite"></output>
-<p class="key" id="key"></p>
+<p class="eyebrow">IN CLASS · 30 MIN</p>
+<h2>One forecast under three scoring rules</h2>
+<p class="agenda">The <a href="lesson-5.html#report">week five update</a> takes the first 5–7 minutes. We spend 15 minutes following a disputed cell through three scoring rules. The remaining time is for discussion and the first lab map.</p>
 
-<noscript>Enable JavaScript to use the viewer and save your notes.</noscript>
-</figure>
-<h3>15–20 min · Change the mask</h3>
-<p>Choose Broad. Record excluded and retained counts next to AP. The maps show one window. The score covers a larger set. Name what the model did between these two readings.</p>
-<h3>20–25 min · Change the training question</h3>
-<p>Draw two rows. In one, keep predictions fixed and change who gets scored. In the other, train two models and use identical scoring pixels. Which row could support a decision about how to train next time?</p>
-<h3>25–30 min · Decide what to save</h3>
-<p>Choose Broad and inspect the featured cell under the maps. Check all three possible reasons for a flag. With your local file, use the first analysis cell after setup in <code>lesson-6.ipynb</code> to verify the coordinates. Plan a random-removal control for training.</p>
+<h3>The cell in the middle</h3>
+<p>Picture a square at the center of a five-by-five window. The official map records a go-out there. <strong>Keep all</strong> retains it as a negative. <strong>Strict</strong> excludes it if the other VIIRS instrument detects heat in that very square tomorrow. <strong>Broad</strong> accepts a detection within one cell, including the center, from the other VIIRS or MODIS. A cloud flag at the center also qualifies on its own.</p>
+<div class="table-wrap">
+<table>
+<caption>Table 1. How each rule treats the center cell as the evidence changes</caption>
+<thead><tr><th scope="col">Official record</th><th scope="col">Tomorrow’s other evidence</th><th scope="col">Keep all</th><th scope="col">Strict</th><th scope="col">Broad</th></tr></thead>
+<tbody>
+<tr><th scope="row">1 → 0</th><td>Other VIIRS at center</td><td>Keep</td><td>Exclude</td><td>Exclude</td></tr>
+<tr><th scope="row">1 → 0</th><td>Other VIIRS one cell east</td><td>Keep</td><td>Keep</td><td>Exclude</td></tr>
+<tr><th scope="row">1 → 0</th><td>MODIS nearby and cloud at center</td><td>Keep</td><td>Keep</td><td>Exclude</td></tr>
+<tr><th scope="row">1 → 0</th><td>Cloud alone</td><td>Keep</td><td>Keep</td><td>Exclude</td></tr>
+<tr><th scope="row">1 → 0</th><td>No flag</td><td>Keep</td><td>Keep</td><td>Keep</td></tr>
+<tr><th scope="row">0 → 0</th><td>Other VIIRS at center</td><td>Keep</td><td>Keep</td><td>Keep</td></tr>
+</tbody>
+</table>
+</div>
+<p>The last row falls outside the audit because there was no detection today. The third row has two reasons for review, yet only one cell leaves the ranking. That is why adding the counts for individual flags can overstate the number excluded.</p>
+<div id="demo" data-lesson="6"></div>
+
+<h3>How far a detection can move</h3>
+<p>Suppose a hot patch straddles the eastern edge of the center square. Small differences in where the two instruments place it on the grid can send their detections to opposite sides of that edge. Broad can catch this kind of disagreement. The same rule would also flag the center if a different patch began burning one cell east. A cloud makes it harder to see the center but supplies no direct evidence of heat.</p>
+<p>Strict selects a narrower kind of disagreement. Even at the same location, a detection several hours later may reflect a new flare. The two rules give us different sets of uncertain cases. Neither tells us how long a fire burned between passes.</p>
 </section>
+
 <section id="post" class="phase">
-<p class="eyebrow">POST-READING · 120–150 MIN</p>
-<h2>How to audit an uncertain target</h2>
+<p class="eyebrow">AFTER CLASS · 100–120 MIN INCLUDING THE READINGS</p>
+<h2>How average precision can rise with every forecast held fixed</h2>
+<p>Consider five cells A through E, in order from highest forecast score to lowest. Their official labels are 0, 1, 0, 1, 0. Suppose A and E are both go-outs. One was near the top of the forecast, the other was last. We can see exactly what each contributes by leaving out one at a time.</p>
+<p class="reading"><strong>Foundations · 10 min</strong> The worked ranking in <a href="../lessons.html#w2-ap">Average precision</a> shows how to average the precisions at positive cells when all scores differ. In this ranking the two official detections are B and D.</p>
+<div class="table-wrap">
+<table>
+<caption>Table 2. One deletion at a time, with the original forecast scores</caption>
+<thead><tr><th scope="col">Cells in rank order</th><th scope="col">Precision at B</th><th scope="col">Precision at D</th><th scope="col">AP</th></tr></thead>
+<tbody>
+<tr><th scope="row">A B C D E</th><td>1/2</td><td>2/4</td><td>0.500</td></tr>
+<tr><th scope="row">B C D E</th><td>1/1</td><td>2/3</td><td>0.833</td></tr>
+<tr><th scope="row">A B C D</th><td>1/2</td><td>2/4</td><td>0.500</td></tr>
+</tbody>
+</table>
+</div>
+<p>With A removed, B becomes the first cell and D becomes the third. Their precisions average to (1 + 2/3) ÷ 2, about 0.833. Removing E instead changes neither rank. The two shortened lists have the same number of cells and the same fraction of positives. Where the missing negative sat in the ranking explains the entire difference.</p>
+<p>Both audit rules remove only official negatives. With fixed scores, each positive keeps the same number of positives at or above its score. The total number of cells at or above that score can only stay the same or fall. Precision there can therefore only stay the same or rise. This explains the direction of the AP change before we know whether any disputed label was wrong.</p>
 
-<h3>Remove a negative by hand <small>40 min</small></h3>
-<p>Rank five cells with labels [0, 1, 0, 1, 0]. Use the method from week two to calculate AP. Remove the first negative and repeat. Now restore the original list and remove only the final negative. How much did the scores change? Check the original scores beside the cells you kept.</p>
-<p>Compare these two deletions with the browser exercise. Both the strict and broad masks select from official negatives. With a fixed ranking, deleting only negatives cannot push a positive farther down the list. This gives you a reason to expect the direction of the AP change even before you see the numbers.</p>
-<h3>Test a change in learning <small>40 min</small></h3>
-<p>Read <a href="../lessons.html#w4-branches">Matched controls</a>. During training a loss function assigns an error to each supervised pixel. If a mask removes a pixel from the loss, it contributes no direct error at that step. Retaining it as zero gives a high positive prediction a penalty. A soft target such as 0.5 gives yet another training signal.</p>
-<p>Compare retaining the official labels, skipping disputed cells and skipping an equal count of randomly chosen negatives. Keep the evaluation target fixed. Which comparison controls the amount of supervision removed? Check who can enter the random pool. The training exercise samples negatives per image. A narrower pool restricted to go-outs would ask a slightly different question.</p>
-<h3>Track the mask through the code <small>40 min</small></h3>
-<p>Start at the boolean expression for gone. Translate each operator into a word. Now follow strict and broad. Pick one pixel that enters broad alone and check both the neighbor flags and the cloud flag. Several reasons may apply at once. Count each cell once, even when several flags overlap.</p>
-<p>The case viewer applies the strict and broad audit rules you explored above. The archived training comparison also has its own exclusion column, which can include missing GOES observations. Keep each definition beside its score. To evaluate training on the original task, hold the official column still and subtract the two training rows. Then change columns and describe the new evaluation population.</p>
-<details><summary>Check the five cells</summary><p>The original AP is (1/2 + 2/4) ÷ 2 = 0.5. After deleting the first negative it is (1 + 2/3) ÷ 2, about 0.833. Removing only the final negative leaves 0.5.</p></details>
-<details><summary>Optional · Audit a borderline example · 30 min</summary><p>A secondary detection lies just across the edge of a coarse pixel. Sketch the possible locations inside both pixels. Explain why a neighbor rule might catch genuine registration error and why it could also absorb a different fire. Write a rule you would apply before reading model scores.</p></details>
+<h3>One window and a pooled score</h3>
+<p>In the lab, the ring on the map locates a cell selected by Broad alone. The printed row gives its coordinates and the reasons for the flag. The map shows one event, while the AP calculation ranks cells from three complete event images together. Changing the image on display leaves that pooled ranking intact.</p>
+<p>Removing a high-scoring negative from one fire can raise the precision at positives on the other two fires. Calculating AP separately for each event and averaging the three values would miss that interaction. The number of excluded and retained cells belongs beside each pooled score so the reader can see how much of the test changed.</p>
+
+<h3>What happens when a label changes during training</h3>
+<p>During training a loss function measures the error at each supervised cell. For a cell labelled 0, a high forecast produces a large penalty. Skipping that cell removes its direct contribution to the update. Its neighbors still contribute, and the same network weights help make forecasts at many locations. The model can still learn about the area around the skipped cell.</p>
+<p>There are several ways to use the audit. <strong>Aligned</strong> trains on the official labels. <strong>Masked</strong> skips disputed locations. <strong>Soft</strong> assigns disputed cells an intermediate target of 0.5, which still contributes to the loss. <strong>Union</strong> adds next-day NOAA-20 detections to the positive labels. A change in the target can alter the resulting forecast across the whole grid.</p>
+<p>The simplest comparison trains Aligned and Masked, then scores both on the complete official target. It tells us the combined effect of removing supervision and choosing particular locations to skip. To isolate the choice of locations, <strong>Random</strong> skips the same number of negative cells per training image. Every positive remains. An image with no disputed cells loses no supervision in either method.</p>
+<p class="reading"><strong>Foundations · 15 min</strong> In <a href="../lessons.html#w4-branches">Matched controls</a>, two runs receive equal time for further training. Here the quantity held equal is the number of skipped negatives within each image. That makes Random the closest comparison for Masked.</p>
+
+<h3>Reading the training results down one column</h3>
+<p>In each fold and seed, subtract Random AP from Masked AP using <strong>all official evaluation cells</strong>. A positive difference favors targeting the disputed cells over random removal under that evaluation rule. If both methods lag behind Aligned, keeping every label may still be the better choice. A random pool restricted to go-outs would test a narrower claim about which disappearances to skip.</p>
+<p>The archived training comparison includes a second evaluation column. Its exclusion rule also accounts for missing GOES observations, so its population can differ from either audit mask in Table 1. Moving across the columns changes who gets scored. Comparing the training methods down a single column keeps that choice fixed.</p>
 </section>
+
 <section id="practice" class="phase">
-<p class="eyebrow">RESEARCH LAB · 50–75 MIN</p>
-<h2>Write two rows of evidence</h2>
-<p>Use <code>lesson-6.ipynb</code> and <code>wildfire-mini.npz</code> from your student folder. Start with <code>i = 1</code>.</p>
-<p>Run <strong>Change the scoring population</strong> with <code>i = 1</code>. In the printed row, copy the event, coordinates, same-cell VIIRS, nearby VIIRS, nearby MODIS and cloud flags. Try <code>i = 0</code>. The picture changes, but the AP calculation still pools all three events. Then compare Masked with Random on the official target.</p>
-<div class="readings"><table><caption>Bring these two rows to your update</caption><thead><tr><th>Question</th><th>Keep fixed</th><th>Record</th></tr></thead><tbody>
-<tr><th scope="row">Who gets scored?</th><td>One stored forecast</td><td>All, strict, broad. Count removed pixels and report pooled AP.</td></tr>
-<tr><th scope="row">How should we train?</th><td>All official evaluation pixels</td><td>Mean AP of Masked minus Random over paired runs. State the direction.</td></tr></tbody></table></div>
-<details><summary>Run the analysis in Jupyter or Colab</summary>
-<p>In Jupyter, open the notebook in <code>labs</code>. In <a href="https://colab.research.google.com/">Colab</a>, choose File → Upload notebook. Run the cells in order on a CPU and select the NPZ file when prompted.</p>
-
-</details>
-<div class="report-row">
-  <label for="plan">My experiment</label>
-  <p id="plan-hint">Which negatives would you skip? How would you choose the same number at random?</p>
-  <textarea id="plan" name="plan" rows="3" aria-describedby="plan-hint"></textarea>
+<p class="eyebrow">LAB · 50–75 MIN</p>
+<h2 id="plan">Make a two-row audit of a disputed label</h2>
+<p>Open <code>lesson-6.ipynb</code> in your student pack’s <code>labs</code> folder with <code>wildfire-mini.npz</code> beside it. If your instructor has approved <a href="https://colab.research.google.com/">Colab</a> for these data, choose File → Upload notebook and select the NPZ file when prompted.</p>
+<p>Start with event index 1 in the scoring section. Match the ring on the map to the printed row and column. Identify the evidence that puts this cell in Broad alone. Switch to index 0 to see a different window over the same pooled calculation. Use the following two rows as the caption for your chosen map.</p>
+<div class="table-wrap">
+<table>
+<caption>Two comparisons to report alongside the event and cell coordinates</caption>
+<thead><tr><th scope="col">Comparison</th><th scope="col">Held fixed</th><th scope="col">Evidence</th></tr></thead>
+<tbody>
+<tr><th scope="row">Scoring rules</th><td>Stored Stacked forecasts for three events</td><td>Counts excluded and retained, plus pooled AP for Keep all, Strict and Broad</td></tr>
+<tr><th scope="row">Training methods</th><td>All official evaluation cells</td><td>Mean paired AP difference for Masked minus Random across six folds</td></tr>
+</tbody>
+</table>
 </div>
-<p><a href="#report">Prepare your 10-minute update →</a></p>
-<details class="extension"><summary>Optional training · Change the training mask</summary>
-<p>Compare retaining labels, skipping flagged cells and dropping as many random negative cells. Score all three on the same complete validation set. Record the difference for each seed.</p>
-<p class="key"><code>train-6.ipynb</code> · Allow about 3.5 GPU hours for the planned run. Start in quick mode. The larger <code>wildfire-train-v1.h5</code> file is supplied separately. See the training guide in your student folder.</p>
-<div class="report-row">
-  <label for="run">Training log</label>
-  <p id="run-hint">Record the run name, seed, epoch, validation score and one question raised by the plot.</p>
-  <textarea id="run" name="run" rows="3" aria-describedby="run-hint"></textarea>
-</div>
-</details>
+<p id="run">For optional training, <code>train-6.ipynb</code> in the private pack compares keeping the labels with targeted and random removal.</p>
 </section>
-<section id="report" class="phase">
-<p class="eyebrow">WEEKLY RESEARCH UPDATE · 10 MIN</p>
-<h2>Prepare next week’s update</h2>
-<p>Start at the cyan square. Which flags overlap there? Use the two rows from your lab to explain the two AP changes.</p>
-<details><summary>Example opening</summary><p>“I removed one high-scoring negative and AP went up. The model made the same predictions both times. To check whether skipping labels helped training, I compared Masked and Random on the same pixels.”</p></details>
-<form id="weekly-update" autocomplete="off">
-<div class="report-row">
-  <label for="question">Research question</label><small>1 min</small>
-  <p id="question-hint">Which disappearance did you investigate?</p>
-  <textarea id="question" name="question" rows="3" aria-describedby="question-hint"></textarea>
+
+<section id="summary" class="phase">
+<p class="eyebrow">SUMMARY</p>
+<h2>A blank square leaves the cause open</h2>
+<p>The official map tells us that a detection disappeared. Nearby heat or cloud cover can give us a reason to review the square, but the record alone cannot establish that the fire went out. In the five-cell example, excluding a high-ranked negative raised AP from 0.500 to 0.833 with the forecast unchanged. To find out whether skipping disputed labels helps learning, we compare trained models on the same official cells.</p>
+<div id="report">
+<h3>Next week’s oral update <small>5–7 min</small></h3>
+<ol class="report-list">
+<li><strong>What you learned.</strong> Trace one disappearance through the two rows of your audit.</li>
+<li><strong>What was difficult.</strong> Describe the competing explanations for your flagged location.</li>
+<li><strong>What you tried.</strong> Explain what the random comparison clarified and which uncertainty remains.</li>
+<li><strong>Looking ahead.</strong> Read <a href="lesson-7.html#read">about sensor outages</a> and explain how a missing file would change the way you read a blank map.</li>
+</ol>
 </div>
-<div class="report-row">
-  <label for="method">What I did</label><small>2 min</small>
-  <p id="method-hint">Which flagging rule and evaluation set did you use?</p>
-  <textarea id="method" name="method" rows="3" aria-describedby="method-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="evidence">What I found</label><small>2 min</small>
-  <p id="evidence-hint">Report counts and AP for both kinds of comparison.</p>
-  <textarea id="evidence" name="evidence" rows="3" aria-describedby="evidence-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="problem">What surprised me</label><small>2 min</small>
-  <p id="problem-hint">Which result looked like a training gain at first?</p>
-  <textarea id="problem" name="problem" rows="3" aria-describedby="problem-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="attempt">What I tried and why</label><small>2 min</small>
-  <p id="attempt-hint">What did the random-removal control explain?</p>
-  <textarea id="attempt" name="attempt" rows="3" aria-describedby="attempt-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="next">Next step</label><small>1 min</small>
-  <p id="next-hint">What would you do if the second sensor never arrived?</p>
-  <textarea id="next" name="next" rows="3" aria-describedby="next-hint"></textarea>
-</div>
-<div class="report-actions"><button type="button" id="export">Download this week’s notes</button>
-<button type="button" id="all">Download all weeks</button></div>
-<p class="saved" role="status">Notes save in this browser.</p>
-</form></section>
+</section>
 <footer><a href="lesson-5.html">← Matched controls</a><a href="lesson-7.html">Sensor outages →</a></footer>
 </main></div>
 </body></html>

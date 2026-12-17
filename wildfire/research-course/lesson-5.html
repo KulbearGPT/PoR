@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="../../med/next-steps/lesson.css">
 <link rel="stylesheet" href="../../med/research-course/research.css">
 <link rel="stylesheet" href="../../med/research-course/study.css">
-<link rel="stylesheet" href="wildfire.css?v=2">
-<script src="wildfire.js?v=2" defer></script>
+<link rel="stylesheet" href="wildfire.css?v=3">
+<script src="wildfire.js?v=3" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,143 +32,124 @@
 <header class="hero">
 <p class="eyebrow">RESEARCH COURSE · WEEK 05</p>
 <h1>Does it matter which fire the extra maps came from?</h1>
-<p class="lead">Keep the number of channels fixed and swap the fire they describe. Compare the same runs in pairs.</p>
+<p class="lead">In our example, adding maps of the right fire earns two points of average precision. Comparing that forecast with one built from the wrong fire’s maps produces a four-point gap. The original model sits halfway between the two.</p>
 </header>
 <nav class="phases" aria-label="Week 5 study plan">
-<a href="#read">Before class</a><a href="#class">Meeting</a><a href="#post">After class</a><a href="#practice">Lab</a><a href="#report">Report</a>
+<a href="#read">Before class</a><a href="#class">In class</a><a href="#post">After class</a><a href="#practice">Lab</a><a href="#summary">Summary</a>
 </nav>
 <section id="read" class="phase">
-<p class="path-note">For each Foundations reading, stop at the next heading and use Back to return here.</p>
-<p class="eyebrow">PRE-READING · 55 MIN</p>
-<h2>Extra channels or useful information?</h2>
-<h3>Choose the claim before the comparison <small>15 min</small></h3>
-<p>Suppose a model improves after you add several satellite channels. It now has more inputs, and the new inputs describe the fire being predicted. Either fact could matter. Read the opening example in <a href="../lessons.html#w4-q">The attribution question</a>. Write down the smallest change you would make to test whether the location-specific content is useful.</p>
-<p>Sketch three stacks of maps. Base has the original layers. Aligned adds satellite layers from the correct event. Shuffled adds the same number and kinds of layers from a different event in the same year. Draw an arrow from the extra stack to the event it describes. Which pair keeps the channel count fixed?</p>
-<h3>Predict three differences <small>30 min</small></h3>
-<p>Use one row each for aligned minus base, aligned minus shuffled and shuffled minus base. For each row write one thing that changed, one thing that stayed fixed and your predicted sign. Imagine the wrong event actively distracts a model. Could aligned beat shuffled even if aligned does no better than base?</p>
-<p>Make a numerical example. Give all three models AP values between zero and one. Choose numbers that make the aligned gain over shuffled twice as large as the aligned gain over base. Circle the difference you would use to decide whether to add the channels to an existing pipeline.</p>
-<h3>Pair the runs <small>10 min</small></h3>
-<p>A fold specifies a training and evaluation split. A random seed controls choices such as initial weights and batch order. Draw two folds with two seeds each. Place all three methods beside each other within each row. Mark which cells can be subtracted without changing the evaluation set.</p>
-<details><summary>Check one example</summary><p>Base 0.30, aligned 0.32 and shuffled 0.28 give gains of 0.02 and 0.04. Half the second gap comes from shuffled falling below base. How much did using the wrong map cost?</p></details>
-<p><a href="#prediction">Write your prediction</a></p>
-<div class="report-row">
-  <label for="prediction">Before you look</label>
-  <p id="prediction-hint">Which two methods will you subtract first? What must be true of the dates and seeds in a pair?</p>
-  <textarea id="prediction" name="prediction" rows="3" aria-describedby="prediction-hint"></textarea>
+<p class="eyebrow">BEFORE CLASS · 45 MIN INCLUDING THE READINGS</p>
+<h2>Two fires on the same grid</h2>
+<p>Imagine a line of detections running north along the edge of a fire. A second satellite passes a few hours later and picks up heat just beyond the northern tip. <a href="lesson-4.html#class">Last week</a> we saw how that second view could change our forecast for tomorrow. Now imagine laying the second map over a different fire. Its bright spots still look like fire detections. The northern tip belongs to a different landscape.</p>
+<p>Both maps fit into the same network. Each <strong>channel</strong> is a grid of one quantity, such as a detection flag. Stacking a new channel puts another value at every grid location. A filter in the first layer of the network learns a weight for each new input at each position in its footprint. Adding channels changes what the network can learn even before we consider whose fire the maps describe.</p>
+<p class="reading"><strong>Foundations · 10 min</strong> In <a href="../lessons.html#w4-q">The attribution question</a>, a change in the learning rate comes with extra training time. The ordinary continuation run shows how much an extra round of training could have achieved on its own. Here the extra channels play the role of that extra training time.</p>
+
+<h3 id="prediction">Three forecasts for the same target</h3>
+<p>In the course training design, the original 23 channels include today’s fire map and the environmental layers. The 15 extras carry observations from the other VIIRS instrument, MODIS and GOES, along with information about availability. All three methods predict tomorrow’s official detection map for the original event.</p>
+<div class="table-wrap">
+<table>
+<caption>Table 1. Inputs for one forecast of fire A. Fire B is a different event in the same year.</caption>
+<thead><tr><th scope="col">Method</th><th scope="col">Original maps</th><th scope="col">Extra maps</th><th scope="col">Channels</th></tr></thead>
+<tbody>
+<tr><th scope="row">Base</th><td>Fire A</td><td>None</td><td>23</td></tr>
+<tr><th scope="row">Aligned</th><td>Fire A</td><td>Fire A</td><td>38</td></tr>
+<tr><th scope="row">Shuffled</th><td>Fire A</td><td>Fire B</td><td>38</td></tr>
+</tbody>
+</table>
 </div>
-<p class="saved" role="status">Notes save in this browser.</p>
+<p>For a team that already runs Base, the practical question is how much it gains by switching to Aligned. To study why the extra maps help, we need the last two rows. They give the network the same number and kinds of inputs. Only Aligned keeps the connection between a new detection and the terrain underneath it.</p>
+
+<h3>What counts as a pair</h3>
+<p>A <strong>fold</strong> assigns events to training and evaluation. A <strong>seed</strong> controls random choices such as the initial weights and the order of training examples. In a paired comparison we keep the fold and seed fixed as we move across the three methods. The same fires appear on the test, and each method gets the same training budget. Different input sizes can still lead to different initial weights.</p>
+<p>Within one run we pool the eligible cells across the test images and rank them by forecast score. <strong>Average precision (AP)</strong> rewards a method that puts tomorrow’s detections near the top. A run produces one AP on a scale from 0 to 1. A difference of 0.02 equals two percentage points on that scale.</p>
+<p class="reading"><strong>Foundations · 10 min</strong> The five cells in <a href="../lessons.html#w2-ap">Average precision</a> show which ranks contribute to the average. Here the ranking spans an entire test fold, so a high score on one fire can push a detection on another fire down the list.</p>
 </section>
+
 <section id="class" class="phase">
-<p class="eyebrow">RESEARCH MEETING · 30 MIN</p>
-<h2>Keep the questions separate</h2>
-<p><strong>0–10 min · Your update</strong></p>
-<p>Open the two captions from week four. Identify the window where another sensor changed your judgment. Which part of the gain could you attribute to that sensor? Name the comparison you were missing.</p>
-<p><a href="lesson-4.html#report">Open last week’s notes</a> · <a href="#prediction">Revisit your prediction</a></p>
-<h3>10–15 min · Read one fold</h3>
-<p>Start with aligned minus base. Find the first fold. Identify the method that benefits from a positive number. Reverse the subtraction and explain why the sign changes while the underlying scores stay fixed.</p>
-<figure id="demo" class="demo">
-<figcaption id="origin">Practice example · Generated for this exercise</figcaption>
-<details id="case-file"><summary>Use the course cases from your student folder</summary>
-<p>Open <code>cases.json</code> from your student folder. The file stays on your device. Reloading the page restores the practice example.</p>
-<label>Local case file <input type="file" accept=".json" id="case"></label>
-<p id="message" role="status"></p><button id="reset" type="button">Return to practice</button></details>
-<div id="controls"></div>
-<div id="display"></div>
-<output id="reading" aria-live="polite"></output>
-<p class="key" id="key"></p>
+<p class="eyebrow">IN CLASS · 30 MIN</p>
+<h2>Where the four-point gap comes from</h2>
+<p class="agenda">The first 5–7 minutes are for the <a href="lesson-4.html#report">week four update</a> on a second satellite view. We spend 15 minutes working through the three comparisons, then discuss the donor rule and open the lab.</p>
+<p>Suppose the three methods score 0.30, 0.32 and 0.28 on the same fires. The table keeps each method’s AP fixed while we change the comparison.</p>
+<div class="table-wrap">
+<table>
+<caption>Table 2. Paired differences in a numerical example</caption>
+<thead><tr><th scope="col">Comparison</th><th scope="col">AP difference</th><th scope="col">Interpretation</th></tr></thead>
+<tbody>
+<tr><th scope="row">Aligned − Base</th><td>0.32 − 0.30 = <strong>+0.02</strong></td><td>Adding the correct maps helps.</td></tr>
+<tr><th scope="row">Aligned − Shuffled</th><td>0.32 − 0.28 = <strong>+0.04</strong></td><td>Correct maps beat maps from another fire.</td></tr>
+<tr><th scope="row">Shuffled − Base</th><td>0.28 − 0.30 = <strong>−0.02</strong></td><td>Using another fire’s maps costs two points.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Starting from Shuffled, it takes two points just to get back to Base. The next two points take us from Base to Aligned. So only half of the four-point gap represents an improvement over the original model. The other half comes from how poorly Shuffled performs.</p>
+<div class="working">
+<p><strong>Aligned − Base</strong> = (Aligned − Shuffled) + (Shuffled − Base)</p>
+<p>+0.02 = +0.04 + (−0.02)</p>
+</div>
+<p>This relationship holds for every matched row. If Aligned and Base had tied at 0.30, Aligned would still beat Shuffled by 0.02. We would have evidence that the choice of donor mattered, with no improvement to offer a team already using Base.</p>
+<div id="demo" data-lesson="5"></div>
 
-<noscript>Enable JavaScript to use the viewer and save your notes.</noscript>
-</figure>
-<p>Under the bars, compare the two runs in the first fold. Each row uses the same seed across all three models. Cover the difference column with your hand, subtract the two AP values yourself and then average your two answers. Match that mean to the first bar. The table follows your choices.</p>
-<h3>15–20 min · Hold the input count fixed</h3>
-<p>Restore aligned on the left. Replace base with shuffled. Find a fold where the magnitude changes. Is the shuffled method better or worse than base in that fold? Verify by directly subtracting the two.</p>
-<h3>20–25 min · Read across folds</h3>
-<p>Count positive differences before you read the average. Would a large improvement on one fold compensate for declines on several others? State what a fold represents before deciding how to weight it.</p>
-<h3>25–30 min · Plan a control</h3>
-<p>Specify when to shuffle. Comparing a model trained on aligned inputs with itself after a test-time swap measures sensitivity to disruption. Training and evaluating a shuffled model asks what it can learn from unrelated channels.</p>
+<h3>When the swap happens</h3>
+<p>Imagine training Aligned until it learns to follow a second detection beyond the northern tip. Swapping in a different fire only at test time breaks a relationship it has learned to trust. The score drop measures its sensitivity to that disruption.</p>
+<p>Shuffled gets donor maps throughout training and evaluation. It can learn to ignore a distracting channel, or use a cue the shuffle preserves. Its score estimates how well a model can learn under that arrangement. The two experiments can produce very different gaps.</p>
 </section>
+
 <section id="post" class="phase">
-<p class="eyebrow">POST-READING · 120–150 MIN</p>
-<h2>How much credit belongs to alignment?</h2>
+<p class="eyebrow">AFTER CLASS · 100–120 MIN INCLUDING THE READINGS</p>
+<h2>From a donor event to an estimate across folds</h2>
+<h3>Moving eight days together</h3>
+<p>Consider three events A, B and C in the same year and the same part of the split. Each has eight input days. A rotation sends B’s extras to A, C’s to B and A’s to C. Day three of A keeps its terrain, weather, original detections and day-four target. The entire extra stack comes from day three of B. The day numbers refer to positions in each event, so the calendar dates can differ.</p>
+<p>Moving all eight days together keeps the donor’s sequence intact. Moving the availability flags with their measurements preserves the relationship between a blank map and the record of whether the instrument was available. A random permutation could return one or more events to themselves. A rotation by a nonzero number of whole events, less than the number in the group, avoids that problem. A year with only one event has no eligible donor under this rule.</p>
+<p>The rotation takes place separately within training and evaluation. That separation matters because a map from a test fire could otherwise reach the model during training. A useful audit follows the original and donor event IDs through the rotation. They must differ on every row while the year and the position within the event agree.</p>
 
-<h3>Follow a shuffled example <small>40 min</small></h3>
-<p>Trace one eight-day event through the training notebook. Its original layers and targets stay together. The extra layers move as a block from a different event in the same year. Draw arrows for three events in a cycle. Why would a completely random permutation sometimes leave an event paired with itself?</p>
-<p>Two fires in the same year can differ in weather, season and cloud cover. Which clues in the donor maps might still help the model? Read <a href="../lessons.html#w4-conf">Spot the extra change</a> and add a row to your design for a stricter control. What new difficulty would it introduce?</p>
-<p><strong>From eight days to one score.</strong> Each seed trains one copy of each model. At evaluation, pool the eligible pixels across the test images for that fold to get one AP per model. The seed gives you another run of the same comparison. The fold determines which fires appear on the test.</p>
-<h3>Average in the right order <small>40 min</small></h3>
-<p>A pair of seeds gives gains 0.02 and 0.04 on the first fold. Another pair gives 0.05 and 0.03 on the second. Compute each fold mean, then average the two means. Copy the first fold five more times and average every row. Did you create five new tests?</p>
-<p>For each of the six folds in the analysis notebook, compute the two seed differences before taking the mean. Compare your answer to the interactive bars with the local case file open. Then read the larger twelve-fold comparison. Identify which methods are present there. Which column would you need to compare Aligned with Shuffled on the other six folds?</p>
-<h3>Treat uncertainty as part of the result <small>40 min</small></h3>
-<p>An interval built from variation across folds depends on what counts as a new observation. The lab prints a nominal 95% interval using the fold means. If the same test year appears in several splits, hard conditions in that year affect multiple rows together. The rows may carry less independent information than their count suggests.</p>
-<p>Draw a number line and mark zero. Copy the interval for aligned minus shuffled. Write what the observed sign says and what the interval leaves plausible. Pick one fold with a small gap. Would collecting another random seed or evaluating another year tell you more about the uncertainty you care about?</p>
-<details><summary>Check the paired average</summary><p>The fold means are 0.03 and 0.04. Their mean is 0.035. The identity aligned minus base = (aligned minus shuffled) + (shuffled minus base) holds in each matched row.</p></details>
-<details><summary>Optional · Design a failure case · 30 min</summary><p>Imagine the shuffled channels retain the same seasonal cue but come from a fire in a very different landscape. Design two donor rules and predict which difference might shrink. Include one test for accidental matches and one way to keep model selection identical.</p></details>
+<h3>What a same-year donor preserves</h3>
+<p>Two fires from one year can share a pattern of sensor coverage. They can also occur in different seasons, under different cloud conditions and over different terrain. A network may learn that a particular availability pattern predicts the frequency of detections in a year. It could use that clue even when the locations are wrong.</p>
+<p>A narrower donor rule might match the month and region as well. That would preserve more seasonal and geographic information. It would also leave fewer donors. If the narrower rule forces us to drop events, a fair comparison repeats the original rule on that same smaller set. Otherwise a change in the mix of fires could account for the difference.</p>
+<p class="reading"><strong>Foundations · 15 min</strong> <a href="../lessons.html#w4-conf">Spot the extra change</a> presents three comparisons in which more than one part of the training design changes. The donor example adds a similar problem at evaluation time when a stricter rule changes which fires qualify.</p>
+
+<h3>Giving each fold the same weight</h3>
+<p>Suppose we repeat one comparison with two seeds in each of two folds. Each entry below already subtracts the reference AP from the candidate AP on the same test images.</p>
+<div class="working">
+<p><strong>First fold</strong> (+0.02 + 0.04) ÷ 2 = +0.03</p>
+<p><strong>Second fold</strong> (+0.05 + 0.03) ÷ 2 = +0.04</p>
+<p><strong>Mean across folds</strong> (+0.03 + 0.04) ÷ 2 = +0.035</p>
+</div>
+<p>A second seed tells us how much the result changes when training starts again on the same split. Five more seeds on the first fold would tell us more about that split. Averaging all runs together would then give its fires seven votes and the second fold’s fires two. Taking the mean within each fold first keeps the two groups equally weighted.</p>
+<p>The notebook has six folds with all three methods and a second table covering twelve folds with Base and Aligned. The shared fold IDs let us compare the two calculations of Aligned minus Base. Only the six shared folds have a Shuffled score. Subtracting the six-fold Shuffled mean from the twelve-fold Aligned mean would mix a change of method with a change of test fires.</p>
+
+<h3>Reading the spread around a mean</h3>
+<p>The line through the fold means shows where a gain repeats and where it changes sign. The notebook also gives a nominal 95% interval. It takes the sample standard deviation of the six fold differences, divides by the square root of six and multiplies by a critical value from the Student t distribution with five degrees of freedom. That margin extends on both sides of the mean.</p>
+<p>A wide interval crossing zero leaves room for a gain or a loss under the assumptions of that calculation. The word <em>nominal</em> matters here. If two folds share a test year, a difficult fire season can pull both differences in the same direction. Treating those folds as independent can make the interval look too narrow. Another seed gives a new training run. A new test year would tell us more about how well the comparison carries over to another season.</p>
+<p class="reading"><strong>Foundations · 15 min</strong> In <a href="../lessons.html#w4-branches">Matched controls</a>, the original checkpoint appears in three branches. Comparing the two branches with equal training time follows the same logic as comparing Aligned with Shuffled. Comparing the final branch with the original checkpoint serves the purpose of Aligned minus Base.</p>
 </section>
+
 <section id="practice" class="phase">
-<p class="eyebrow">RESEARCH LAB · 50–75 MIN</p>
-<h2>Build a paired plot</h2>
-<p>Use <code>lesson-5.ipynb</code> and <code>wildfire-mini.npz</code> from your student folder. Start with <code>reference = "base"</code>.</p>
-<p>Run the first score table. For one fold, compute Aligned − Base separately for seeds 0 and 1. Average the two differences. Run the plot cell to check your work. Change <code>reference</code> to <code>"shuffled"</code> and repeat for that fold. Save both plots and give each a one-sentence interpretation. In the twelve-fold table, which contrast can you still check?</p>
-<details><summary>Run the analysis in Jupyter or Colab</summary>
-<p>In Jupyter, open the notebook in <code>labs</code>. In <a href="https://colab.research.google.com/">Colab</a>, choose File → Upload notebook. Run the cells in order on a CPU and select the NPZ file when prompted.</p>
-
-</details>
-<div class="report-row">
-  <label for="plan">My experiment</label>
-  <p id="plan-hint">Which comparison tests whether a satellite map came from the right fire?</p>
-  <textarea id="plan" name="plan" rows="3" aria-describedby="plan-hint"></textarea>
-</div>
-<p><a href="#report">Prepare your 10-minute update →</a></p>
-<details class="extension"><summary>Optional training · Train with a donor event</summary>
-<p>Compare base, aligned and same-year shuffled training. Check that the donor ID always changes. Keep the validation split and training budget fixed. Record paired gains for each seed you ran.</p>
-<p class="key"><code>train-5.ipynb</code> · Allow about 3 GPU hours for the planned run. Start in quick mode. The larger <code>wildfire-train-v1.h5</code> file is supplied separately. See the training guide in your student folder.</p>
-<div class="report-row">
-  <label for="run">Training log</label>
-  <p id="run-hint">Record the run name, seed, epoch, validation score and one question raised by the plot.</p>
-  <textarea id="run" name="run" rows="3" aria-describedby="run-hint"></textarea>
-</div>
-</details>
+<p class="eyebrow">LAB · 50–75 MIN</p>
+<h2 id="plan">Explain one fold on a paired plot</h2>
+<p>Open <code>lesson-5.ipynb</code> in the <code>labs</code> folder of your student pack. Jupyter reads <code>wildfire-mini.npz</code> from the same folder. If your instructor has approved <a href="https://colab.research.google.com/">Colab</a> for these data, choose File → Upload notebook and select the NPZ file when prompted.</p>
+<ol class="steps">
+<li>Run the score table and choose one fold. For each seed, subtract Base from Aligned and then Shuffled from Aligned. Average each pair of differences.</li>
+<li>Run the plot with Base as the reference and again with Shuffled. The thicker line marks the selected comparison. Match the two points for your fold to your calculations.</li>
+<li>Keep one plot with a caption explaining how much the correct maps gained over Base and how Shuffled affected the gap. Use the shared fold ID in the twelve-fold table to verify the comparison available there.</li>
+</ol>
+<p id="run">Optional training in the private pack uses <code>train-5.ipynb</code> to fit the three methods with the same training budget.</p>
 </section>
-<section id="report" class="phase">
-<p class="eyebrow">WEEKLY RESEARCH UPDATE · 10 MIN</p>
-<h2>Prepare next week’s update</h2>
-<p>Pick one fold. Work through both seeds, then show how that fold compares with the other five.</p>
-<details><summary>Example opening</summary><p>“In the practice example, Aligned beat Shuffled by 0.04. It beat Base by 0.02. Half that first gap came from giving the model a map of the wrong fire.”</p></details>
-<form id="weekly-update" autocomplete="off">
-<div class="report-row">
-  <label for="question">Research question</label><small>1 min</small>
-  <p id="question-hint">What explanation were you testing?</p>
-  <textarea id="question" name="question" rows="3" aria-describedby="question-hint"></textarea>
+
+<section id="summary" class="phase">
+<p class="eyebrow">SUMMARY</p>
+<h2>The right maps beat the wrong maps by four points in our example</h2>
+<p>Aligned and Shuffled use equal numbers of channels. Their paired difference measures the value of matching maps to the fire under the chosen donor rule. In the example, the match was worth four AP points against Shuffled. Adding the maps to Base gained two points. The other two came from the cost of using the wrong fire.</p>
+<p>All three scores use tomorrow’s official detection map. A missed detection there could penalize a model that made good use of today’s second view. That is the starting point for the next lesson.</p>
+<div id="report">
+<h3>Next week’s oral update <small>5–7 min</small></h3>
+<ol class="report-list">
+<li><strong>What you learned.</strong> Use one fold to explain the two gaps on your plot.</li>
+<li><strong>What was difficult.</strong> Point to a seed or fold where the size or direction of a gap was hard to interpret.</li>
+<li><strong>What you tried.</strong> Show how the third comparison helped and what remains unresolved.</li>
+<li><strong>Looking ahead.</strong> Preview <a href="lesson-6.html#read">the label audit</a> and describe one situation in which tomorrow’s map could miss a detection.</li>
+</ol>
 </div>
-<div class="report-row">
-  <label for="method">What I did</label><small>2 min</small>
-  <p id="method-hint">What changed between the two training runs?</p>
-  <textarea id="method" name="method" rows="3" aria-describedby="method-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="evidence">What I found</label><small>2 min</small>
-  <p id="evidence-hint">Show the two contrasts for one fold and across folds.</p>
-  <textarea id="evidence" name="evidence" rows="3" aria-describedby="evidence-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="problem">What surprised me</label><small>2 min</small>
-  <p id="problem-hint">Which sign or magnitude surprised you?</p>
-  <textarea id="problem" name="problem" rows="3" aria-describedby="problem-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="attempt">What I tried and why</label><small>2 min</small>
-  <p id="attempt-hint">Did pairing the same seeds change your interpretation?</p>
-  <textarea id="attempt" name="attempt" rows="3" aria-describedby="attempt-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="next">Next step</label><small>1 min</small>
-  <p id="next-hint">How would uncertain labels affect both comparisons?</p>
-  <textarea id="next" name="next" rows="3" aria-describedby="next-hint"></textarea>
-</div>
-<div class="report-actions"><button type="button" id="export">Download this week’s notes</button>
-<button type="button" id="all">Download all weeks</button></div>
-<p class="saved" role="status">Notes save in this browser.</p>
-</form></section>
+</section>
 <footer><a href="lesson-4.html">← A second view</a><a href="lesson-6.html">Disputed labels →</a></footer>
 </main></div>
 </body></html>

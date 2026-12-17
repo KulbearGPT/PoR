@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="../../med/next-steps/lesson.css">
 <link rel="stylesheet" href="../../med/research-course/research.css">
 <link rel="stylesheet" href="../../med/research-course/study.css">
-<link rel="stylesheet" href="wildfire.css?v=2">
-<script src="wildfire.js?v=2" defer></script>
+<link rel="stylesheet" href="wildfire.css?v=3">
+<script src="wildfire.js?v=3" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,139 +32,155 @@
 <header class="hero">
 <p class="eyebrow">RESEARCH COURSE · WEEK 02</p>
 <h1>Which two places would you check first?</h1>
-<p class="lead">Rank four pixels by score and see how combining fires changes average precision.</p>
+<p class="lead">Two teams can each find a detection on their first visit. A single team using the same scores spends both visits on fire A and misses the detection on fire B. The difference comes from how we combine the maps.</p>
 </header>
 <nav class="phases" aria-label="Week 2 study plan">
-<a href="#read">Before class</a><a href="#class">Meeting</a><a href="#post">After class</a><a href="#practice">Lab</a><a href="#report">Report</a>
+<a href="#read">Before class</a><a href="#class">In class</a><a href="#post">After class</a><a href="#practice">Lab</a><a href="#summary">Summary</a>
 </nav>
 <section id="read" class="phase">
-<p class="path-note">For each Foundations reading, stop at the next heading and use Back to return here.</p>
-<p class="eyebrow">PRE-READING · 45 MIN</p>
-<h2>Four pixels from two fires</h2>
-<h3>Give yourself a budget of two checks <small>15 min</small></h3>
-<p>Open <a href="../lessons.html#w2-imb">Class imbalance</a>. If only ten cells in a thousand light up tomorrow, labeling every cell dark earns 99% accuracy. How many detections would you find that way? If you inspect the ten highest scores, how many detections will you find?</p>
-<p>Make four cards. On the front write A1 0.90, A2 0.80, B1 0.70 and B2 0.60. On the back mark A1 and B1 as detections. A and B are different fires. Put the cards in descending order. If each fire gets one visit, which cards win? If one team takes the two highest scores overall, where does it go?</p>
-<h3>Stop at each hit <small>20 min</small></h3>
-<p>Precision at rank k is the number of hits among the first k cards divided by k. With distinct scores you can compute average precision (AP) by writing down precision every time you uncover a hit, then averaging those numbers. Trace the first hit at rank one and the second at rank three. The second fraction counts the earlier hit too.</p>
-<p>Try three orders on paper. Put both hits first, alternate hits and misses, then put both hits last. Record every fraction before you average. Which move changes AP more, moving the first hit back one place or swapping two negatives? Keep your cards for the meeting.</p>
-<h3>Change only one fire <small>10 min</small></h3>
-<p>Add 0.15 to both B scores. Sort the four cards again. Within B, the order stays the same. On the shared list, one B card passes an A card. Calculate the new pooled AP. Draw a line between the places that would get a visit and those that would have to wait.</p>
-<details><summary>Check the two lists</summary><p>The original pooled AP is (1 + 2/3) ÷ 2, about 0.833. After the shift the order is A1, B1, A2, B2. Both hits come first, so AP is 1. Each fire separately had AP 1 both times.</p></details>
-<p><a href="#prediction">Write your prediction</a></p>
-<div class="report-row">
-  <label for="prediction">Before you look</label>
-  <p id="prediction-hint">Which ranking would you use for one shared team? Predict how lowering every score from fire A might change it.</p>
-  <textarea id="prediction" name="prediction" rows="3" aria-describedby="prediction-hint"></textarea>
+<p class="eyebrow">BEFORE CLASS · 45 MIN INCLUDING THE READINGS</p>
+<h2>Two visits, four locations</h2>
+<p>Last week a score helped us choose between two cells on a single map. In a larger study there may be thousands of cells and only a handful of detections. Suppose 10 out of 1,000 cells light up tomorrow. A rule that labels the entire map dark gets 990 decisions right. Its accuracy is 99%, and it finds none of the ten detections.</p>
+<p>With a limited number of visits, the useful part of a forecast is often the short list of cells at the top. A field team with two visits can reach at most two of the ten detections. How many it actually finds depends on their positions in the list. Accuracy over the whole map tells us very little about those positions.</p>
+<p class="reading"><strong>Foundations · 10 min</strong> <a href="../lessons.html#w2-imb">Class imbalance</a> compares the fraction of all cells classified correctly with the fraction of detections found. The two denominators explain why the same forecast can look excellent by one measure and fail completely by the other.</p>
+
+<h3 id="prediction">One visit per fire</h3>
+<p>In this smaller example, each fire has two locations. The model gives each a score. We sort by that score before we learn the outcomes. The last column shows the next day’s detections, which we use to assess the list afterward.</p>
+<div class="table-wrap">
+<table>
+<caption>Table 1. Four cells in descending order of forecast score</caption>
+<thead><tr><th scope="col">Fire</th><th scope="col">Cell</th><th scope="col">Score</th><th scope="col">Detected tomorrow</th></tr></thead>
+<tbody>
+<tr><th scope="row">A</th><td>A1</td><td>0.90</td><td>Yes</td></tr>
+<tr><th scope="row">A</th><td>A2</td><td>0.80</td><td>No</td></tr>
+<tr><th scope="row">B</th><td>B1</td><td>0.70</td><td>Yes</td></tr>
+<tr><th scope="row">B</th><td>B2</td><td>0.60</td><td>No</td></tr>
+</tbody>
+</table>
 </div>
-<p class="saved" role="status">Notes save in this browser.</p>
+<p>If each fire has one visit, A1 wins on fire A and B1 wins on fire B. Both are hits. If one team can visit any two locations and follows the combined list, it goes to A1 and A2. B1 waits behind a cell that will be dark tomorrow. The most important comparison for this team is between 0.80 on A and 0.70 on B.</p>
+
+<h3>Precision at the end of a visit</h3>
+<p><strong>Precision</strong> tells us what fraction of the locations visited so far had detections. <strong>Recall</strong> tells us what fraction of all detections those visits found. After one visit, the team has one hit in one visit and has found one of two detections. Precision is 1 and recall is ½. The second visit adds a negative cell, so precision falls to ½ while recall stays at ½.</p>
+<p>For a team with exactly two visits, precision at rank two measures the return on that budget. A study comparing forecasts across many possible budgets can also summarize the whole ranking. The statistic we use for that is <strong>average precision</strong>, or AP.</p>
+<p class="reading"><strong>Foundations · 10 min</strong> <a href="../lessons.html#w2-thr">Thresholded metrics</a> shows how a score cutoff changes the selected area. In Table 1 a cutoff of 0.80, including scores equal to the cutoff, gives the shared team its first two cells.</p>
 </section>
+
 <section id="class" class="phase">
-<p class="eyebrow">RESEARCH MEETING · 30 MIN</p>
-<h2>Who gets the second visit?</h2>
-<p><strong>0–10 min · Your update</strong></p>
-<p>Show your two cells from week one. Compare the original and moved windows. Which observation survived the move? Point to one error that a window average hides.</p>
-<p><a href="lesson-1.html#report">Open last week’s notes</a> · <a href="#prediction">Revisit your prediction</a></p>
-<h3>10–15 min · Score the starting order</h3>
-<p>Without moving a card, call out the two ranks where you stop. Give the numerator and denominator at each stop. Reveal the answer. What mistake would you make by averaging precision at all four ranks?</p>
-<figure id="demo" class="demo">
-<figcaption id="origin">Practice example · Generated for this exercise</figcaption>
-<div id="controls"></div>
-<div id="display"></div>
-<output id="reading" aria-live="polite"></output>
-<p class="key" id="key"></p>
-
-<noscript>Enable JavaScript to use the viewer and save your notes.</noscript>
-</figure>
-<h3>15–20 min · Move a single hit</h3>
-<p>Move the third card up once. The last hit is now earlier. Restore the original order and move the second card up instead. Which change matters more? Say exactly how many negatives precede each detection.</p>
-<h3>20–25 min · Put the fire IDs back</h3>
-<p>Label the starting cards A1, A2, B1 and B2. Recreate the shift from your reading. Explain why a shared crew might prefer the new order even though neither fire improved when scored alone.</p>
-<h3>25–30 min · Choose the unit of evaluation</h3>
-<p>Pick a question for the lab. Does each image deserve one vote, or should every eligible pixel compete in one queue? Would you send one crew per fire or share a single crew across fires?</p>
+<p class="eyebrow">IN CLASS · 30 MIN</p>
+<h2>Moving B1 into second place</h2>
+<p class="agenda">The first 5–7 minutes are for the <a href="lesson-1.html#report">week one update</a> on the two windows. We spend 15 minutes tracing the four ranks, then discuss how to allocate the visits and open the lab.</p>
+<p>With distinct scores we can calculate AP by recording precision each time we reach a detection, then averaging those entries. The third visit gives the team its second hit. The numerator at that point includes A1 as well as B1.</p>
+<div class="table-wrap">
+<table>
+<caption>Table 2. Following a single team down the original list</caption>
+<thead><tr><th scope="col">Rank</th><th scope="col">Cell</th><th scope="col">Hits so far</th><th scope="col">Precision</th><th scope="col">Recall</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td><strong>A1</strong></td><td>1</td><td><strong>1 ÷ 1</strong></td><td>½</td></tr>
+<tr><th scope="row">2</th><td>A2</td><td>1</td><td>1 ÷ 2</td><td>½</td></tr>
+<tr><th scope="row">3</th><td><strong>B1</strong></td><td>2</td><td><strong>2 ÷ 3</strong></td><td>1</td></tr>
+<tr><th scope="row">4</th><td>B2</td><td>2</td><td>2 ÷ 4</td><td>1</td></tr>
+</tbody>
+</table>
+</div>
+<div class="working">
+<p><b>Fire A alone</b> A1 is first, so AP = 1.</p>
+<p><b>Fire B alone</b> B1 is first, so AP = 1.</p>
+<p><b>Mean image AP</b> (1 + 1) ÷ 2 = 1.</p>
+<p><b>Pooled AP</b> (1 + 2/3) ÷ 2 ≈ 0.833.</p>
+</div>
+<p>Now suppose we add 0.15 to both scores on B. B1 rises to 0.85 and B2 to 0.75. Each fire keeps its own first choice. The two cells in the middle of the combined list trade places.</p>
+<div class="table-wrap">
+<table>
+<caption>Table 3. The first two rows receive visits. Bold cells are detections.</caption>
+<thead><tr><th scope="col">Shared rank</th><th scope="col">Original scores</th><th scope="col">After raising B</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td><strong>A1 · 0.90</strong></td><td><strong>A1 · 0.90</strong></td></tr>
+<tr><th scope="row">2</th><td>A2 · 0.80</td><td><strong>B1 · 0.85</strong></td></tr>
+<tr><th scope="row">3</th><td><strong>B1 · 0.70</strong></td><td>A2 · 0.80</td></tr>
+<tr><th scope="row">4</th><td>B2 · 0.60</td><td>B2 · 0.75</td></tr>
+</tbody>
+</table>
+</div>
+<p>Both hits now arrive before any negatives. Pooled AP becomes (1/1 + 2/2) ÷ 2 = 1. Precision at two visits rises from ½ to 1. The team gains one detection, and the two separate AP values stay at 1. The team benefits because a score from one fire now compares more usefully with a score from another.</p>
+<p>The shift illustrates how the statistic works. Choosing its size after seeing tomorrow’s detections would use the test answers to adjust the forecast. A study that aimed to improve scores across fires would estimate the adjustment on separate data and test it on fires held back from that step.</p>
 </section>
+
 <section id="post" class="phase">
-<p class="eyebrow">POST-READING · 90–120 MIN</p>
-<h2>What gets averaged, and when?</h2>
+<p class="eyebrow">AFTER CLASS · 100–120 MIN INCLUDING THE READINGS</p>
+<h2>How much each detection contributes</h2>
+<h3>Why AP skips two rows in Table 2</h3>
+<p>The first detection raises recall from zero to ½. The second raises it from ½ to 1. AP gives each rise in recall the precision reached at the end of that step. In Table 2 the sum is ½ × 1 + ½ × 2/3 ≈ 0.833. Rows 2 and 4 add zero recall. A negative still matters when it delays a later hit, as A2 did to B1.</p>
+<p>Moving A2 into first place would make the hits arrive at ranks two and three. AP would fall to (1/2 + 2/3) ÷ 2 ≈ 0.583. Moving both hits to the end gives (1/3 + 2/4) ÷ 2 ≈ 0.417. Swapping two negative cells with each other leaves every hit at its original rank and every fraction unchanged.</p>
+<p class="reading"><strong>Foundations · 15 min</strong> The five-cell example in <a href="../lessons.html#w2-ap">Average precision</a> adds another negative after the second detection. It gets the same AP as Table 2 because both lists reach the positives at ranks one and three. The precision–recall plot gives a graphical view of the same steps.</p>
 
-<h3>Connect precision to recall <small>30 min</small></h3>
-<p>Read the worked example in <a href="../lessons.html#w2-ap">Average precision</a>. Recall counts the fraction of all positives recovered so far. In the four-card case each hit increases recall by one half. Draw precision against recall and give each rise in recall the precision reached at that step. The two widths are equal here. That gives the same average you computed by stopping at each hit.</p>
-<p>Now tie the middle two scores. A threshold cannot separate them. Include the tied group together and compute precision after the group enters. Explain why letting a spreadsheet put the positive first by chance could overstate performance. Use the notebook’s threshold-based implementation for ties.</p>
-<h3>Separate a logit from its display color <small>30 min</small></h3>
-<p>A logit is a raw model output. It can be negative. The sigmoid function maps it to a value between zero and one. At zero the displayed score is 0.5. At two it is about 0.881. Because the function increases with its input, it preserves ranking in exact arithmetic.</p>
-<p>Add two to the logits of the first image only. All pairs within that image keep their order. Pick one pixel from another image whose logit falls between an old value and its shifted value. That pair changes order in the pooled list. Describe a case where this swap would leave AP unchanged. Compare your prediction with both bars in the notebook.</p>
-<h3>What the second chart compares</h3>
-<p>The first chart follows a single model as you shift its scores. The second chart compares two saved forecasts at their original scores. <code>baseline</code> uses the original fire, weather and terrain inputs. <code>concat</code> adds satellite maps from the same day. In week four you’ll see those maps. Here, look for the part of the image where the two models differ most.</p>
-<h3>Find where errors occur <small>30 min</small></h3>
-<p>Partition the forecast into today’s detected cells, undetected neighbors within one square including diagonals, and the remaining cells. Draw a five-by-five grid with a detection at its center. Outline the surrounding three-by-three square. How many cells belong to each group? Move the detection to a corner and repeat.</p>
-<p>For each group in the notebook record its size, number of next-day positives and AP. Losing one of two positives costs much more recall than losing one of two hundred. What does the program print for a zone with zero positives? Which group would you inspect first on a full map?</p>
-<details><summary>Check the masks</summary><p>With a central detection the counts are 1, 8 and 16. At a corner they are 1, 3 and 21. Check that the three groups cover all 25 cells exactly once. A swap of two positives or two negatives preserves the hit sequence.</p></details>
-<details><summary>Optional · Build a counterexample · 30 min</summary><p>Design two fires with unequal numbers of positive pixels. Find a case where the model with higher mean per-image AP has lower pooled AP. You can shift all scores of one fire without changing its internal order. Label every rank and keep both before-and-after lists as evidence.</p></details>
+<h3>When the two measures favor different forecasts</h3>
+<p>Consider a second example. Fire A has one detection, A1, and two negatives, A2 and A3. Fire B has two detections, B1 and B2. Two models order the same five cells differently. The bold entries are detections.</p>
+<div class="working">
+<p>First model · <strong>A1</strong>, A2, A3, <strong>B1</strong>, <strong>B2</strong></p>
+<p>Mean image AP = (1 + 1) ÷ 2 = 1.</p>
+<p>Pooled AP = (1 + 2/4 + 3/5) ÷ 3 = 0.70.</p>
+<p>Second model · <strong>B1</strong>, <strong>B2</strong>, A2, <strong>A1</strong>, A3</p>
+<p>Mean image AP = (1/2 + 1) ÷ 2 = 0.75.</p>
+<p>Pooled AP = (1 + 1 + 3/4) ÷ 3 ≈ 0.917.</p>
+</div>
+<p>The second model puts A2 ahead of A1, so the team assigned to A would lose its first hit. In the shared list, both detections on B now come before either negative. Those two early hits more than compensate for the delay to A1 in pooled AP. Choosing a measure changes which model we would keep.</p>
+
+<h3>A tie at the cutoff</h3>
+<p>Back in the four-cell example, suppose A2 and B1 both score 0.75, with A1 still above them and B2 below. Any cutoff that includes B1 must include A2 as well. Lowering the cutoff therefore takes the team straight from one eligible location to three. Precision at the end of that group is 2/3 and recall rises by ½. The notebook’s threshold calculation gives AP = ½ × 1 + ½ × 2/3 ≈ 0.833.</p>
+<p>A spreadsheet could put B1 first in the tied pair simply because it came first in the file. Counting it as a separate step would give AP = 1. The forecast supplied no basis for that choice. A team with one visit left would need a separate tie rule to pick between the two cells.</p>
+
+<h3>Moving every score on one image</h3>
+<p>A network produces a raw number called a <strong>logit</strong> for each cell. The sigmoid function converts a logit <em>z</em> into a displayed score, 1 ÷ (1 + e<sup>−z</sup>). A logit of zero gives 0.50. A logit of 2 gives about 0.881. The function increases with its input, so a higher logit always has a higher score in exact arithmetic.</p>
+<p>The lab shifts logits. This keeps every displayed score between zero and one. It also means the display changes by a different amount at different starting values. Here is one comparison with an unchanged cell on another image.</p>
+<div class="table-wrap">
+<table>
+<caption>Table 4. Adding 2 to both logits on the first image</caption>
+<thead><tr><th scope="col">Location</th><th scope="col">Original logit</th><th scope="col">New logit</th><th scope="col">Score before</th><th scope="col">Score after</th></tr></thead>
+<tbody>
+<tr><th scope="row">First image, upper cell</th><td>0</td><td>2</td><td>0.500</td><td>0.881</td></tr>
+<tr><th scope="row">First image, lower cell</th><td>−2</td><td>0</td><td>0.119</td><td>0.500</td></tr>
+<tr><th scope="row">Other image</th><td>1</td><td>1</td><td>0.731</td><td>0.731</td></tr>
+</tbody>
+</table>
+</div>
+<p>The upper cell passes the cell on the other image. If the upper cell is a detection and the other is negative, this swap helps pooled AP. Reversing those labels makes the same move hurt. A shift applied to every image equally would preserve the entire pooled order.</p>
+
+<h3>Where on the map the ranking changes</h3>
+<p>The last chart in the notebook returns to the original scores and compares two models. Baseline uses the original inputs, including fire, weather and terrain. Concat adds satellite maps. To see where their rankings differ, the notebook divides each image into three zones using today’s detections. Tomorrow’s detections supply the labels within those zones.</p>
+<p>A single detection at the center of a five-by-five map has eight neighbors, including diagonals. The detected zone has one cell, the surrounding ring has eight and the remaining area has 16. At a corner only three neighbors fall within the image, leaving 21 cells farther away. Where rings overlap, each undetected cell counts once. A detected cell always goes in the first group.</p>
+<p>Pooling across images within each zone lets us compare Baseline and Concat on precisely the same locations. A positive value of Concat minus Baseline means the additional maps gave the higher AP there. Each zone also needs a positive count. One detection accounts for half the recall in a zone with two positives, and only 0.5% in a zone with 200. With no positives there is no recall step to measure, so the analysis reports AP as undefined.</p>
+<p>The three zone AP values cannot reconstruct pooled AP. Splitting by zone removes comparisons across zone boundaries, just as splitting by fire removed the comparison between A2 and B1. A high rank in the ring could still place a detection below thousands of negatives elsewhere.</p>
+<p class="reading"><strong>Foundations · 15 min</strong> <a href="../lessons.html#w1-persist">Persistence baseline</a> shows what happens when today’s detected zone becomes the entire forecast. A positive in the ring or farther away is then a miss. Ranking cells within each zone lets us see which of those overlooked locations a model can distinguish.</p>
 </section>
+
 <section id="practice" class="phase">
-<p class="eyebrow">RESEARCH LAB · 50–75 MIN</p>
-<h2>Change one image’s scores</h2>
-<p>Use <code>lesson-2.ipynb</code> and <code>wildfire-mini.npz</code> from your student folder. Start with <code>offset = 2</code>.</p>
-<p>Run <code>offset = 2</code> and <code>offset = -2</code>. Use the ranking plots to explain which AP changed. In the zone table, find the largest absolute gap. Report its sign, the zone and the number of positive pixels. Which model ranked those pixels better?</p>
-<details><summary>Run the analysis in Jupyter or Colab</summary>
-<p>In Jupyter, open the notebook in <code>labs</code>. In <a href="https://colab.research.google.com/">Colab</a>, choose File → Upload notebook. Run the cells in order on a CPU and select the NPZ file when prompted.</p>
-
-</details>
-<div class="report-row">
-  <label for="plan">My experiment</label>
-  <p id="plan-hint">If you raise all scores on the first map, which fire could lose a place in the pooled ranking?</p>
-  <textarea id="plan" name="plan" rows="3" aria-describedby="plan-hint"></textarea>
-</div>
-<p><a href="#report">Prepare your 10-minute update →</a></p>
-<details class="extension"><summary>Optional training · Train a U-Net</summary>
-<p>A U-Net combines neighborhood information at several scales. Plot training loss and validation AP. Compare the best validation epoch with the last one, then shift one event’s logits. This training notebook assigns zero to empty images when it reports the per-image mean.</p>
-<p class="key"><code>train-2.ipynb</code> · Allow about 1.5 GPU hours for the planned run. Start in quick mode. The larger <code>wildfire-train-v1.h5</code> file is supplied separately. See the training guide in your student folder.</p>
-<div class="report-row">
-  <label for="run">Training log</label>
-  <p id="run-hint">Record the run name, seed, epoch, validation score and one question raised by the plot.</p>
-  <textarea id="run" name="run" rows="3" aria-describedby="run-hint"></textarea>
-</div>
-</details>
+<p class="eyebrow">LAB · 50–75 MIN</p>
+<h2 id="plan">Explain the effect of shifting one map</h2>
+<p>Open <code>lesson-2.ipynb</code> in the <code>labs</code> folder of your student pack. Jupyter reads <code>wildfire-mini.npz</code> from the same folder. If your instructor has approved <a href="https://colab.research.google.com/">Colab</a> for these data, choose File → Upload notebook and select the NPZ file when prompted.</p>
+<ol class="steps">
+<li>Run the ranking cells on the three images. Keep the original mean image AP and pooled AP beside the positive counts for each image.</li>
+<li>Run the offset cell with <code>offset</code> set to 2 and again with it set to −2. The other two images retain their original logits. Each run saves a separate chart.</li>
+<li>Place both charts together under one caption. Give the change in pooled AP for each shift and explain why the image rankings stayed fixed. The final zone chart uses two models at their original scores, so it belongs to a separate comparison.</li>
+</ol>
+<p id="run">Optional training in the private pack uses <code>train-2.ipynb</code> to fit a U-Net. Its per-image mean assigns zero to empty images.</p>
 </section>
-<section id="report" class="phase">
-<p class="eyebrow">WEEKLY RESEARCH UPDATE · 10 MIN</p>
-<h2>Prepare next week’s update</h2>
-<p>Use the ranking chart to explain the effect of the offset. Then show the zone where the two models differed most.</p>
-<details><summary>Example opening</summary><p>“Both fires had a hit at the top of their own list. In the shared queue, fire A got both visits. Adding 0.15 to B’s scores gave B the second visit.”</p></details>
-<form id="weekly-update" autocomplete="off">
-<div class="report-row">
-  <label for="question">Research question</label><small>1 min</small>
-  <p id="question-hint">Who shares the inspection budget?</p>
-  <textarea id="question" name="question" rows="3" aria-describedby="question-hint"></textarea>
+
+<section id="summary" class="phase">
+<p class="eyebrow">SUMMARY</p>
+<h2>One visit per fire goes to A1 and B1</h2>
+<p>On the original shared list, A1 and A2 took both visits. Raising B’s scores moved B1 ahead of A2 for the second visit. That raised pooled AP from about 0.833 to 1. Both fires already ranked their own detection first, so mean image AP stayed at 1. The pooled measure captures competition across fires. The image mean gives each image one vote on the quality of its own ranking.</p>
+<p>AP uses the order of scores and labels. We could rearrange the map while moving each score together with its label and keep exactly the same AP. Next week we look for a spatial pattern that a list of ranks can hide.</p>
+<div id="report">
+<h3>Next week’s oral update <small>5–7 min</small></h3>
+<ol class="report-list">
+<li><strong>What you learned.</strong> Use the two charts to explain the difference between pooling cells and averaging image AP.</li>
+<li><strong>What was difficult.</strong> Point to an offset whose effect on the shared list was hard to predict.</li>
+<li><strong>What you tried.</strong> Describe what reversing the shift revealed and which changes in rank you still cannot locate from the bars.</li>
+<li><strong>Looking ahead.</strong> Preview <a href="lesson-3.html#read">the eight-cell strip</a> and describe an edge that could disappear when the cells are sorted by score.</li>
+</ol>
 </div>
-<div class="report-row">
-  <label for="method">What I did</label><small>2 min</small>
-  <p id="method-hint">Which scores moved and by how much?</p>
-  <textarea id="method" name="method" rows="3" aria-describedby="method-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="evidence">What I found</label><small>2 min</small>
-  <p id="evidence-hint">Show both AP measures before and after the shift.</p>
-  <textarea id="evidence" name="evidence" rows="3" aria-describedby="evidence-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="problem">What surprised me</label><small>2 min</small>
-  <p id="problem-hint">Where did the two measures disagree?</p>
-  <textarea id="problem" name="problem" rows="3" aria-describedby="problem-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="attempt">What I tried and why</label><small>2 min</small>
-  <p id="attempt-hint">Did the zone counts explain any outlier?</p>
-  <textarea id="attempt" name="attempt" rows="3" aria-describedby="attempt-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="next">Next step</label><small>1 min</small>
-  <p id="next-hint">Which spatial pattern deserves a closer look?</p>
-  <textarea id="next" name="next" rows="3" aria-describedby="next-hint"></textarea>
-</div>
-<div class="report-actions"><button type="button" id="export">Download this week’s notes</button>
-<button type="button" id="all">Download all weeks</button></div>
-<p class="saved" role="status">Notes save in this browser.</p>
-</form></section>
+</section>
 <footer><a href="lesson-1.html">← Tracking a cell</a><a href="lesson-3.html">Grid artifacts →</a></footer>
 </main></div>
 </body></html>

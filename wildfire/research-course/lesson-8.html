@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="../../med/next-steps/lesson.css">
 <link rel="stylesheet" href="../../med/research-course/research.css">
 <link rel="stylesheet" href="../../med/research-course/study.css">
-<link rel="stylesheet" href="wildfire.css?v=2">
-<script src="wildfire.js?v=2" defer></script>
+<link rel="stylesheet" href="wildfire.css?v=3">
+<script src="wildfire.js?v=3" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,157 +32,150 @@
 <header class="hero">
 <p class="eyebrow">RESEARCH COURSE · WEEK 08</p>
 <h1>Can a new model give back the original forecast?</h1>
-<p class="lead">Switch off a learned correction, compare every pixel and write a recommendation that holds up under missing data.</p>
+<p class="lead">Two maps can earn the same average precision even if every forecast score has changed. To recover the original map during an outage, we need a path through the model that leaves each score untouched.</p>
 </header>
 <nav class="phases" aria-label="Week 8 study plan">
-<a href="#read">Before class</a><a href="#class">Meeting</a><a href="#post">After class</a><a href="#practice">Lab</a><a href="#report">Report</a>
+<a href="#read">Before class</a><a href="#class">In class</a><a href="#post">After class</a><a href="#practice">Lab</a><a href="#summary">Summary</a>
 </nav>
 <section id="read" class="phase">
-<p class="path-note">For each Foundations reading, stop at the next heading and use Back to return here.</p>
-<p class="eyebrow">PRE-READING · 55 MIN</p>
-<h2>Keep a copy of the original forecast</h2>
-<h3>Name what must stay the same <small>15 min</small></h3>
-<p>Take the outage rule you wrote last week. Imagine two models that rank every cell in the same order, but one adds 0.4 to every raw score. Which one meets a promise to reproduce the original predictions? Revisit <a href="../lessons.html#w3-rule">Decision rules</a>. Decide which parts of your rule concern average skill and which concern a particular cell.</p>
-<p>Draw one arrow from the original inputs to a baseline score. Draw another from the extra observations to a proposed correction. Freezing the baseline keeps its learned parameters fixed. The correction, often called a residual, can be positive or negative. A gate decides whether that correction can enter the forecast.</p>
-<h3>Try the equation on paper <small>30 min</small></h3>
-<p>Write the raw output as b + g × r. Start with baseline b = 2 and a correction r = −0.6. Set the gate g to one and then zero. Try a positive correction. Which operation would break the guarantee if you also changed the original baseline weights?</p>
-<p>A logit can exceed one. To compare display colors, pass the raw values through sigmoid. Two high logits can round to the same displayed color. Keep the original numbers if you plan to test exact equality. What would identical AP tell you about individual logits?</p>
-<h3>Choose two figures <small>10 min</small></h3>
-<p>Find your first map and your week-seven outage chart. Mark the place where added information could help. Mark the test where you want protection. Write a caption for each using a specific source, condition and measurement. Decide which comparison you want to reserve for a final evaluation.</p>
-<details><summary>Check the gate</summary><p>With the gate open the result is 1.4. With the gate closed it is 2. Now change the baseline weights. What value would the closed gate return? A single available group can open the gate, so partial outages need their own tests.</p></details>
-<p><a href="#prediction">Write your prediction</a></p>
-<div class="report-row">
-  <label for="prediction">Before you look</label>
-  <p id="prediction-hint">What exact comparison would convince you that the original forecast survived? What if one sensor remains?</p>
-  <textarea id="prediction" name="prediction" rows="3" aria-describedby="prediction-hint"></textarea>
+<p class="eyebrow">BEFORE CLASS · 50 MIN INCLUDING THE READINGS</p>
+<h2>What it means to recover a forecast</h2>
+<p>Suppose the extra satellite feeds stop arriving overnight. Yesterday the team used a model that combined several instruments. Today it wants the forecast that its original model would produce from today’s remaining inputs. Copying yesterday’s map would preserve the old weather and the old fire front. The original model must run again on today’s maps.</p>
+<p>We can ask for several levels of agreement. Last week we set a limit on the loss of average precision (AP) during an outage. A tighter requirement would preserve the order in which cells appear in the ranking. <strong>Exact fallback</strong> goes further. Each raw forecast score must equal the one the original model produces at that cell.</p>
+<p class="reading"><strong>Foundations · 10 min</strong> In <a href="../lessons.html#w3-rule">Decision rules</a>, an average score and a limit on acceptable loss serve different purposes. The <a href="lesson-7.html#policy">week seven rule</a> uses those ideas to choose a model. An equality test asks a separate question about its outputs.</p>
+
+<h3 id="prediction">The same ranking with different scores</h3>
+<p>A network can produce a raw number called a <strong>logit</strong> for each cell. Logits can be negative or exceed one. A function called the sigmoid maps them to the interval between zero and one. Larger logits give larger scores, so the order stays the same before rounding.</p>
+<div class="table-wrap">
+<table>
+<caption>Table 1. Adding one to every logit in a three-cell forecast</caption>
+<thead><tr><th scope="col">Cell</th><th scope="col">Official label</th><th scope="col">Original logit</th><th scope="col">New logit</th><th scope="col">Absolute change</th></tr></thead>
+<tbody>
+<tr><th scope="row">A</th><td>1</td><td>2</td><td>3</td><td>1</td></tr>
+<tr><th scope="row">B</th><td>0</td><td>1</td><td>2</td><td>1</td></tr>
+<tr><th scope="row">C</th><td>1</td><td>−1</td><td>0</td><td>1</td></tr>
+</tbody>
+</table>
 </div>
-<p class="saved" role="status">Notes save in this browser.</p>
+<p>The two detections still occupy ranks one and three. Both maps earn AP of (1 + 2/3) ÷ 2, about 0.833. Yet the largest absolute change is 1. At a decision threshold of zero on the logit scale, with equality included, C has even changed from a negative call to a positive one.</p>
+<p>A map drawn with a few colors can also hide small differences. Two distinct values may fall in the same color band. The equality test uses the original arrays before any rounding or display conversion.</p>
+<p class="reading"><strong>Foundations · 10 min</strong> <a href="../lessons.html#w2-ap">Average precision</a> follows a ranking from the highest score down. <a href="../lessons.html#w2-thr">Thresholded metrics</a> instead fixes a cutoff. Cell C shows how one of those evaluations can change while the other stays the same.</p>
 </section>
+
 <section id="class" class="phase">
-<p class="eyebrow">RESEARCH MEETING · 30 MIN</p>
-<h2>Can the correction really switch off?</h2>
-<p><strong>0–10 min · Your update</strong></p>
-<p>Read your rule from last week before showing the second method. Explain one event where extra evidence was useful and one period where you wanted a fallback. Which promise are you prepared to test?</p>
-<p><a href="lesson-7.html#report">Open last week’s notes</a> · <a href="#prediction">Revisit your prediction</a></p>
-<h3>10–15 min · Move the correction</h3>
-<p>Try the slider in both directions with the gate open. Read the raw result and its display score. Close the gate without changing the correction. Which number stays fixed when you move the slider again?</p>
-<figure id="demo" class="demo">
-<figcaption id="origin">Practice example · Generated for this exercise</figcaption>
-<details id="case-file"><summary>Use the course cases from your student folder</summary>
-<p>Open <code>cases.json</code> from your student folder. The file stays on your device. Reloading the page restores the practice example.</p>
-<label>Local case file <input type="file" accept=".json" id="case"></label>
-<p id="message" role="status"></p><button id="reset" type="button">Return to practice</button></details>
-<div id="controls"></div>
-<div id="display"></div>
-<output id="reading" aria-live="polite"></output>
-<p class="key" id="key"></p>
+<p class="eyebrow">IN CLASS · 30 MIN</p>
+<h2>A switch at each cell</h2>
+<p class="agenda">The first 5–7 minutes are for the <a href="lesson-7.html#report">week seven outage report</a>. We spend 15 minutes tracing a score through the model and testing the closed switch. The remaining time is for discussion and choosing the figures for the final lab.</p>
 
-<noscript>Enable JavaScript to use the viewer and save your notes.</noscript>
+<p>The original network produces a logit <strong>b</strong> from the original maps. We keep its learned weights fixed and run it in evaluation mode. This is the <strong>frozen baseline</strong>. A smaller network reads the baseline logit map together with the extra maps and proposes a correction <strong>r</strong> at each cell. A positive correction raises the score. A negative one lowers it.</p>
+
+<figure class="plate">
+<svg viewBox="0 0 364 308" width="100%" style="display:block;max-width:500px;margin:auto" role="img" aria-labelledby="model-title model-desc">
+<title id="model-title">The path from original inputs to the final score</title>
+<desc id="model-desc">The frozen model produces b. The correction network reads b and the extra maps to propose r. Availability flags control a switch. With no groups available the output is b. Otherwise the output is b plus r.</desc>
+<defs><marker id="arrow" orient="auto" markerWidth="7" markerHeight="7" refX="6" refY="3.5"><path fill="#346763" d="M0 0L7 3.5L0 7Z"/></marker></defs>
+<g fill="#fffefa" stroke="#84ada6">
+<rect x="6" y="8" width="146" height="34" rx="5"/><rect x="186" y="8" width="172" height="34" rx="5"/>
+<rect x="6" y="70" width="146" height="48" rx="5"/><rect x="186" y="70" width="138" height="48" rx="5"/>
+<rect x="6" y="178" width="352" height="45" rx="5" stroke="#087480" stroke-width="1.5"/>
+<rect x="6" y="252" width="164" height="50" rx="5"/><rect x="194" y="252" width="164" height="50" rx="5"/>
+</g>
+<g fill="none" stroke="#346763" stroke-width="1.6" marker-end="url(#arrow)">
+<path d="M79 42V69"/><path d="M255 42V69"/><path d="M152 94H185"/>
+<path d="M79 118V177"/><path d="M255 118V177"/><path d="M343 42V177" stroke-dasharray="4 3"/>
+<path d="M88 223V251"/><path d="M276 223V251"/>
+</g>
+<g fill="#20383f" font-size="13" text-anchor="middle">
+<text x="79" y="30">Original maps</text><text x="272" y="30">Extra maps and flags</text>
+<text x="79" y="90">Frozen model</text><text x="79" y="107" font-weight="700">Baseline b</text>
+<text x="168" y="86">b</text><text x="255" y="90">Small network</text><text x="255" y="107" font-weight="700">Correction r</text>
+<text x="92" y="151">b</text><text x="267" y="151">r</text><text x="316" y="151">Flags</text>
+<text x="182" y="196" font-weight="700">Availability gate</text><text x="182" y="213">Extra groups available at this cell</text>
+<text x="88" y="271">None</text><text x="88" y="290" font-weight="700" fill="#087480">Return b</text>
+<text x="276" y="271">At least one</text><text x="276" y="290" font-weight="700" fill="#087480">Return b + r</text>
+</g>
+</svg>
+<figcaption>Figure 1. The solid arrows carry measurements or scores. The dashed arrow carries the availability flags that decide whether the correction enters the result.</figcaption>
 </figure>
-<h3>15–20 min · Test the whole window</h3>
-<p>Reveal the comparison. Write down the number of cells and the largest absolute difference. If one cell differs by 0.0001, would the two maps pass an exact equality test?</p>
-<h3>20–25 min · Keep partial outages separate</h3>
-<p>Open <a href="lesson-7.html#demo">last week’s viewer</a> and select Other VIIRS off. Use the same data source in both weeks. A gate can stay open here. Compare the gain with the rule you set earlier. Name the method you would use and one condition that could reverse your choice.</p>
-<h3>25–30 min · Outline the final report</h3>
-<p>Choose a map and a comparison plot. Give each a one-sentence caption. Agree on one result to verify before writing the final paragraph.</p>
-</section>
-<section id="post" class="phase">
-<p class="eyebrow">POST-READING · 120–150 MIN</p>
-<h2>Evidence for a guarantee and a model choice</h2>
 
-<h3>Find a difference that AP misses <small>40 min</small></h3>
-<p>Take three logits [2, 1, −1] and add one to all three. For labels [1, 0, 1], compute AP before and after. Subtract the arrays, take absolute values and keep the maximum. A score based on rank can remain identical while every pixel moves.</p>
-<p>In the notebook, compare the two stored arrays by shape, data type and values. For an exact byte check use both arrays in the same traversal order. Write the maximum absolute error beside the number of pixels tested. A single matching window is evidence about that window. A general guarantee also depends on the code taking the unmodified baseline path on every fully missing input.</p>
-<h3>Fit the smallest possible correction <small>40 min</small></h3>
-<p>Hold out one of three events. In the remaining two, the exercise fits a single offset wherever the extra sensor detected heat. It starts at zero. At each step, the average predicted value minus the recorded label tells the optimizer which direction to move. A positive mean error leads to a smaller offset. Trace one step with a mean error of 0.2 and a learning rate of 0.5.</p>
-<p>Change the held-out event. Report the learned offset and AP on that event with the gate open and shut. This tiny exercise, the stored fallback example and the full training notebook use different models. Label each result with its source. Which experiment could tell you whether the correction depends on location?</p>
-<h3>Give the competing method the same opportunity <small>40 min</small></h3>
-<p>Study <a href="../lessons.html#w5-ctrl">The closest control</a>. If a correction model trains for a second stage, a simple stacked model might also gain from extra optimization. Give it a matched second stage. Then remove just the gate or just sensor dropout. These comparisons test different explanations. Start a table with one row per change and a column for which condition you expect it to affect.</p>
-<p>Your week-seven rule uses the observed differences. A different sample of fires could give you different numbers. How much room is there for a worse result? Work through one row before comparing all nine.</p>
-<h3 id="decision">Does the evidence clear your limit?</h3>
-<p>Suppose the candidate gains 0.008, loses 0.012 and gains 0.001 on three fires. Give each fire equal weight in this small exercise. The mean difference is −0.001. If your loss limit is 0.005, the mean clears the line at −0.005. One fire still did much worse.</p>
-<p>Write the three paired results on slips of paper. Draw three times, replacing the slip each time. A draw of −0.012, −0.012 and +0.001 gives a mean near −0.0077. Repeat a few times. You are building a <em>bootstrap distribution</em> of means. Keeping the two models together in each draw preserves the effect of unusually difficult fires.</p>
-<p>With many draws, one way to form a 95% interval is to mark the 2.5th and 97.5th percentiles. The left endpoint is the <strong>lower confidence bound</strong>. A few hand draws illustrate the idea. The supplied bounds come from a larger hierarchical bootstrap, which resamples grouped observations. You’ll find the stored endpoints in the table below.</p>
-<figure class="interval"><figcaption>Practice · Observed difference and uncertainty in one period</figcaption>
-<svg viewBox="0 0 340 124" role="img" aria-label="A mean of minus 0.001 clears the limit of minus 0.005, while the lower bound of minus 0.009 falls below it.">
-<path stroke="#bbc9c4" d="M20 65H320 M200 32V87"/><path stroke="#b95328" stroke-dasharray="4 3" stroke-width="2" d="M125 24V89"/>
+<h3>The path through the switch</h3>
+<p>The switch is called a <strong>gate</strong>. It reads the availability flags for the other VIIRS, MODIS and GOES. At a cell with any group present, the gate is open. When all three are absent there, the gate is closed. A valid observation of zero still counts as present.</p>
+<div class="working">
+<p><strong>Open gate</strong> A baseline logit of 2 and a correction of −0.6 give 2 + (−0.6) = <strong>1.4</strong>.</p>
+<p><strong>Closed gate</strong> The output takes the original value <strong>2</strong> directly. Changing the proposed correction makes no difference.</p>
+</div>
+<p>For finite scores we can write the result as b + g × r, where g is 1 for an open gate and 0 for a closed gate. The implementation selects the unchanged baseline value on the closed path. That choice is especially useful if an unavailable input could produce an invalid correction. Multiplying an invalid number by zero may still leave an invalid number.</p>
+<p>If the baseline weights changed during training, the closed gate would faithfully return the new baseline. Freezing the original model, preserving its input processing and keeping it in evaluation mode are all part of the design. The gate alone cannot restore a model that has changed.</p>
+</section>
+
+<section id="post" class="phase">
+<p class="eyebrow">AFTER CLASS · 120–150 MIN INCLUDING THE READINGS</p>
+<h2>From one matching window to a model choice</h2>
+
+<h3>Comparing every value in a window</h3>
+<p>The lab contains a pair of stored outputs for one window. They should cover the same event, day and grid. First compare the dimensions and the numerical data types. Then subtract the arrays cell by cell, take absolute values and keep the largest difference. A positive value as small as 0.0001 rules out exact equality even if the displayed maps look identical.</p>
+<p>A maximum difference of zero establishes equal numerical values for finite entries. The notebook also compares the bytes in the same traversal order. This is a stricter test because floating-point numbers can have different representations for the same value, as with positive and negative zero. Reporting the number of cells tested gives the test a clear scope.</p>
+<p>A matching window gives evidence about that run. The reason the result should hold on a new window comes from Figure 1. With every extra flag off, each cell follows the unchanged baseline path. A useful test of that explanation includes a second input with all measurements zero but one availability flag on. The gate should open there, although a correction of zero could still make the outputs agree.</p>
+
+<h3>Learning a correction from two events</h3>
+<p>In a small experiment we replace the correction network with a single number. Wherever the extra sensor reports heat, the model adds this number to the baseline logit. Elsewhere the correction is zero. One event is set aside for testing. Only the remaining two supply labels for fitting the number.</p>
+<p>At first the offset is zero. For cells with an extra detection, the model converts the adjusted logit through the sigmoid, subtracts the official label and averages those errors. A positive mean error means the predicted values on those cells are too high on average. The update reduces the offset.</p>
+<div class="working">
+<p><strong>One update</strong> With mean error +0.2 and learning rate 0.5, the new offset is 0 − 0.5 × 0.2 = <strong>−0.1</strong>.</p>
+</div>
+<p>After fitting, the same held-out event is scored with the gate open and closed. A single negative offset can improve AP if many extra detections were highly ranked official negatives. It can also push true detections below nearby negatives. Switching the held-out event changes both the test fire and the two fires used for fitting. A reversal in the AP difference may come from either change.</p>
+<p>The offset experiment shows how a correction learns a direction. The stored output pair tests equality for a separate model. To judge the full model across periods we return to the <a href="lesson-7.html#class">outage matrix</a>.</p>
+
+<h3>Giving Stacked the same training opportunity</h3>
+<p>A correction network gets a second stage of training after the baseline is fitted. A fair competitor also gets time to improve. The notebook includes a comparison with Stacked given further training and sensor dropout under a matched compute budget. A smaller gap against this competitor suggests that extra training accounts for some of the advantage over ordinary Stacked.</p>
+<p>Two other comparisons help explain the behavior during outages. Removing the gate allows a correction even when every feed is missing. Removing sensor dropout changes how often training exposes the model to gaps. The first change affects the path a prediction takes. The second affects what the correction learns when only some observations are present.</p>
+<p class="reading"><strong>Foundations · 15 min</strong> In <a href="../lessons.html#w5-ctrl">The closest control</a>, a model trained on one block size competes with a model trained on a mixture of sizes. Both specialize in blocks. Giving Stacked a second training stage serves the same purpose of matching the opportunity to learn.</p>
+
+<h3 id="decision">How much uncertainty the loss limit allows</h3>
+<p>Suppose a candidate’s AP differences from the original model on three fires are +0.008, −0.012 and +0.001. Giving each fire equal weight yields a mean of −0.001. That mean clears a floor of −0.005, even though one fire suffered a larger loss. Another set of fires might also give a different mean.</p>
+<p>A <strong>paired bootstrap</strong> estimates how much the result varies when the mix of fires changes. Imagine putting the three differences on slips of paper. Draw three times, replacing each slip before the next draw. A draw of −0.012, −0.012 and +0.001 gives a mean of about −0.0077. Keeping both models’ scores for each fire together preserves their shared experience of easy and difficult conditions.</p>
+<p>After many such draws, the 2.5th and 97.5th percentiles give a central 95% bootstrap interval. The left endpoint is the lower bound. The course archive uses a hierarchical bootstrap, which resamples groups of related observations. The three slips illustrate the idea of resampling. The figure below illustrates how to read an interval for a period.</p>
+<figure class="plate interval">
+<svg viewBox="0 0 340 124" width="100%" style="display:block;max-width:510px;margin:auto" role="img" aria-label="The observed AP difference of minus 0.001 clears the limit of minus 0.005. The lower bound of minus 0.009 falls below it.">
+<path stroke="#96aaa4" d="M20 65H320 M200 32V87"/><path stroke="#b95328" stroke-dasharray="4 3" stroke-width="2" d="M125 24V89"/>
 <path stroke="#087480" stroke-width="3" d="M65 54V76 M65 65H290 M290 54V76"/><circle cx="185" cy="65" r="5" fill="#20383f"/>
 <g font-size="12" fill="#20383f" text-anchor="middle"><text x="125" y="15" fill="#994022">Limit −0.005</text><text x="230" y="40">Observed −0.001</text><text x="65" y="101">−0.009</text><text x="65" y="116">Lower bound</text><text x="200" y="101">0</text><text x="290" y="101">+0.006</text></g></svg>
-<p>The observed loss is 0.001. The interval includes losses as large as 0.009. Would you use this model if a loss of 0.005 would change your choice?</p></figure>
-<h3>Keep your decision separate from the stricter test</h3>
-<p>First apply the rule you wrote last week to the observed differences. Then inspect each lower bound against the same loss limit. For this second check, require all nine bounds to clear the line and the gain bound to meet the target. To estimate uncertainty in the mean, you would resample the data and recompute that mean in each draw.</p>
-<div id="policy"></div>
-<div id="audit"></div>
-<p class="key">The table follows the data source in the <a href="#demo">meeting viewer</a>. Practice uses invented intervals. Choose the current local case file to see the stored bounds. If a bound falls short, record which row and what additional evidence you would want. Each interval describes one comparison.</p>
-<details><summary>How does the notebook’s example rule differ?</summary><p>It asks for all nine lower bounds to be above −0.005 and the gain bound to be above zero. It also requires the observed gain with extra inputs to be within 0.010 of Stacked or better. Check this example last. If the choices differ, identify the condition responsible.</p></details>
-<details><summary>Check both calculations</summary><p>AP is (1 + 2/3) ÷ 2 in both rankings. The maximum logit difference is 1. In the offset exercise the update is −0.5 × 0.2 = −0.1. These are three separate measurements.</p></details>
-<details><summary>Optional · Write a test that could fail · 30 min</summary><p>Design three cases with all extras absent, only one group present and valid measurements that happen to be zero. For each case state the gate value you expect and the comparison you will make. Add a test where the original weights have changed. Would your equality check catch that mistake?</p></details>
-</section>
-<section id="practice" class="phase">
-<p class="eyebrow">RESEARCH LAB · 50–75 MIN</p>
-<h2>Prepare a one-page research report</h2>
-<p>Use <code>lesson-8.ipynb</code> and <code>wildfire-mini.npz</code> from your student folder. Start with <code>test = 0</code>.</p>
-<p>Use test = 0, then 1. Record the learned offset and held-out AP for both events. Report shape, type and equality for the separate fallback pair. Copy your week-seven rule into the notebook and name the weakest condition. Use your first map and the decision plot to explain your recommendation, one limitation and a test that could change your mind.</p>
-<details><summary>Run the analysis in Jupyter or Colab</summary>
-<p>In Jupyter, open the notebook in <code>labs</code>. In <a href="https://colab.research.google.com/">Colab</a>, choose File → Upload notebook. Run the cells in order on a CPU and select the NPZ file when prompted.</p>
+<figcaption>Figure 2. An illustrative AP interval for one period. The point estimate meets the loss limit. The lower bound extends 0.004 below it.</figcaption>
+</figure>
 
-</details>
-<div class="report-row">
-  <label for="plan">My experiment</label>
-  <p id="plan-hint">Which event will you hold out? What would count as an exact fallback?</p>
-  <textarea id="plan" name="plan" rows="3" aria-describedby="plan-hint"></textarea>
-</div>
-<p><a href="#report">Prepare your 10-minute update →</a></p>
-<details class="extension"><summary>Optional training · Freeze the baseline and train a correction</summary>
-<p>Choose the comparison using validation results. Record your reasoning before setting FINAL_TEST to True in study or repeat mode. Evaluate once on the reserved 2021 events. Keep a paired difference for each availability condition. </p>
-<p class="key"><code>train-8.ipynb</code> · Allow about 5 GPU hours for the planned run. Start in quick mode. The larger <code>wildfire-train-v1.h5</code> file is supplied separately. See the training guide in your student folder.</p>
-<div class="report-row">
-  <label for="run">Training log</label>
-  <p id="run-hint">Record the run name, seed, epoch, validation score and one question raised by the plot.</p>
-  <textarea id="run" name="run" rows="3" aria-describedby="run-hint"></textarea>
-</div>
-</details>
+<h3 id="policy">Applying the rule from week seven</h3>
+<p>First apply the original rule to the observed values. It uses the mean gain for the three archive periods with the extra feed and either the mean or the lowest of the nine differences under missing inputs. A second, stricter requirement asks whether all nine lower bounds meet the loss floor and whether the lower bound for the gain reaches the gain target. Figure 2 would fail the stricter requirement for that period.</p>
+<div id="demo" data-lesson="8"></div>
+<p id="audit">Those nine intervals describe individual comparisons that share test fires. They do not form a single 95% interval for the full decision. To estimate uncertainty in the mean over all nine conditions, we would recompute the mean within each bootstrap draw while preserving the pairing across conditions. Averaging nine lower bounds would give a different quantity.</p>
+<p>The notebook’s final chart illustrates a separate selection rule. It requires every outage bound to exceed −0.005 and the gain bound to exceed zero. The observed gain must also be within 0.010 of Stacked or better. A model can reproduce the original forecast exactly during a total outage yet fail this rule because it loses too much when one feed remains.</p>
 </section>
-<section id="report" class="phase">
-<p class="eyebrow">FINAL RESEARCH REPORT · 10 MIN</p>
-<h2>Present your two figures</h2>
-<p>Use your first map to explain the forecast you wanted. Use the nine rows to explain which model you would choose now.</p>
-<details><summary>Example opening</summary><p>“In the practice example I accepted a loss of 0.005. The observed loss was 0.001, but the interval extended to a loss of 0.009. I’d want more fires from that period before I chose a model.”</p></details>
-<form id="weekly-update" autocomplete="off">
-<div class="report-row">
-  <label for="question">Research question</label><small>1 min</small>
-  <p id="question-hint">What did you want to predict in week one?</p>
-  <textarea id="question" name="question" rows="3" aria-describedby="question-hint"></textarea>
+
+<section id="practice" class="phase">
+<p class="eyebrow">LAB · 50–75 MIN</p>
+<h2 id="plan">Write a one-page recommendation with two figures</h2>
+<p>Open <code>lesson-8.ipynb</code> in the private <code>labs</code> folder beside <code>wildfire-mini.npz</code>. If your instructor has approved <a href="https://colab.research.google.com/">Colab</a> for these data, choose File → Upload notebook and select the NPZ file when prompted.</p>
+<ol class="steps">
+<li>Use your first event map to introduce the forecast. Run the small offset experiment with held-out event indices 0 and 1 in turn. Give each fitted offset and the two held-out AP values.</li>
+<li>Report the separate stored window’s shape, data type, cell count, largest absolute difference and byte comparison. State which outage the equality test covers.</li>
+<li>Reuse your week seven rule for method 4, Frozen fallback, and method 0, Stacked. Place the decision chart beside your recommendation. Name the weakest condition, compare its lower bound with your floor and say which rule you used. End with a limitation and a new test that could change your choice.</li>
+</ol>
+<p id="run">The optional <code>train-8.ipynb</code> in the private pack fits the full correction network. It uses validation results for model selection and reserves the final test events for the chosen comparison.</p>
+</section>
+
+<section id="summary" class="phase">
+<p class="eyebrow">SUMMARY</p>
+<h2>A closed gate returns the original score at every cell</h2>
+<p>With the original model and input processing preserved, a complete outage routes every cell directly to its baseline logit. A comparison of the raw arrays tests that promise on a particular window. If even one group remains available, the correction can still enter the forecast. The paired AP differences and their intervals tell us whether the model meets the loss limit in those conditions.</p>
+<div id="report">
+<h3>Final oral update <small>5–7 min</small></h3>
+<ol class="report-list">
+<li><strong>What you learned.</strong> Use your event map and decision chart to explain which model you recommend and under what conditions.</li>
+<li><strong>What was difficult.</strong> Identify the outage or interval that made the recommendation uncertain.</li>
+<li><strong>What you tried.</strong> Explain what the equality test established and what remains unresolved when a feed is still present.</li>
+<li><strong>Looking ahead.</strong> Describe the next set of fires you would reserve and a result that would change your recommendation.</li>
+</ol>
 </div>
-<div class="report-row">
-  <label for="method">What I did</label><small>2 min</small>
-  <p id="method-hint">What stayed frozen? If you analyzed stored cases, what would you reserve for a future test? If you trained models, which comparison did you reserve?</p>
-  <textarea id="method" name="method" rows="3" aria-describedby="method-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="evidence">What I found</label><small>2 min</small>
-  <p id="evidence-hint">Show one map and one chart with units and sample sizes.</p>
-  <textarea id="evidence" name="evidence" rows="3" aria-describedby="evidence-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="problem">What surprised me</label><small>2 min</small>
-  <p id="problem-hint">Which condition limits your recommendation?</p>
-  <textarea id="problem" name="problem" rows="3" aria-describedby="problem-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="attempt">What I tried and why</label><small>2 min</small>
-  <p id="attempt-hint">How did you separate equality from ranking performance?</p>
-  <textarea id="attempt" name="attempt" rows="3" aria-describedby="attempt-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="next">Next step</label><small>1 min</small>
-  <p id="next-hint">What is your conclusion, and what new test could overturn it?</p>
-  <textarea id="next" name="next" rows="3" aria-describedby="next-hint"></textarea>
-</div>
-<div class="report-actions"><button type="button" id="export">Download this week’s notes</button>
-<button type="button" id="all">Download all weeks</button></div>
-<p class="saved" role="status">Notes save in this browser.</p>
-</form></section>
+</section>
 <footer><a href="lesson-7.html">← Sensor outages</a><a href="../index.html#research">Course home →</a></footer>
 </main></div>
 </body></html>

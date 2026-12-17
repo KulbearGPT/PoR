@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="../../med/next-steps/lesson.css">
 <link rel="stylesheet" href="../../med/research-course/research.css">
 <link rel="stylesheet" href="../../med/research-course/study.css">
-<link rel="stylesheet" href="wildfire.css?v=2">
-<script src="wildfire.js?v=2" defer></script>
+<link rel="stylesheet" href="wildfire.css?v=3">
+<script src="wildfire.js?v=3" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,143 +32,160 @@
 <header class="hero">
 <p class="eyebrow">RESEARCH COURSE · WEEK 04</p>
 <h1>What did the first satellite miss?</h1>
-<p class="lead">Return to your original square. Align three sensors and check which observations arrived in time.</p>
+<p class="lead">In our first sketch, cell B was dark today and bright tomorrow. Now a second satellite records heat there this afternoon. The second pass tells us the fire was visible by afternoon. What happened during the first pass remains uncertain.</p>
 </header>
 <nav class="phases" aria-label="Week 4 study plan">
-<a href="#read">Before class</a><a href="#class">Meeting</a><a href="#post">After class</a><a href="#practice">Lab</a><a href="#report">Report</a>
+<a href="#read">Before class</a><a href="#class">In class</a><a href="#post">After class</a><a href="#practice">Lab</a><a href="#summary">Summary</a>
 </nav>
 <section id="read" class="phase">
-<p class="path-note">For each Foundations reading, stop at the next heading and use Back to return here.</p>
-<p class="eyebrow">PRE-READING · 45 MIN</p>
-<h2>Another look at the same ground</h2>
-<h3>Reopen the first map <small>15 min</small></h3>
-<p>Open the <a href="#demo">viewer</a> with the same source you used in week one. For a course case, choose <code>cases.json</code> again. On Event 1 the crosshair starts at the cell you kept. Compare the date and coordinates with your first notes. What did you think had happened there?</p>
-<p>Read <a href="../lessons.html#w1-channels">Input channels</a>. A channel is a map of one measurement. Stacking channels gives each location a list of values. Write the row for one cell with elevation, today’s detection and a second sensor’s detection. What would happen if the second map used a different origin?</p>
-<h3>Learn the units before comparing brightness <small>20 min</small></h3>
-<p>Suomi NPP (S-NPP) and NOAA-20 carry VIIRS instruments that can record active fire. They may observe the same location at different times. GOES repeatedly views the region from a geostationary orbit. Here the GOES layer counts half-hour intervals with a detection during a day. A count of six means six intervals contained at least one detection.</p>
-<p>Make three columns for the same cell. Use 0 or 1 in each VIIRS column and a count from 0 through 48 for GOES. Draw two ways to place those six detections across a day. In which drawing are all six bins consecutive? Mark which column needs an availability flag if the day’s file never arrived.</p>
-<h3>Choose an issue time <small>10 min</small></h3>
-<p>Imagine the forecast is due at the first overpass. A second image arrives two hours later. Now imagine the forecast is due at the end of the day. List the evidence available under each deadline. Decide whether either forecast can use the full daily GOES count.</p>
-<details><summary>Check the clock</summary><p>A full-day count can include observations made after the first pass. At day’s end you still need to check when the processed count became available. A later observation can be useful for a later forecast.</p></details>
-<p><a href="#prediction">Write your prediction</a></p>
-<div class="report-row">
-  <label for="prediction">Before you look</label>
-  <p id="prediction-hint">Which additional observation might change your original guess? Where do you expect a higher score?</p>
-  <textarea id="prediction" name="prediction" rows="3" aria-describedby="prediction-hint"></textarea>
+<p class="eyebrow">BEFORE CLASS · 45 MIN INCLUDING THE READINGS</p>
+<h2>Two passes over the same field</h2>
+<p>In <a href="lesson-1.html#prediction">the field from week one</a>, a line of detections ran just west of B. One explanation for the next day’s bright cell was that the fire had moved east during the night. Another was that heat at B had escaped detection. An observation in the hours between those two maps lets us distinguish part of that history.</p>
+<p>Suomi NPP (S-NPP) and NOAA-20 each carry an instrument called VIIRS that can detect active fire. They may pass over the same ground at different times. A daily map combines evidence from the day. Its date alone tells us little about which satellite saw the field first. For the example below, suppose we also know the pass times.</p>
+<div class="table-wrap">
+<table>
+<caption>Table 1. An imagined sequence at B, using one clock for both days</caption>
+<thead><tr><th scope="col">Day</th><th scope="col">Time</th><th scope="col">Source</th><th scope="col">Detection at B</th></tr></thead>
+<tbody>
+<tr><th scope="row">Monday</th><td>10:00</td><td>S-NPP</td><td>0</td></tr>
+<tr><th scope="row">Monday</th><td>14:00</td><td>NOAA-20</td><td>1</td></tr>
+<tr><th scope="row">Tuesday</th><td>10:00</td><td>S-NPP</td><td>1</td></tr>
+</tbody>
+</table>
 </div>
-<p class="saved" role="status">Notes save in this browser.</p>
+<p>The second pass places a heat signal at B by two in the afternoon. A story in which the only fire at B first arrived on Monday night no longer fits these observations. The fire might have reached B between the two Monday passes. It might also have been there at ten, with the signal obscured or too weak to register.</p>
+
+<h3>What a third satellite adds</h3>
+<p>GOES views the region repeatedly from a geostationary orbit. The course map divides a day into 48 half-hour intervals. Each interval with at least one detection contributes 1 to a daily count at that cell. Several detections within one interval still contribute just 1.</p>
+<p>A count of six could come from six consecutive intervals in the afternoon. It could also come from three early intervals and three late ones. The second pattern would put evidence of heat earlier in the day. Both produce the same number on the map. Counting occupied intervals loses the time of the first signal and the spacing between signals.</p>
+<p class="reading"><strong>Foundations · 10 min</strong> In <a href="../lessons.html#w1-channels">Input channels</a>, a single position has a value for each quantity on a stack of maps. The weather example explains why several neighboring cells can share a value. The same caution applies when satellite products with different footprints share a grid.</p>
+
+<h3 id="prediction">Which observations could reach the forecaster</h3>
+<p>Suppose the first Monday map reaches the team at eleven in the morning, and the second at four in the afternoon. A noon forecast can use the first. An evening forecast could use both. Neither has a complete count of Monday’s GOES intervals. Even at midnight we would need to know how long processing and delivery took.</p>
+<p>The lab archive gives observation dates and next-day target dates. A deadline we choose for it is an assumption. Testing whether the data could support a forecast issued at a particular hour requires the delivery history of each input.</p>
 </section>
+
 <section id="class" class="phase">
-<p class="eyebrow">RESEARCH MEETING · 30 MIN</p>
-<h2>One location, three measurements</h2>
-<p><strong>0–10 min · Your update</strong></p>
-<p>Show the grid-offset curve and your second crop. What changed when you improved spatial detail? Explain why a model with fewer seams could still miss a patch with little evidence in its inputs.</p>
-<p><a href="lesson-3.html#report">Open last week’s notes</a> · <a href="#prediction">Revisit your prediction</a></p>
-<h3>10–15 min · Compare passes</h3>
-<p>Use the first event. Switch the left panel from S-NPP to NOAA-20, then GOES. Keep the right panel on the baseline. Name the measurement you are reading each time. Does changing the visible layer alter the stored forecast?</p>
-<figure id="demo" class="demo">
-<figcaption id="origin">Practice example · Generated for this exercise</figcaption>
-<details id="case-file"><summary>Use the course cases from your student folder</summary>
-<p>Open <code>cases.json</code> from your student folder. The file stays on your device. Reloading the page restores the practice example.</p>
-<label>Local case file <input type="file" accept=".json" id="case"></label>
-<p id="message" role="status"></p><button id="reset" type="button">Return to practice</button></details>
-<div id="controls"></div>
-<div id="display"></div>
-<output id="reading" aria-live="polite"></output>
-<p class="key" id="key"></p>
+<p class="eyebrow">IN CLASS · 30 MIN</p>
+<h2>One cell in three satellite records</h2>
+<p class="agenda">The first 5–7 minutes are for the <a href="lesson-3.html#report">week three update</a> on grid alignment. We spend 15 minutes reading the satellite records and forecasts, then discuss the deadline and open the lab.</p>
+<p>Suppose the GOES count at B is six for Monday. A row of the model’s input now contains three different records of heat. The two VIIRS flags answer whether the product recorded any detection there that day. The GOES value counts intervals, so a value of six cannot be read as six times the strength of a VIIRS detection.</p>
+<div class="table-wrap">
+<table>
+<caption>Table 2. Example inputs for Monday at the two cells from week one</caption>
+<thead><tr><th scope="col">Cell</th><th scope="col">S-NPP flag</th><th scope="col">NOAA-20 flag</th><th scope="col">GOES half-hours</th></tr></thead>
+<tbody>
+<tr><th scope="row">B</th><td>0</td><td>1</td><td>6</td></tr>
+<tr><th scope="row">C</th><td>0</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+<p>In the first column of observations, B and C look identical. The added records separate them. If the GOES feed at C failed for the whole day, however, a zero entered in the file would have a different meaning from 48 valid intervals with no detection. An availability flag gives a model a way to distinguish a missing measurement from a valid zero.</p>
 
-<noscript>Enable JavaScript to use the viewer and save your notes.</noscript>
-</figure>
-<h3>15–20 min · Compare forecasts</h3>
-<p>Hold the sensor fixed and switch the right panel between Baseline and Stacked. The dashed rectangle stays in place. Read its two means and compute stacked minus baseline. Find a small area that moved in the other direction, if there is one.</p>
-<h3>20–25 min · Reveal the next day</h3>
-<p>Select Tomorrow. Which higher scores coincide with detections? Look for a cell where the score rose and the label stayed dark. Pick one cell whose score rose by more than 0.1. Did it light up tomorrow?</p>
-<h3>25–30 min · Specify the comparison</h3>
-<p>If the stacked model saw several new layers, which two runs would isolate NOAA-20? Agree on the latest allowed observation time for both runs.</p>
+<h3>From three observations to two forecasts</h3>
+<p>Baseline uses the original inputs, including S-NPP, weather and terrain. Stacked adds satellite channels alongside them. This operation is called <strong>concatenation</strong>. The notebook labels the second forecast Concatenation. Both forecasts target the same next-day detection map.</p>
+<p>The local viewer can return to the coordinates saved in week one for Event 1. <strong>Satellite passes</strong> shows the three observations. <strong>Forecasts</strong> shows the two stored forecasts and tomorrow’s label. The crosshair follows a single cell through both views. The dashed rectangle stays fixed, so its means remain the same when the crosshair moves.</p>
+<div id="demo" data-lesson="4"></div>
+<p>Here is a four-cell example of how a second forecast can change the ranking. The first two rows are B and C. D and E are two more locations nearby. The scores are illustrative, and tomorrow’s labels come into the comparison only after both forecasts are fixed.</p>
+<div class="table-wrap">
+<table>
+<caption>Table 3. Two forecasts on one small window</caption>
+<thead><tr><th scope="col">Cell</th><th scope="col">Baseline</th><th scope="col">Stacked</th><th scope="col">Change</th><th scope="col">Tomorrow</th></tr></thead>
+<tbody>
+<tr><th scope="row">B</th><td>0.80</td><td>0.95</td><td>+0.15</td><td>1</td></tr>
+<tr><th scope="row">C</th><td>0.15</td><td>0.10</td><td>−0.05</td><td>0</td></tr>
+<tr><th scope="row">D</th><td>0.85</td><td>0.65</td><td>−0.20</td><td>0</td></tr>
+<tr><th scope="row">E</th><td>0.20</td><td>0.50</td><td>+0.30</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+<div class="working">
+<p><b>Baseline mean</b> (0.80 + 0.15 + 0.85 + 0.20) ÷ 4 = 0.50.</p>
+<p><b>Stacked mean</b> (0.95 + 0.10 + 0.65 + 0.50) ÷ 4 = 0.55.</p>
+<p><b>Mean change</b> 0.55 − 0.50 = +0.05.</p>
+<p><b>Fraction detected tomorrow</b> 1 ÷ 4 = 0.25.</p>
+</div>
+<p>B overtakes D. With one visit the first model would have sent the team to D, while the second puts B first. The largest increase occurs at E, which stays dark tomorrow. The mean goes up even though two individual scores go down. A comparison of averages alone would miss both the new first choice and the large increase at E.</p>
 </section>
+
 <section id="post" class="phase">
-<p class="eyebrow">POST-READING · 90–120 MIN</p>
-<h2>Alignment in space and time</h2>
+<p class="eyebrow">AFTER CLASS · 100–120 MIN INCLUDING THE READINGS</p>
+<h2>When a disagreement carries useful information</h2>
+<h3>How well the maps line up</h3>
+<p>Suppose two instruments record exactly the same three detections on a five-by-five grid. With row and column numbers starting at zero, their positions are (1, 1), (1, 2) and (3, 1). An error in how the second image is placed can make the two records disagree.</p>
+<div class="table-wrap">
+<table>
+<caption>Table 4. Moving only the second map</caption>
+<thead><tr><th scope="col">Placement</th><th scope="col">Three displayed coordinates</th><th scope="col">Matches with the first map</th></tr></thead>
+<tbody>
+<tr><th scope="row">Original</th><td>(1, 1), (1, 2), (3, 1)</td><td>3</td></tr>
+<tr><th scope="row">Left to right flip</th><td>(1, 3), (1, 2), (3, 3)</td><td>1</td></tr>
+<tr><th scope="row">One column east</th><td>(1, 2), (1, 3), (3, 2)</td><td>1</td></tr>
+</tbody>
+</table>
+</div>
+<p>The flip sends column <em>c</em> to column 4 − <em>c</em>. The center column stays put. The shift sends each detection one column east, putting the first detection on top of the old second one. In both cases the only overlap is at (1, 2). The same count conceals two different placement errors.</p>
+<p>All three images have the same dimensions. If the second grid had cells twice as wide, it would cover twice the distance along each side. Comparing row and column numbers only makes sense after matching the ground coordinates, map orientation and spacing. Even then a coarse sensor may have sampled a larger area around B. Agreement on the output grid still leaves uncertainty about the exact source of the heat.</p>
 
-<h3>Make a registration error visible <small>30 min</small></h3>
-<p>Create two five-by-five masks with the same three detections. Flip only the second map left to right. List the coordinates that still match by accident. Repeat with a one-column shift instead. One mistake changes orientation and the other changes the origin. Both can create a convincing disagreement.</p>
-<p>In the viewer, the crosshair reads a single cell. The dashed rectangle gives the window mean. Click near the edge and watch which number changes. To reproduce the dashed rectangle in Python, use <code>my_center = None</code>. Setting your own center moves the whole rectangle, so the mean can change.</p>
-<p>Read the Python slice defining the observation window. A single slice is reused across the sensor layers, both predictions and the next-day labels. Draw the top-left and bottom-right cells. Check that the same indices correspond to the same physical area. Why would matching array shapes alone be insufficient if one grid had twice the cell width?</p>
-<h3>Rebuild a day from half-hour bins <small>30 min</small></h3>
-<p>In <a href="../lessons.html#w1-leak">Time and information leakage</a>, find the example of an input that arrives too late. Imagine detections in bins 8, 9, 12 and 35, with bins numbered from zero at midnight. A forecast is due at 06:00. Count only completed half-hour bins, assuming no delivery delay. Repeat with a one-hour delivery delay. Write a separate line for the end-of-day count.</p>
-<p>A missing bin and a valid bin with no detection can both contribute zero. Sketch a second map giving the number of valid bins. Compare two cells that each show four detections, one from four valid bins and one from forty. What extra context would you want before comparing the cells?</p>
-<h3>Decide what the comparison supports <small>30 min</small></h3>
-<p>Concatenation stacks new channels beside the original inputs. The baseline already has weather, terrain and other context. The archived case comparison adds a bundle of satellite information. The separate training exercise includes availability indicators too. Check the channel list for the run you are describing.</p>
-<p>For a fixed window, take the mean score of each model and subtract. Separately count how many cells rose by more than 0.1 while tomorrow’s label remained negative. The notebook reports this second count over the whole map. Label both denominators. A large increase in one promising patch can coexist with many new false alarms elsewhere.</p>
-<details><summary>Check the bin calculation</summary><p>Bins 8 and 9 end at 04:30 and 05:00. Both are ready by 06:00 even with the one-hour delay. Bin 12 begins at 06:00. The full day contains four positive bins. Move the deadline to 05:00 and repeat.</p></details>
-<details><summary>Optional · Propose one sensor ablation · 30 min</summary><p>Write the input lists for a full model and a model trained without NOAA-20. Decide what happens to the corresponding availability indicators. Use identical dates and a shared deadline. Sketch a third run with only pre-overpass GOES and state which timing question it answers.</p></details>
+<h3>Rebuilding the evidence available at dawn</h3>
+<p>Consider a different day with GOES detections in intervals 8, 9, 12 and 35. Interval zero begins at midnight and ends at 00:30. A forecaster uses only complete intervals delivered by the deadline. Assume each interval takes exactly one hour to process after it ends.</p>
+<div class="table-wrap">
+<table>
+<caption>Table 5. A one-hour delay between the end of an interval and delivery</caption>
+<thead><tr><th scope="col">Interval</th><th scope="col">Observation time</th><th scope="col">Available</th><th scope="col">By 06:00</th></tr></thead>
+<tbody>
+<tr><th scope="row">8</th><td>04:00–04:30</td><td>05:30</td><td>Yes</td></tr>
+<tr><th scope="row">9</th><td>04:30–05:00</td><td>06:00</td><td>Yes</td></tr>
+<tr><th scope="row">12</th><td>06:00–06:30</td><td>07:30</td><td>No</td></tr>
+<tr><th scope="row">35</th><td>17:30–18:00</td><td>19:00</td><td>No</td></tr>
+</tbody>
+</table>
+</div>
+<p>At 06:00 the count of delivered positive intervals is two. With immediate delivery it would also be two because interval 12 has just begun. At 05:00 immediate delivery would give two positives and the one-hour delay would give zero. A delay can have no effect under one deadline and remove all the positive evidence under another.</p>
+<p>The eventual daily total is four. We can see the last positive by 19:00, but to know that the remaining intervals were negative we still need those records. With a one-hour delay, the final interval of the day becomes available at 01:00 the following morning.</p>
+<p class="reading"><strong>Foundations · 15 min</strong> <a href="../lessons.html#w1-leak">Time and information leakage</a> uses tomorrow’s vegetation as an example of evidence from the future. A complete daily count supplied to a dawn forecast creates a similar problem within a single calendar day.</p>
+
+<h3>How much of the day was observed</h3>
+<p>Two cells each have four positive intervals. At the first cell only four intervals were valid. At the second, 40 were valid. Among usable observations the positive fractions are 4 ÷ 4 = 1 and 4 ÷ 40 = 0.10. A companion map of valid counts would expose this difference.</p>
+<p>The first fraction describes very little of the day. If all four observations came during the same short burst, they tell us almost nothing about the other 22 hours. Even a valid count leaves out the placement of the gaps. A study of the first appearance of heat would need the individual interval records and the times at which they were usable.</p>
+
+<h3>A local change and a whole-map count</h3>
+<p>In Table 3, two cells gained more than 0.10. Only E also had a negative label tomorrow. That gives one such cell in the example. The lab applies the same rule across all 128 × 128 = 16,384 positions. Its two forecast means and its detected fraction refer to the smaller rectangle. Moving the rectangle changes those summaries while the whole-map count stays fixed.</p>
+<p>That count flags increases worth inspecting. A rise from 0.10 to 0.25 can qualify even if a team acts only above 0.50. To count new false alarms under that rule we would need to count negative cells that crossed the actual decision threshold from below.</p>
+
+<h3>Isolating one satellite’s contribution</h3>
+<p>The stacked forecast adds several channels together. To estimate what NOAA-20 contributes beyond the others, a research team could train one model with the full set and another with the NOAA-20 measurements and their dedicated availability indicators removed. Both would use the same fires, target labels, training schedule, seeds and issue deadline. The comparison would use only inputs available by that deadline.</p>
+<p>A separate comparison could restrict GOES to intervals delivered by the first VIIRS pass and test whether that earlier evidence helps. Including observations that arrive later would answer a question about a later forecast. The archived pair of maps alone cannot separate the contributions of each sensor.</p>
+<p class="reading"><strong>Foundations · 15 min</strong> <a href="../lessons.html#w4-branches">Matched controls</a> explains why a second change in the training process complicates attribution. Adding input channels changes the size of the first layer too. Week five uses the same number of channels in two models and changes which fire supplied the extra observations.</p>
 </section>
+
 <section id="practice" class="phase">
-<p class="eyebrow">RESEARCH LAB · 50–75 MIN</p>
-<h2>Write a caption for each event</h2>
-<p>Use <code>lesson-4.ipynb</code> and <code>wildfire-mini.npz</code> from your student folder. Start with <code>i = 0</code>.</p>
-<p>Use <code>my_center = None</code> to check the first window mean against the local viewer. Then enter your week-one case coordinates to center the window on your chosen cell. For <code>i = 1</code>, return to <code>None</code>. Write a caption for each event with the two dates, window and score change.</p>
-<p>The file gives the observation and target dates. For your timing experiment, choose a forecast deadline. Which delivery timestamps would you need to check it?</p>
-<details><summary>Run the analysis in Jupyter or Colab</summary>
-<p>In Jupyter, open the notebook in <code>labs</code>. In <a href="https://colab.research.google.com/">Colab</a>, choose File → Upload notebook. Run the cells in order on a CPU and select the NPZ file when prompted.</p>
-
-</details>
-<div class="report-row">
-  <label for="plan">My experiment</label>
-  <p id="plan-hint">Which pass might explain the first dark pixel? Choose a forecast deadline.</p>
-  <textarea id="plan" name="plan" rows="3" aria-describedby="plan-hint"></textarea>
-</div>
-<p><a href="#report">Prepare your 10-minute update →</a></p>
-<details class="extension"><summary>Optional training · Train with stacked inputs</summary>
-<p>Compare two U-Nets on the same validation event. Move the window before revealing the label. Check whether any score increase is shared across the whole map. Name one input you would remove to isolate its contribution.</p>
-<p class="key"><code>train-4.ipynb</code> · Allow about 2 GPU hours for the planned run. Start in quick mode. The larger <code>wildfire-train-v1.h5</code> file is supplied separately. See the training guide in your student folder.</p>
-<div class="report-row">
-  <label for="run">Training log</label>
-  <p id="run-hint">Record the run name, seed, epoch, validation score and one question raised by the plot.</p>
-  <textarea id="run" name="run" rows="3" aria-describedby="run-hint"></textarea>
-</div>
-</details>
+<p class="eyebrow">LAB · 50–75 MIN</p>
+<h2 id="plan">Caption one pair of forecasts over the week-one window</h2>
+<p>Open <code>lesson-4.ipynb</code> in the <code>labs</code> folder of your student pack. Jupyter reads <code>wildfire-mini.npz</code> from the same folder. If your instructor has approved <a href="https://colab.research.google.com/">Colab</a> for these data, choose File → Upload notebook and select the NPZ file when prompted.</p>
+<ol class="steps">
+<li>Use the first event, with index 0. Run the observation and forecast panels with <code>my_center</code> at its default value to recover the dashed window. For a different week-one center, enter its full row and column and rerun both panels.</li>
+<li>Follow one cell from the satellite observations to the two forecasts and tomorrow’s detection map. Subtract the baseline window mean from the stacked mean. Keep the whole-map count separate.</li>
+<li>Save one forecast comparison with a caption giving the two dates, first row and column, window size, both means, their difference and the fraction detected tomorrow. State the assumed deadline and which delivery time would settle whether the extra observation was available.</li>
+</ol>
+<p id="run">Optional training in the private pack uses <code>train-4.ipynb</code> to compare two U-Nets on the same validation event.</p>
 </section>
-<section id="report" class="phase">
-<p class="eyebrow">WEEKLY RESEARCH UPDATE · 10 MIN</p>
-<h2>Prepare next week’s update</h2>
-<p>Show one pair of satellite passes. Give the date, your assumed deadline and the change in the window mean.</p>
-<details><summary>Example opening</summary><p>“S-NPP missed a spot that NOAA-20 picked up that day. I’d check the pass times to see how much time the fire had to move.”</p></details>
-<form id="weekly-update" autocomplete="off">
-<div class="report-row">
-  <label for="question">Research question</label><small>1 min</small>
-  <p id="question-hint">Which week-one explanation did you revisit?</p>
-  <textarea id="question" name="question" rows="3" aria-describedby="question-hint"></textarea>
+
+<section id="summary" class="phase">
+<p class="eyebrow">SUMMARY</p>
+<h2>The first map left out heat visible later that day</h2>
+<p>The afternoon detection places heat at B before nightfall. It leaves two possibilities for the morning pass. The fire could have arrived later, or the first instrument could have missed a fire already there. In our four-cell example, the stacked forecast moved B into first place and also raised the score at E, where the next day’s record stayed dark.</p>
+<p>The two forecasts show what changed when the model received the whole set of extra maps. To test how much it matters that those maps depict the right fire, the next lesson keeps the number of channels fixed and changes their source.</p>
+<div id="report">
+<h3>Next week’s oral update <small>5–7 min</small></h3>
+<ol class="report-list">
+<li><strong>What you learned.</strong> Explain what the second pass adds at one cell and how the two forecasts differ across its window.</li>
+<li><strong>What was difficult.</strong> Point out an ambiguous zero, a timing gap or a disagreement between instruments.</li>
+<li><strong>What you tried.</strong> Describe how matching the location and dates helped and which part of the sequence remains unresolved.</li>
+<li><strong>Looking ahead.</strong> Preview <a href="lesson-5.html#read">the donor comparison</a> and describe what stays the same when another fire supplies the extra maps.</li>
+</ol>
 </div>
-<div class="report-row">
-  <label for="method">What I did</label><small>2 min</small>
-  <p id="method-hint">Which event, dates and sensors did you use? What forecast deadline did you assume?</p>
-  <textarea id="method" name="method" rows="3" aria-describedby="method-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="evidence">What I found</label><small>2 min</small>
-  <p id="evidence-hint">Report the two means and their difference.</p>
-  <textarea id="evidence" name="evidence" rows="3" aria-describedby="evidence-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="problem">What surprised me</label><small>2 min</small>
-  <p id="problem-hint">Where did a higher score fail to match tomorrow’s label?</p>
-  <textarea id="problem" name="problem" rows="3" aria-describedby="problem-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="attempt">What I tried and why</label><small>2 min</small>
-  <p id="attempt-hint">How did you check the grid and time alignment?</p>
-  <textarea id="attempt" name="attempt" rows="3" aria-describedby="attempt-hint"></textarea>
-</div>
-<div class="report-row">
-  <label for="next">Next step</label><small>1 min</small>
-  <p id="next-hint">Which two runs could isolate one sensor?</p>
-  <textarea id="next" name="next" rows="3" aria-describedby="next-hint"></textarea>
-</div>
-<div class="report-actions"><button type="button" id="export">Download this week’s notes</button>
-<button type="button" id="all">Download all weeks</button></div>
-<p class="saved" role="status">Notes save in this browser.</p>
-</form></section>
+</section>
 <footer><a href="lesson-3.html">← Grid artifacts</a><a href="lesson-5.html">Matched controls →</a></footer>
 </main></div>
 </body></html>
