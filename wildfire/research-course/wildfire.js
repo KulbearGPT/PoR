@@ -217,6 +217,7 @@
     panel.append(table('Event '+m.event+' · '+m.day+' · One cell',
       ['Row, col',...layers.map(x=>x[1])],
       [[point.join(', '),...layers.map(([k])=>['baseline','concat'].includes(k)?m[k][index].toFixed(3):m[k][index])]]));
+    panel.append(element('p','Fixed window · Top row '+(m.r+r)+', left column '+(m.c+c)+', height '+h+', width '+w+'.'));
     if (week===1) {
       const button=element('button','Keep for week four');
       const result=element('span');
@@ -312,7 +313,7 @@
     const i=state.candidate, v=data.outage[i];
     const gain=mean([v[0][0],v[0][2],v[0][3]]);
     const gaps=missing.map(([c,p])=>v[c][p]);
-    const summary='Mean gain with additional VIIRS coverage '+ap(gain)+' AP. Lowest gap in the nine outage comparisons '+ap(Math.min(...gaps))+' AP.';
+    const summary='Mean gain with additional VIIRS coverage '+ap(gain)+' AP. Mean gap across nine outages '+ap(mean(gaps))+' AP. Lowest gap in the nine outage comparisons '+ap(Math.min(...gaps))+' AP.';
     if (week===7) {
       panel.append(table('AP difference from baseline · Model minus baseline',
         ['Period','Archive','All extras off','Other VIIRS off'],

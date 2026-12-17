@@ -125,6 +125,8 @@ print(device, "· 当前帧外观网格", cache["tokens"].shape[1:], "· 时间�
 # ## 用已经训练好的解码器画第 38 帧
 #
 # `paper` 只计算一次共享状态。左图核对腔室，中图按人工规则使用局部宽度，右图按设备规则使用公共宽度、偏移和开口偏置。这里有设备参考，缺少这帧的人工参考。
+#
+# 画图时用的 `manual` 和 `machine` 是对数几率（logits）。概率等于 sigmoid(logit)，所以 `logit > 0` 和第三课的概率大于 0.5 选中相同的格子。
 
 # %%
 example = int(np.flatnonzero(cases["exam"][idx] == "exam_2721f1a8ff5e5c90")[0])
@@ -141,7 +143,7 @@ with torch.no_grad():
 i = idx[example]
 print("对应的五帧", cache["route"][example])
 print("特征行", example, "→ 病例行", i, "→ 帧号", cases["frame"][i])
-print(f"设备画法的公共宽度 {float(paper.protocol[1].clamp(-2,4).exp().detach()):.2f} mm")
+print(f"设备协议公共宽度，初始化 14.232 mm，载入权重后 {float(paper.protocol[1].clamp(-2,4).exp().detach()):.2f} mm")
 for row in (80, 135):
     for name, mask in (("人工规则预测", manual[0]), ("设备规则预测", machine[0])):
         columns = np.flatnonzero(mask[row, 128:].cpu().numpy() > 0) + 128
@@ -158,6 +160,8 @@ plt.show()
 # ## 在同一个新模型上比较训练前后
 #
 # 另建的 `net` 从头训练 16 步。每步抽取一张 CAMUS 和一张 EchoXFlow 图，分别监督心室腔和心肌。训练前后用同一套设备规则画同三帧。变化图的青绿色表示新增，粉色表示移出。
+#
+# 设备协议在一帧内共用一个宽度。这里从移出的格子与参考的重合判断多画和漏画怎样变化。要讲心尖和侧壁如何分别取宽度，请回到课堂图 2、图 3 的人工协议。
 
 # %%
 # 每步取一张 CAMUS 和一张 EchoXFlow，训练前后都在相同的留出帧评分。

@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../../med/research-course/research.css">
 <link rel="stylesheet" href="../../med/research-course/study.css">
 <link rel="stylesheet" href="wildfire.css?v=3">
-<script src="wildfire.js?v=3" defer></script>
+<script src="wildfire.js?v=4" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -63,7 +63,7 @@
 <h3>Precision at the end of a visit</h3>
 <p><strong>Precision</strong> tells us what fraction of the locations visited so far had detections. <strong>Recall</strong> tells us what fraction of all detections those visits found. After one visit, the team has one hit in one visit and has found one of two detections. Precision is 1 and recall is ½. The second visit adds a negative cell, so precision falls to ½ while recall stays at ½.</p>
 <p>For a team with exactly two visits, precision at rank two measures the return on that budget. A study comparing forecasts across many possible budgets can also summarize the whole ranking. The statistic we use for that is <strong>average precision</strong>, or AP.</p>
-<p class="reading"><strong>Foundations · 10 min</strong> <a href="../lessons.html#w2-thr">Thresholded metrics</a> shows how a score cutoff changes the selected area. In Table 1 a cutoff of 0.80, including scores equal to the cutoff, gives the shared team its first two cells.</p>
+<p class="reading"><strong>Foundations · 10 min</strong> <a href="../lessons.html#w2-thr">Thresholded metrics</a> shows how a score cutoff changes the selected area. In Table 1 a cutoff of 0.80, including scores equal to the cutoff, gives the shared team its first two cells. The table is enough for this reading. For the interactive threshold plot, train the model in <a href="../lessons.html#w2-train">§2</a> first.</p>
 </section>
 
 <section id="class" class="phase">
@@ -112,7 +112,7 @@
 <h3>Why AP skips two rows in Table 2</h3>
 <p>The first detection raises recall from zero to ½. The second raises it from ½ to 1. AP gives each rise in recall the precision reached at the end of that step. In Table 2 the sum is ½ × 1 + ½ × 2/3 ≈ 0.833. Rows 2 and 4 add zero recall. A negative still matters when it delays a later hit, as A2 did to B1.</p>
 <p>Moving A2 into first place would make the hits arrive at ranks two and three. AP would fall to (1/2 + 2/3) ÷ 2 ≈ 0.583. Moving both hits to the end gives (1/3 + 2/4) ÷ 2 ≈ 0.417. Swapping two negative cells with each other leaves every hit at its original rank and every fraction unchanged.</p>
-<p class="reading"><strong>Foundations · 15 min</strong> The five-cell example in <a href="../lessons.html#w2-ap">Average precision</a> adds another negative after the second detection. It gets the same AP as Table 2 because both lists reach the positives at ranks one and three. The precision–recall plot gives a graphical view of the same steps.</p>
+<p class="reading"><strong>Foundations · 15 min</strong> The five-cell example in <a href="../lessons.html#w2-ap">Average precision</a> adds another negative after the second detection. It gets the same AP as Table 2 because both lists reach the positives at ranks one and three. The precision–recall plot gives a graphical view of the same steps. The example is enough for this reading. For the interactive curve, run <a href="../lessons.html#w2-train">§2 in Foundations</a> first.</p>
 
 <h3>When the two measures favor different forecasts</h3>
 <p>Consider a second example. Fire A has one detection, A1, and two negatives, A2 and A3. Fire B has two detections, B1 and B2. Two models order the same five cells differently. The bold entries are detections.</p>

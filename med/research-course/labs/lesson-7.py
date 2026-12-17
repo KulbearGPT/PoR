@@ -100,6 +100,8 @@ def paper_comparison(left, right, budget, other_budget=None):
 # ## 按检查号选取训练帧
 #
 # 每个编号取五帧。六种单例、六种三例组合和一个全集共需十三次拟合。各行末尾都用相同三次留出检查各一帧评分。
+#
+# 先看第 1 组的帧号。单例用 98b2，三例保留这五帧，再加入两次检查。数组行号只用来查找这些图。
 
 # %%
 train = np.flatnonzero(cases["split"]=="pilot")
@@ -113,6 +115,12 @@ for b, budget in enumerate(archive["budgets"]):
         if members not in subsets:
             selected = train[np.isin(cases["exam"][train],members)]
             assert len(selected) == 5*len(members)
+            if group == 0 and budget in (1, 3):
+                print(f"第 1 组 · {budget} 次检查 · 视频帧号")
+                for exam in members:
+                    rows = selected[cases["exam"][selected] == exam]
+                    frames = sorted(cases["frame"][rows].tolist())
+                    print(exam[-4:], frames)
             assert set(members).isdisjoint(cases["exam"][held])
             values=fit_protocol([(*fields[i],cases["wall"][i]) for i in selected])
             test_dice=[dice(render(*fields[i],*values)>.5,cases["wall"][i]) for i in held]
@@ -131,6 +139,8 @@ for budget in (1, 3, 6):
 # ## 完整实验的学习曲线
 #
 # 各条线都在同一批 24 次四腔心检查上评分。阴影是各方法自身的区间，下一格直接对逐检查差值计算区间。
+#
+# 六例对照中的 `budget_direct` 是早期直接输出，`no_virtual` 去掉全部合成带监督，`joint` 是完整模型。第五课的 `no_echo_virtual` 还保留 CAMUS 训练带。第六课四格表中的 `reg` 和整套系统对照中的 `direct` 是两种不同的直接输出配置。
 
 # %%
 fig, ax = plt.subplots(figsize=(6,3.5))

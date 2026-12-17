@@ -173,11 +173,22 @@
 <section id="practice" class="phase">
 <p class="eyebrow">动手实验 · 一个任务</p>
 <h2>给三例完整模型选定六例对照</h2>
+<div class="table-wrap" id="model-key"><table>
+<caption>第 5–7 课模型名称对照 · 六次设备检查训练，24 次四腔心检查评分</caption>
+<thead><tr><th scope="col">程序名称与用途</th><th scope="col">平均 Dice</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="white-space:normal"><code>joint</code><br><span style="font-weight:400">完整模型。三例训练时得分为 0.72782。</span></th><td>0.75021</td></tr>
+<tr><th scope="row" style="white-space:normal"><code>no_echo_virtual</code><br><span style="font-weight:400">第五课只去掉 EchoNet 训练带，保留 CAMUS 训练带。</span></th><td>0.73994</td></tr>
+<tr><th scope="row" style="white-space:normal"><code>no_virtual</code><br><span style="font-weight:400">第七课保留完整模型的结构，去掉全部合成带监督。</span></th><td>0.74269</td></tr>
+<tr><th scope="row" style="white-space:normal"><code>reg</code><br><span style="font-weight:400">第六课四格表的 A，直接输出，使用距离输入和距离损失。</span></th><td>0.73459</td></tr>
+<tr><th scope="row" style="white-space:normal"><code>direct</code><br><span style="font-weight:400">第六课与完整系统比较的直接输出模型。</span></th><td>0.73055</td></tr>
+<tr><th scope="row" style="white-space:normal"><code>budget_direct</code><br><span style="font-weight:400">第七课预算实验采用的早期直接输出模型。</span></th><td>0.70999</td></tr>
+</tbody></table></div>
 <p>保留一张三行比较表。每行写出六例对照、减少的标注帧数、平均 Dice 差和配对区间。表注说明哪一种替换能在少用 15 帧的同时保住平均分。</p>
 <div class="downloads"><a class="primary" download href="labs/lesson-7.ipynb">下载 Notebook</a><a download href="labs/lesson-7.py">Python 源码</a><a download href="data/cases.npz">病例与参考 <small>.npz</small></a><a download href="data/paired-results.npz">逐检查配对结果 <small>.npz</small></a></div>
 <p>在 <a href="https://colab.research.google.com/">Colab</a> 用「文件 → 上传笔记本」打开 <code>lesson-7.ipynb</code>。从第一格开始运行，出现文件选择框时选齐本课的 .npz 文件。本机使用 Jupyter 时，把数据和笔记本放在同一目录。</p>
 <ol class="steps">
-<li><strong>核对取样。</strong> 运行十三次标定。<code>members</code> 列出检查号，<code>selected</code> 选出每次检查的五帧。用第 1 组核对从 98b2 到三次检查时多了哪十帧。</li>
+<li><strong>核对取样。</strong> 在<a href="#budget">训练预算</a>选轮换组 1，从 1 次切到 3 次检查。运行标定单元格，在「第 1 组」下核对新增的 fa75 和 68cb 各五帧。<code>selected</code> 是数组行号，视频帧号读自 <code>cases["frame"]</code>。</li>
 <li><strong>找到三例模型。</strong> 在完整实验曲线下找到 <code>joint</code> 的三例分数 0.72782。它在三行中都是被减数。课堂三帧的标定分数只用于核对程序。</li>
 <li><strong>比较三种替换。</strong> 最后一格依次给出 <code>budget_direct</code>、<code>no_virtual</code>、<code>joint</code> 三种六例对照。用每组的平均差和区间完成表格。</li>
 </ol>

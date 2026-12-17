@@ -200,7 +200,7 @@
   <a download href="data/cases.npz">下载数据 cases.npz</a>
   <a download href="labs/lesson-1.py">Python 源码</a>
 </div>
-<p>在 <a href="https://colab.research.google.com/">Colab</a> 用「文件 → 上传笔记本」打开 <code>lesson-1.ipynb</code>。从第一格开始运行，出现文件选择框时选 <code>cases.npz</code>。在本机用 Jupyter 时，把这两个文件放在同一目录即可。</p>
+<p>在 <a href="https://colab.research.google.com/">Colab</a> 用「文件 → 上传笔记本」打开 <code>lesson-1.ipynb</code>。从第一格开始运行，出现文件选择框时选 <code>cases.npz</code>。本机使用 Jupyter 时，把这两个文件放在同一目录，按<a href="index.html#setup">环境说明</a>检查所需的包。</p>
 <ol class="steps">
   <li><strong>先复现课堂图。</strong> 默认病例的数组行号是 32，对应检查号末尾 5c90、视频第 38 帧。程序会打印第 80 行的三个计数，再给出整帧的 Dice 和 IoU。Notebook 的 Dice 在分子、分母各加 1 作平滑，本例取三位小数与手算一致。</li>
   <li><strong>再看另一例。</strong> 最后一组图默认用数组第 30 行，对应 be94 的第 125 帧。也可以把 <code>second_example</code> 改成 31，查看 01e3 的第 37 帧。图上的青实线是预测，橙虚线是设备参考。</li>

@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../../med/research-course/research.css">
 <link rel="stylesheet" href="../../med/research-course/study.css">
 <link rel="stylesheet" href="wildfire.css?v=3">
-<script src="wildfire.js?v=3" defer></script>
+<script src="wildfire.js?v=4" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -84,7 +84,7 @@
 
 <h3>From three observations to two forecasts</h3>
 <p>Baseline uses the original inputs, including S-NPP, weather and terrain. Stacked adds satellite channels alongside them. This operation is called <strong>concatenation</strong>. The notebook labels the second forecast Concatenation. Both forecasts target the same next-day detection map.</p>
-<p>The local viewer can return to the coordinates saved in week one for Event 1. <strong>Satellite passes</strong> shows the three observations. <strong>Forecasts</strong> shows the two stored forecasts and tomorrow’s label. The crosshair follows a single cell through both views. The dashed rectangle stays fixed, so its means remain the same when the crosshair moves.</p>
+<p>The local viewer can return to the coordinates saved in week one for Event 1. <strong>Satellite passes</strong> shows the three observations. <strong>Forecasts</strong> shows the two stored forecasts and tomorrow’s label. The crosshair follows a single cell through both views. The dashed rectangle stays fixed, so its means remain the same when the crosshair moves. In the lab, changing <code>my_center</code> moves the rectangle itself. That changes which cells enter the averages.</p>
 <div id="demo" data-lesson="4"></div>
 <p>Here is a four-cell example of how a second forecast can change the ranking. The first two rows are B and C. D and E are two more locations nearby. The scores are illustrative, and tomorrow’s labels come into the comparison only after both forecasts are fixed.</p>
 <div class="table-wrap">
@@ -164,8 +164,8 @@
 <h2 id="plan">Caption one pair of forecasts over the week-one window</h2>
 <p>Open <code>lesson-4.ipynb</code> in the <code>labs</code> folder of your student pack. Jupyter reads <code>wildfire-mini.npz</code> from the same folder. If your instructor has approved <a href="https://colab.research.google.com/">Colab</a> for these data, choose File → Upload notebook and select the NPZ file when prompted.</p>
 <ol class="steps">
-<li>Use the first event, with index 0. Run the observation and forecast panels with <code>my_center</code> at its default value to recover the dashed window. For a different week-one center, enter its full row and column and rerun both panels.</li>
-<li>Follow one cell from the satellite observations to the two forecasts and tomorrow’s detection map. Subtract the baseline window mean from the stacked mean. Keep the whole-map count separate.</li>
+<li>Use event index 0. Set <code>selected_cell</code> to the row and column from week one, or keep the notebook default. Leave <code>my_center</code> at <code>None</code> for the original dashed window. The white circle marks the cell. Moving it leaves the window means unchanged.</li>
+<li>Run both panels. The “Selected cell” row lists three observations, two forecast scores and the next-day label. Match that row to the white circle. Then use the separate window means to subtract Baseline from Stacked. The final count covers the whole map.</li>
 <li>Save one forecast comparison with a caption giving the two dates, first row and column, window size, both means, their difference and the fraction detected tomorrow. State the assumed deadline and which delivery time would settle whether the extra observation was available.</li>
 </ol>
 <p id="run">Optional training in the private pack uses <code>train-4.ipynb</code> to compare two U-Nets on the same validation event.</p>

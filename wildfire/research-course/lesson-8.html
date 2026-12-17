@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../../med/research-course/research.css">
 <link rel="stylesheet" href="../../med/research-course/study.css">
 <link rel="stylesheet" href="wildfire.css?v=3">
-<script src="wildfire.js?v=3" defer></script>
+<script src="wildfire.js?v=4" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -42,7 +42,7 @@
 <h2>What it means to recover a forecast</h2>
 <p>Suppose the extra satellite feeds stop arriving overnight. Yesterday the team used a model that combined several instruments. Today it wants the forecast that its original model would produce from today’s remaining inputs. Copying yesterday’s map would preserve the old weather and the old fire front. The original model must run again on today’s maps.</p>
 <p>We can ask for several levels of agreement. Last week we set a limit on the loss of average precision (AP) during an outage. A tighter requirement would preserve the order in which cells appear in the ranking. <strong>Exact fallback</strong> goes further. Each raw forecast score must equal the one the original model produces at that cell.</p>
-<p class="reading"><strong>Foundations · 10 min</strong> In <a href="../lessons.html#w3-rule">Decision rules</a>, an average score and a limit on acceptable loss serve different purposes. The <a href="lesson-7.html#policy">week seven rule</a> uses those ideas to choose a model. An equality test asks a separate question about its outputs.</p>
+<p class="reading"><strong>Foundations · 10 min</strong> In <a href="../lessons.html#w3-rule">Decision rules</a>, an average score and a limit on acceptable loss serve different purposes. The <a href="lesson-7.html#policy">week seven rule</a> uses those ideas to choose a model. An equality test asks a separate question about its outputs. The written example stands alone. For the interactive version, run <a href="../lessons.html#w3-aug">Try ③</a> first.</p>
 
 <h3 id="prediction">The same ranking with different scores</h3>
 <p>A network can produce a raw number called a <strong>logit</strong> for each cell. Logits can be negative or exceed one. A function called the sigmoid maps them to the interval between zero and one. Larger logits give larger scores, so the order stays the same before rounding.</p>
@@ -59,7 +59,7 @@
 </div>
 <p>The two detections still occupy ranks one and three. Both maps earn AP of (1 + 2/3) ÷ 2, about 0.833. Yet the largest absolute change is 1. At a decision threshold of zero on the logit scale, with equality included, C has even changed from a negative call to a positive one.</p>
 <p>A map drawn with a few colors can also hide small differences. Two distinct values may fall in the same color band. The equality test uses the original arrays before any rounding or display conversion.</p>
-<p class="reading"><strong>Foundations · 10 min</strong> <a href="../lessons.html#w2-ap">Average precision</a> follows a ranking from the highest score down. <a href="../lessons.html#w2-thr">Thresholded metrics</a> instead fixes a cutoff. Cell C shows how one of those evaluations can change while the other stays the same.</p>
+<p class="reading"><strong>Foundations · 10 min</strong> <a href="../lessons.html#w2-ap">Average precision</a> follows a ranking from the highest score down. <a href="../lessons.html#w2-thr">Thresholded metrics</a> instead fixes a cutoff. Cell C shows how one of those evaluations can change while the other stays the same. For either interactive plot, first train the model in <a href="../lessons.html#w2-train">§2</a>. The examples work on their own.</p>
 </section>
 
 <section id="class" class="phase">
@@ -113,7 +113,7 @@
 <h2>From one matching window to a model choice</h2>
 
 <h3>Comparing every value in a window</h3>
-<p>The lab contains a pair of stored outputs for one window. They should cover the same event, day and grid. First compare the dimensions and the numerical data types. Then subtract the arrays cell by cell, take absolute values and keep the largest difference. A positive value as small as 0.0001 rules out exact equality even if the displayed maps look identical.</p>
+<p>The lab contains two stored outputs for one window. All extra groups were deliberately switched off for the comparison. A historical gap in the second VIIRS feed alone would still leave other groups available. They should cover the same event, day and grid. First compare the dimensions and the numerical data types. Then subtract the arrays cell by cell, take absolute values and keep the largest difference. A positive value as small as 0.0001 rules out exact equality even if the displayed maps look identical.</p>
 <p>A maximum difference of zero establishes equal numerical values for finite entries. The notebook also compares the bytes in the same traversal order. This is a stricter test because floating-point numbers can have different representations for the same value, as with positive and negative zero. Reporting the number of cells tested gives the test a clear scope.</p>
 <p>A matching window gives evidence about that run. The reason the result should hold on a new window comes from Figure 1. With every extra flag off, each cell follows the unchanged baseline path. A useful test of that explanation includes a second input with all measurements zero but one availability flag on. The gate should open there, although a correction of zero could still make the outputs agree.</p>
 
@@ -147,7 +147,8 @@
 <p>First apply the original rule to the observed values. It uses the mean gain for the three archive periods with the extra feed and either the mean or the lowest of the nine differences under missing inputs. A second, stricter requirement asks whether all nine lower bounds meet the loss floor and whether the lower bound for the gain reaches the gain target. Figure 2 would fail the stricter requirement for that period.</p>
 <div id="demo" data-lesson="8"></div>
 <p id="audit">Those nine intervals describe individual comparisons that share test fires. They do not form a single 95% interval for the full decision. To estimate uncertainty in the mean over all nine conditions, we would recompute the mean within each bootstrap draw while preserving the pairing across conditions. Averaging nine lower bounds would give a different quantity.</p>
-<p>The notebook’s final chart illustrates a separate selection rule. It requires every outage bound to exceed −0.005 and the gain bound to exceed zero. The observed gain must also be within 0.010 of Stacked or better. A model can reproduce the original forecast exactly during a total outage yet fail this rule because it loses too much when one feed remains.</p>
+<p>The notebook saves your decision as <code>08-selection.png</code>. It compares the observed gain and the outage statistic you chose with your two thresholds. Beside each model, the table shows which requirement it met. If neither qualifies, keeping the original model is an option.</p>
+<p>The separate <code>08-example-rule.png</code> uses fixed criteria. All nine outage bounds must exceed −0.005, the gain bound must exceed zero and the observed gain must be at least Stacked’s gain minus 0.010. A model can pass your rule and fail this one because an interval extends below the floor.</p>
 </section>
 
 <section id="practice" class="phase">
@@ -157,7 +158,7 @@
 <ol class="steps">
 <li>Use your first event map to introduce the forecast. Run the small offset experiment with held-out event indices 0 and 1 in turn. Give each fitted offset and the two held-out AP values.</li>
 <li>Report the separate stored window’s shape, data type, cell count, largest absolute difference and byte comparison. State which outage the equality test covers.</li>
-<li>Reuse your week seven rule for method 4, Frozen fallback, and method 0, Stacked. Place the decision chart beside your recommendation. Name the weakest condition, compare its lower bound with your floor and say which rule you used. End with a limitation and a new test that could change your choice.</li>
+<li>Copy your three settings from week seven. Read the nine rows for method 4, Frozen fallback, then method 0, Stacked. Use <code>08-selection.png</code> for your recommendation. The chart includes both methods. For each one, give the observed gain, your chosen outage statistic and the decision. Identify the lowest interval bound and its condition separately. End with a limitation and a new test that could change your choice.</li>
 </ol>
 <p id="run">The optional <code>train-8.ipynb</code> in the private pack fits the full correction network. It uses validation results for model selection and reserves the final test events for the chosen comparison.</p>
 </section>
@@ -168,6 +169,7 @@
 <p>With the original model and input processing preserved, a complete outage routes every cell directly to its baseline logit. A comparison of the raw arrays tests that promise on a particular window. If even one group remains available, the correction can still enter the forecast. The paired AP differences and their intervals tell us whether the model meets the loss limit in those conditions.</p>
 <div id="report">
 <h3>Final oral update <small>5–7 min</small></h3>
+<p>Meeting eight starts with your week seven results. After the final lab, use your one-page report to walk through the two figures at your next regular check-in.</p>
 <ol class="report-list">
 <li><strong>What you learned.</strong> Use your event map and decision chart to explain which model you recommend and under what conditions.</li>
 <li><strong>What was difficult.</strong> Identify the outage or interval that made the recommendation uncertain.</li>

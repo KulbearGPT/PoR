@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../../med/research-course/research.css">
 <link rel="stylesheet" href="../../med/research-course/study.css">
 <link rel="stylesheet" href="wildfire.css?v=3">
-<script src="wildfire.js?v=3" defer></script>
+<script src="wildfire.js?v=4" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -69,7 +69,7 @@
 <section id="class" class="phase">
 <p class="eyebrow">IN CLASS · 30 MIN</p>
 <h2>Four periods under three input conditions</h2>
-<p class="agenda">We start with a 5–7 minute <a href="lesson-6.html#report">update on disputed labels</a>. The next 15 minutes cover the matrix and the arithmetic for one period. We use the remaining time to discuss a loss limit and open the outage lab.</p>
+<p class="agenda">We start with a 5–7 minute <a href="lesson-6.html#report">update on disputed labels</a>. The next 15 minutes cover the matrix and the arithmetic for one period. We use the remaining time to agree on a <a href="#policy">gain target, loss limit and summary statistic</a>. Write down those choices before opening the local results.</p>
 
 <p>Each row below holds the test fires and tomorrow’s labels fixed. <strong>Archive</strong> uses the inputs as they arrived, including any natural gaps. In the other two columns we run the same trained model again after removing the indicated groups. Every comparison keeps the original inputs available.</p>
 <div class="table-wrap">
@@ -94,7 +94,6 @@
 <p><strong>Change in Stacked when the feeds disappear</strong><br>0.390 − 0.430 = −0.040</p>
 </div>
 <p>During the outage a team using Stacked gives up one AP point compared with a team using the original model. Stacked itself has lost four points since the feeds went away. Three of those points were its previous advantage. Subtracting the two differences from the original model gives the same change, −0.010 − (+0.030) = −0.040, because the same 0.400 cancels out.</p>
-<div id="demo" data-lesson="7"></div>
 <p>For the historical gap, the archive is already the missing-feed condition. Its change against its own archive is zero by definition. A candidate can still score below the original model in that period. We lack a second forecast for those same fires with the missing feed restored.</p>
 </section>
 
@@ -118,9 +117,9 @@
 
 <h3 id="policy">Choosing a gain target and a loss limit</h3>
 <p>Suppose a team requires an average gain of 0.010 AP over the three archive periods with the extra feed. It can tolerate a loss of 0.005 AP under missing inputs. These are two separate requirements. The first sets a minimum of +0.010. The second sets a floor of −0.005. A difference exactly on either boundary qualifies under this rule.</p>
-<p>A team that needs every tested period to meet the floor uses the <strong>lowest</strong> of the nine differences. A team interested in average performance across the specified conditions uses their <strong>mean</strong>. If the archive gain is +0.020 and one outage costs 0.012, the first requirement passes and the worst-period requirement fails. A favorable mean could still satisfy the average rule.</p>
+<p>A team that needs every tested period to meet the floor uses the <strong>lowest</strong> of the nine differences. A team interested in average performance across the specified conditions uses their <strong>mean</strong>. If the archive gain is +0.020 and one outage leaves the model 0.012 AP below the original model, the first requirement passes and the worst-period requirement fails. A favorable mean could still satisfy the average rule.</p>
 <p>Giving all nine entries equal weight assigns two entries to the same early VIIRS gap and another to the early all-off simulation. Later periods each contribute two entries. Equal weights over this table describe a particular set of tests. Estimating the average loss a service would experience would require evidence about how often each outage occurs.</p>
-<p class="reading"><strong>Foundations · 10 min</strong> <a href="../lessons.html#w3-rule">Decision rules</a> puts a minimum requirement on complete inputs alongside a mean score for hidden inputs. The same idea works here. Choosing both requirements before comparing candidates keeps a large gain in one condition from quietly changing the acceptable loss in another.</p>
+<p class="reading"><strong>Foundations · 10 min</strong> <a href="../lessons.html#w3-rule">Decision rules</a> puts a minimum requirement on complete inputs alongside a mean score for hidden inputs. The same idea works here. Choosing both requirements before comparing candidates keeps a large gain in one condition from quietly changing the acceptable loss in another. The written example stands alone. For the interactive version, run <a href="../lessons.html#w3-aug">Try ③</a> first.</p>
 </section>
 
 <section id="practice" class="phase">
@@ -128,10 +127,12 @@
 <h2 id="plan">Compare two models on one outage chart each</h2>
 <p>Open <code>lesson-7.ipynb</code> in the private <code>labs</code> folder with <code>wildfire-mini.npz</code> beside it. If your instructor has approved <a href="https://colab.research.google.com/">Colab</a> for these data, choose File → Upload notebook and select the NPZ file when prompted.</p>
 <ol class="steps">
-<li>Use the availability plot to locate the historical gap. Before viewing the model charts, record a gain target, a positive loss limit and a choice of mean or worst period in the notebook.</li>
-<li>Run the period comparison for method 0, Stacked, then method 4, Frozen fallback. Keep the same rule for both charts.</li>
+<li>Use the availability plot to locate the historical gap. Run through “Commit to your rule” and save your settings in the notebook. Enter <code>gain_target</code> and <code>loss_limit</code> in AP units and set <code>criterion</code> to <code>mean</code> or <code>worst</code>. A loss limit of 0.005 gives a floor of −0.005.</li>
+<li>With the rule recorded, run the period comparison for method 0, Stacked, then method 4, Frozen fallback. Keep the same rule for both charts.</li>
 <li>Place the charts together. In one caption, identify the lowest row for each model, give both differences in that row and explain which models meet both requirements. Keep the rule and charts for <a href="lesson-8.html#decision">week eight</a>.</li>
 </ol>
+<p>After recording your rule, you can also open the local table below. The lowest gap identifies the hardest outage. If you chose the mean, use the notebook’s average of all nine gaps for your decision.</p>
+<div id="demo" data-lesson="7"></div>
 <p id="run">The optional <code>train-7.ipynb</code> in the private pack compares stacked models trained with and without sensor dropout.</p>
 </section>
 

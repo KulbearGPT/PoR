@@ -104,18 +104,21 @@ for j,name in enumerate(methods):
 # ## 在同一次检查上相减
 #
 # 下表每个指标依次列出标定、学习模型和后者减前者。前两行的减法与表尾的平均差采用同一方向。
+#
+# 默认 A3C 表里，第 20 行的检查 5970 包含第 138 帧。先比较这一行和单帧的 Dice 变化方向，再看 31 次检查的平均差。
 
 # %%
 selected = data["cohort_view"] == view
 pairs = data["cohort"][selected]
+exam_ids = data["cohort_exam"][selected]
 first, second = [methods.index(m) for m in compare]
 print(view, len(pairs), "次检查。每项按", compare[0], "、", compare[1], "、后者减前者 排列")
-print("序号　Dice　　　　　　　　　HD95 (mm)　　　　　　　 ASSD (mm)")
+print("序号　检查　Dice　　　　　　　　　HD95 (mm)　　　　　　　 ASSD (mm)")
 for j, pair in enumerate(pairs, 1):
     values = []
     for a, b in zip(pair[first], pair[second]):
         values.append(f"{a:.4f} {b:.4f} {b-a:+.4f}" if np.isfinite([a,b]).all() else "无记录")
-    print(f"{j:2d}　" + "　".join(values))
+    print(f"{j:2d}　{exam_ids[j-1][-4:]}　" + "　".join(values))
 gaps = pairs[:, second] - pairs[:, first]
 if np.isfinite(gaps[:, :2]).all():
     print("Dice 和 HD95 差都小于零的检查数", ((gaps[:, 0] < 0) & (gaps[:, 1] < 0)).sum())
@@ -140,4 +143,4 @@ for vname in data["views"]:
         print(f"{name}　{group[:,idx2,k].mean():.3f} / {group[:,idx1,k].mean():.3f}, 差 {diff[:,k].mean():+.3f} [{lo:+.3f}, {hi:+.3f}]")
 
 # %% [markdown]
-# 保留第 138 帧的双图。图注先写白圈的距离和整帧 Dice，再写 A3C 队列的 Dice 差、HD95 差和各自的配对区间。
+# 保留第 138 帧的双图。图注先写白圈的距离和整帧 Dice，接着写检查 5970 的两项 Dice 分数，最后写 A3C 队列的 Dice 差、HD95 差和各自的配对区间。

@@ -81,7 +81,7 @@
   <figcaption>图 1　5c90 第 38 帧。右图青线连起解码器估计距离为零的位置，橙色虚线是设备的腔室参考。心尖附近，两条线还隔着一段距离。</figcaption>
 </figure>
 <p>即使能逐处调宽度，内缘仍然重要。图 1 中心尖处的青线比橙线更靠近血池。从这里起步，把外缘多往外推一点，能补回外面漏画的部分，靠近血池的多画却还在。解码器因此也允许在不同位置修正内缘。</p>
-<figure class="plate">
+<figure class="plate" id="width-map">
   <div class="stage">
     <div><span>局部宽度 · 毫米</span><img src="images/learn-width.png" width="256" height="256" alt="图右侧靠近心尖有一段较亮的黄色，内侧有深紫区域"></div>
     <div><span>保留概率</span><img src="images/learn-gate.png" width="256" height="256" alt="侧壁呈亮黄色，瓣口中央为暗色"></div>
@@ -229,6 +229,7 @@
 <p>在 <a href="https://colab.research.google.com/">Colab</a> 用「文件 → 上传笔记本」打开 <code>lesson-4.ipynb</code>。可以在「代码执行程序 → 更改运行时类型」选择 GPU。出现文件选择框时选齐三个数据文件。本机 Jupyter 可把笔记本与数据放在同一目录。</p>
 <ol class="steps">
   <li><strong>核对图像和特征。</strong> <code>features.npz</code> 只收录本课用到的部分帧。<code>cache["index"]</code> 把特征第 8 行映到 <code>cases.npz</code> 第 32 行，对应 5c90 第 38 帧。载入 <code>decoder-weights.npz</code> 后，<code>paper</code> 会重现表 1 的两行预测。</li>
+  <li><strong>读懂画图阈值。</strong> 第三课画出概率大于 0.5 的格子。这里 <code>observe</code> 返回对数几率（logit），经 sigmoid 才得到概率。sigmoid 把 0 映到 0.5，所以代码里的 <code>&gt; 0</code> 画出的是同一条分界。建模时的 14.232 毫米是初值，载入权重后，<code>paper</code> 的设备协议宽度为 11.33 毫米。</li>
   <li><strong>训练新的解码器。</strong> <code>net</code> 在更新前后各画一次同样的三帧。默认 <code>steps = 16</code>，输出按检查列出配对差。按差值的绝对大小选择一例，不同计算环境可能让少量边缘像素改变归属。</li>
   <li><strong>把变化与参考对上。</strong> 右图的青绿色表示新增，粉色表示移出。图注可以写成「be94 第 125 帧，心尖内侧有一段粉色弧线。全帧移出的 364 格中，286 格原先多画，78 格原本画对。另有 4 格新增的多画，Dice 增加 0.0038。」</li>
 </ol>
@@ -241,9 +242,9 @@
 <p>这次训练的两种数据都有腔室和心肌参考。下一课只给模型一条医生画出的腔室边界。血池仍能直接核对，外缘却缺了依据。</p>
 <div id="report">
   <h3>下次课的口头汇报 <small>5–7 分钟</small></h3>
-  <p>从一张训练前后的变化图，讲到模型怎样利用局部线索。</p>
+  <p>先看<a href="#width-map">图 2 和图 3</a>，再打开你保留的训练前后对照图。前一组换了描线规则，后一组固定设备规则，比较训练前后的权重。</p>
   <ol class="report-list">
-    <li><strong>收获</strong>　用同一段壁说明模型从哪里起笔，以及局部宽度怎样影响外缘。</li>
+    <li><strong>收获</strong>　用课堂图说明人工协议怎样根据局部宽度画外缘。再用自己的变化图说明移出的像素中，哪些减少了多画，哪些增加了漏画。</li>
     <li><strong>困难</strong>　指出一处难判断的像素变化，或实验中最容易混淆的两张图。</li>
     <li><strong>尝试</strong>　讲讲你怎样核对参考和计数，哪些变化能解释，哪些还没有解决。</li>
     <li><strong>预习</strong>　读过<a href="lesson-5.html#read">第五课</a>后，说说只剩腔室描线时，哪一项损失还能直接算，带上一个想讨论的问题。</li>

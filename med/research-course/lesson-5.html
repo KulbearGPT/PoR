@@ -163,7 +163,7 @@
 <ol class="steps">
 <li><strong>复现几何目标。</strong> 运行到三幅并排图，核对 5 毫米带和 12 毫米带的多画、漏画数。程序还会检查窄带的每一格是否都在宽带里。</li>
 <li><strong>运行两组短训。</strong> 保留 <code>steps = 18</code> 和 <code>seed = 42</code>。同一批检查的两列 Dice 按后者减前者计算，三个差值的平均数记在第一行。</li>
-<li><strong>读取完整结果。</strong> 在 <code>paper_delta</code> 下找到六例预算的汇总。第二行使用全部训练组的平均差。两行表格下方另列的是一例和三例预算。</li>
+<li><strong>读取完整结果。</strong> 在 <code>paper_delta</code> 下找六例预算的汇总。这里用完整模型 <code>joint</code> 减去 <code>no_echo_virtual</code>，后者只去掉了 EchoNet 训练带，保留了 CAMUS 训练带。第二行使用全部训练组的平均差。一例和三例预算另列在表后。后续课程的模型名称可查<a href="lesson-7.html#model-key">对照表</a>。</li>
 </ol>
 </section>
 

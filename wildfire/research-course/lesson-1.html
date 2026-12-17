@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../../med/research-course/research.css">
 <link rel="stylesheet" href="../../med/research-course/study.css">
 <link rel="stylesheet" href="wildfire.css?v=3">
-<script src="wildfire.js?v=3" defer></script>
+<script src="wildfire.js?v=4" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -97,7 +97,7 @@
 <p>The size of a score takes more evidence to interpret. If 10 comparable cells all received scores near 0.80, a detection rate of 8 ÷ 10 = 0.80 would agree with those scores. Repeating this comparison over many cases at several score levels tests <strong>calibration</strong>, the agreement between scores and observed frequencies. One hit at B tells us little about calibration.</p>
 <h3>Two histories for B</h3>
 <p>In one account, the eastern edge of the fire reached B during the night. In another, the grass at B was burning during the first pass and cloud hid it. Both accounts give the sequence 0 followed by 1. A second instrument detecting heat at B later on the first afternoon would put the heat there before nightfall. The time it first arrived would still be uncertain.</p>
-<p>In the local viewer the crosshair follows one cell through all three panels. The dashed rectangle marks a larger area. <strong>Keep for week four</strong> stores the selected coordinates in this browser so the second satellite view can return to the same spot.</p>
+<p>The crosshair tracks one cell through all three maps. <strong>Keep for week four</strong> saves that cell’s row and column in this browser. The dashed rectangle covers many cells. Its top-left corner and size stay fixed when you move the crosshair.</p>
 <div id="demo" data-lesson="1"></div>
 </section>
 
@@ -158,9 +158,9 @@
 <h2 id="plan">Explain a change in one window mean</h2>
 <p>Open <code>lesson-1.ipynb</code> in the <code>labs</code> folder of your student pack. Jupyter reads <code>wildfire-mini.npz</code> from the same folder. If your instructor has approved <a href="https://colab.research.google.com/">Colab</a> for these data, choose File → Upload notebook and select the NPZ file when prompted.</p>
 <ol class="steps">
-<li>Run the notebook for the first event with the default center. The saved three-panel figure shows the same rectangle on both dates and on the forecast. Note its first row, first column and three means.</li>
+<li>For the first event, use the default window. If you saved a cell in the viewer, enter its coordinates as <code>selected_cell</code> in the notebook. The saved three-panel figure shows the same rectangle on both dates and on the forecast. Note its first row, first column and three means.</li>
 <li>Set <code>my_center</code> to <code>(60, 67)</code> and rerun the window cell. Compare the strips that enter and leave the rectangle on one of the three maps.</li>
-<li>Keep the two figures together with one caption. Include the event, both dates, the window coordinates and the change in the mean you chose. Save the center you used for week four.</li>
+<li>Keep both figures with one caption. Give the event, both dates and the change in one mean. For week four, copy the <strong>selected cell</strong> (row and column) and the <strong>original window</strong> (top row, left column, height and width) from the first run. The notebook supplies a cell if you skipped the viewer.</li>
 </ol>
 <p id="run">Optional training in the private pack uses <code>train-1.ipynb</code> to compare persistence with a model that sees one detection flag at a time.</p>
 </section>

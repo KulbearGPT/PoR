@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../../med/research-course/research.css">
 <link rel="stylesheet" href="../../med/research-course/study.css">
 <link rel="stylesheet" href="wildfire.css?v=3">
-<script src="wildfire.js?v=3" defer></script>
+<script src="wildfire.js?v=4" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -43,7 +43,7 @@
 <p>Follow one square through two daily fire maps. Today the instrument that supplies the official record detects heat there, so the square has a value of 1. Tomorrow the official map shows 0. In the lab this transition from 1 to 0 is called a <strong>go-out</strong>. The name describes what happened in the record.</p>
 <p>Several histories can produce the same pair of numbers. The fire may have died down. An active front may have moved into the next square. A cloud may have blocked the view during the satellite pass. Even under a clear sky, a brief flare between passes could leave no detection in tomorrow’s record.</p>
 <p>A forecaster that gives this square a high score may have a good reason. Today’s detections might form a continuous line through it. If the score exceeds the chosen threshold, the forecast calls for a detection tomorrow. Against the official 0, that call counts as a false alarm. Using the model’s confidence to correct the label would let the model help decide which of its own apparent mistakes count.</p>
-<p class="reading"><strong>Foundations · 10 min</strong> The four outcomes in <a href="../lessons.html#w2-thr">Thresholded metrics</a> show where a false alarm enters precision. The reference in this lesson is the official satellite record. A false alarm means the forecast disagreed with that record.</p>
+<p class="reading"><strong>Foundations · 10 min</strong> The four outcomes in <a href="../lessons.html#w2-thr">Thresholded metrics</a> show where a false alarm enters precision. The reference in this lesson is the official satellite record. A false alarm means the forecast disagreed with that record. The table is enough for this reading. For the interactive threshold plot, train the model in <a href="../lessons.html#w2-train">§2</a> first.</p>
 
 <h3 id="prediction">A second observation after the deadline</h3>
 <p>Suomi NPP and NOAA-20 each carry a VIIRS instrument. If one supplies the official map for the date, the other can give us a second view. MODIS provides another source of detections. Because the satellites can pass at different times and sample different areas on the ground, their maps can disagree even when both instruments work properly.</p>
@@ -85,7 +85,7 @@
 <p class="eyebrow">AFTER CLASS · 100–120 MIN INCLUDING THE READINGS</p>
 <h2>How average precision can rise with every forecast held fixed</h2>
 <p>Consider five cells A through E, in order from highest forecast score to lowest. Their official labels are 0, 1, 0, 1, 0. Suppose A and E are both go-outs. One was near the top of the forecast, the other was last. We can see exactly what each contributes by leaving out one at a time.</p>
-<p class="reading"><strong>Foundations · 10 min</strong> The worked ranking in <a href="../lessons.html#w2-ap">Average precision</a> shows how to average the precisions at positive cells when all scores differ. In this ranking the two official detections are B and D.</p>
+<p class="reading"><strong>Foundations · 10 min</strong> The worked ranking in <a href="../lessons.html#w2-ap">Average precision</a> shows how to average the precisions at positive cells when all scores differ. In this ranking the two official detections are B and D. The example is enough for this reading. For the interactive curve, run <a href="../lessons.html#w2-train">§2 in Foundations</a> first.</p>
 <div class="table-wrap">
 <table>
 <caption>Table 2. One deletion at a time, with the original forecast scores</caption>
@@ -106,7 +106,7 @@
 
 <h3>What happens when a label changes during training</h3>
 <p>During training a loss function measures the error at each supervised cell. For a cell labelled 0, a high forecast produces a large penalty. Skipping that cell removes its direct contribution to the update. Its neighbors still contribute, and the same network weights help make forecasts at many locations. The model can still learn about the area around the skipped cell.</p>
-<p>There are several ways to use the audit. <strong>Aligned</strong> trains on the official labels. <strong>Masked</strong> skips disputed locations. <strong>Soft</strong> assigns disputed cells an intermediate target of 0.5, which still contributes to the loss. <strong>Union</strong> adds next-day NOAA-20 detections to the positive labels. A change in the target can alter the resulting forecast across the whole grid.</p>
+<p>There are several ways to use the audit. <strong>Aligned</strong> trains on the official labels. <strong>Masked</strong> skips disputed locations. The archived training results give fold scores without the per-cell training masks. The Strict and Broad flags above describe our scoring exercise. They cannot tell us whether training skipped the circled cell. <strong>Soft</strong> assigns disputed cells an intermediate target of 0.5, which still contributes to the loss. <strong>Union</strong> adds next-day NOAA-20 detections to the positive labels. A change in the target can alter the resulting forecast across the whole grid.</p>
 <p>The simplest comparison trains Aligned and Masked, then scores both on the complete official target. It tells us the combined effect of removing supervision and choosing particular locations to skip. To isolate the choice of locations, <strong>Random</strong> skips the same number of negative cells per training image. Every positive remains. An image with no disputed cells loses no supervision in either method.</p>
 <p class="reading"><strong>Foundations · 15 min</strong> In <a href="../lessons.html#w4-branches">Matched controls</a>, two runs receive equal time for further training. Here the quantity held equal is the number of skipped negatives within each image. That makes Random the closest comparison for Masked.</p>
 
@@ -119,7 +119,7 @@
 <p class="eyebrow">LAB · 50–75 MIN</p>
 <h2 id="plan">Make a two-row audit of a disputed label</h2>
 <p>Open <code>lesson-6.ipynb</code> in your student pack’s <code>labs</code> folder with <code>wildfire-mini.npz</code> beside it. If your instructor has approved <a href="https://colab.research.google.com/">Colab</a> for these data, choose File → Upload notebook and select the NPZ file when prompted.</p>
-<p>Start with event index 1 in the scoring section. Match the ring on the map to the printed row and column. Identify the evidence that puts this cell in Broad alone. Switch to index 0 to see a different window over the same pooled calculation. Use the following two rows as the caption for your chosen map.</p>
+<p>Start with event index 1 in the scoring section. Match the ring on the map to the printed row and column. Identify the evidence that puts this cell in Broad alone. Switch to index 0 to see a different window over the same pooled calculation. Use these two rows in your caption. The first describes the pooled score for three maps. The second reports a separate training comparison.</p>
 <div class="table-wrap">
 <table>
 <caption>Two comparisons to report alongside the event and cell coordinates</caption>
@@ -140,7 +140,7 @@
 <div id="report">
 <h3>Next week’s oral update <small>5–7 min</small></h3>
 <ol class="report-list">
-<li><strong>What you learned.</strong> Trace one disappearance through the two rows of your audit.</li>
+<li><strong>What you learned.</strong> Use the circled cell to explain the scoring change. Then use the six folds to explain how Masked compared with Random on the same evaluation set.</li>
 <li><strong>What was difficult.</strong> Describe the competing explanations for your flagged location.</li>
 <li><strong>What you tried.</strong> Explain what the random comparison clarified and which uncertainty remains.</li>
 <li><strong>Looking ahead.</strong> Read <a href="lesson-7.html#read">about sensor outages</a> and explain how a missing file would change the way you read a blank map.</li>

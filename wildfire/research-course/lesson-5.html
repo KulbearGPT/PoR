@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../../med/research-course/research.css">
 <link rel="stylesheet" href="../../med/research-course/study.css">
 <link rel="stylesheet" href="wildfire.css?v=3">
-<script src="wildfire.js?v=3" defer></script>
+<script src="wildfire.js?v=4" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -62,7 +62,7 @@
 <h3>What counts as a pair</h3>
 <p>A <strong>fold</strong> assigns events to training and evaluation. A <strong>seed</strong> controls random choices such as the initial weights and the order of training examples. In a paired comparison we keep the fold and seed fixed as we move across the three methods. The same fires appear on the test, and each method gets the same training budget. Different input sizes can still lead to different initial weights.</p>
 <p>Within one run we pool the eligible cells across the test images and rank them by forecast score. <strong>Average precision (AP)</strong> rewards a method that puts tomorrow’s detections near the top. A run produces one AP on a scale from 0 to 1. A difference of 0.02 equals two percentage points on that scale.</p>
-<p class="reading"><strong>Foundations · 10 min</strong> The five cells in <a href="../lessons.html#w2-ap">Average precision</a> show which ranks contribute to the average. Here the ranking spans an entire test fold, so a high score on one fire can push a detection on another fire down the list.</p>
+<p class="reading"><strong>Foundations · 10 min</strong> The five cells in <a href="../lessons.html#w2-ap">Average precision</a> show which ranks contribute to the average. Here the ranking spans an entire test fold, so a high score on one fire can push a detection on another fire down the list. The example is enough for this reading. For the interactive curve, run <a href="../lessons.html#w2-train">§2 in Foundations</a> first.</p>
 </section>
 
 <section id="class" class="phase">
