@@ -1,0 +1,109 @@
+/* Worked examples shared by the first two Wildfire lessons. */
+#read, #class, #post { container-type: inline-size; }
+figure.scene {
+  --deep: #142e42;
+  --gold: #ffdb70;
+  --green: #08726d;
+  --rust: #a54c30;
+  padding: clamp(12px, 3cqi, 22px);
+  font-size: 15px;
+  line-height: 1.48;
+  font-variant-numeric: tabular-nums;
+  break-inside: avoid;
+}
+.scene figcaption { margin: 14px 0 0; color: #465f66; line-height: 1.55; }
+.scene .duo { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
+.scene .duo svg { max-width: 356px; }
+.scene .track {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  align-items: center;
+  text-align: center;
+  gap: 10px 4%;
+}
+.track svg { width: 78%; max-width: 110px; margin: 0 auto 5px; }
+.track > div { font-size: .93em; }
+.track strong { font-size: 1.25em; color: var(--green); }
+.scene .meter { height: 11px; border-radius: 3px; background: #dce6e6; overflow: hidden; }
+.track .meter { margin: 6px 0; }
+.scene .meter i { display: block; height: 100%; background: var(--green); }
+.scene :is(.signal,.strip span,.ten span) {
+  border-radius: 4px;
+  background: var(--deep);
+  color: white;
+  font-weight: 650;
+  text-align: center;
+}
+.scene .signal { display: grid; margin: 0 auto 6px; width: 42px; height: 42px; place-items: center; font-size: 18px; }
+.scene :is(.signal,.strip span,.ten span).yes { background: var(--gold); color: var(--deep); }
+.scene .group-title { font-weight: 650; }
+.scene .ten { display: grid; grid-template-columns: repeat(10,1fr); gap: clamp(3px,1cqi,7px); margin: 6px 0; }
+.ten span { padding: 6px 0; }
+.endnote { text-align: right; color: var(--muted); font-size: .94em; }
+.endnote + .group-title { margin-top: 14px; }
+.scene .delivery { max-width: 510px; margin: auto; }
+.delivery > div { display: grid; grid-template-columns: 36% 64%; align-items: center; }
+.delivery span { padding: 9px 5px 9px 19px; border-left: 2px solid #9dbfbb; position: relative; font-weight: 650; }
+.delivery b { padding: 0 5px; font-size: .93em; }
+.delivery span::before { content: ""; position: absolute; top: calc(50% - 6px); left: -7px; height: 12px; width: 12px; background: var(--green); border-radius: 50%; }
+.delivery .late span::before { border: 2px solid var(--rust); background: #fffefa; box-sizing: border-box; }
+.delivery .noon { color: white; background: var(--deep); border-radius: 4px; }
+.delivery .noon span { border-color: transparent; }
+.delivery .noon span::before { background: var(--gold); transform: rotate(45deg); border-radius: 1px; }
+.delivery small { display: block; color: var(--muted); font-size: .92em; font-weight: 400; }
+.scene .parts { display: grid; grid-template-columns: repeat(3,1fr); text-align: center; margin: 12px 0; gap: 4px; }
+.scene .totals { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px 10px; }
+.totals div { display: flex; background: #edf2f1; }
+.totals i, .parts span { padding: 4px 0; background: var(--deep); color: white; text-align: center; font-weight: 600; font-style: normal; }
+.parts span:first-child, .totals div:first-of-type i:first-child { background: var(--rust); }
+.parts span:last-child, .totals div:last-of-type i:last-child { background: var(--green); }
+.scores > div { display: grid; grid-template-columns: 3em 1fr 2.5em; align-items: center; gap: 6px; margin: 8px 0; }
+.scores > span { font-size: .95em; color: var(--muted); }
+.scene .strip { display: grid; grid-template-columns: repeat(5,1fr); gap: 6px 4px; text-align: center; }
+.strip strong { grid-column: 1 / -1; text-align: left; margin-top: 6px; font-size: .95em; }
+.strip span { padding: 9px 0; font-size: 17px; }
+.strip b { font-size: .92em; line-height: 1.3; }
+.math-note { background: #f0f5f2; border-left: 3px solid #89b6af; padding: 12px 16px; font-size: 15px; }
+.math-note p { margin: 12px 0 4px; }
+@container (max-width: 570px) {
+  .scene .duo { grid-template-columns: 1fr; }
+  .duo .scores + .scores { border-top: 1px solid var(--line); padding-top: 14px; }
+}
+@container (max-width: 435px) {
+  figure.scene { font-size: 14px; }
+  .scene .track { font-size: clamp(12px,3.65cqi,14px); gap: 12px 2%; }
+  .scene .strip b { font-size: clamp(10px,3.2cqi,13px); }
+  .scene .totals { gap: 5px; }
+  .delivery b { font-size: .87em; }
+}
+@media print { .scene { print-color-adjust: exact; } }
+
+.scene .merge { max-width: 460px; }
+.scene .ap-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.ap-pair > div { display: flex; flex-direction: column; background: #eef4f1; padding: 10px 12px; border-radius: 4px; font-size: .94em; }
+.ap-pair b, .ap-pair strong { display: block; font-size: 1.05em; }
+.ap-pair b { padding-top: 6px; margin-top: auto; color: var(--green); }
+.scene .duo .ring-map { max-width: 298px; }
+.zones-rank { align-self: center; }
+.zones-rank small { display: block; font-size: .94em; color: var(--muted); }
+.zones-rank b { display: block; font-size: .94em; margin-top: 17px; }
+.zones-rank > span { font-size: .93em; color: var(--muted); }
+.queue { display: flex; gap: 5px; margin: 5px 0; text-align: center; }
+.queue span { min-width: 0; flex: 1; background: var(--deep); color: white; padding: 7px 0; border-radius: 3px; font-size: .95em; }
+.queue span.true-hit { background: var(--gold); color: var(--deep); font-weight: 650; }
+@container (max-width: 475px) {
+  .scene .ap-pair { grid-template-columns: 1fr; gap: 6px; }
+  .metric .heading span { font-size: 13px; }
+}
+
+#delays .area-row { display: grid; grid-template-columns: minmax(0,1fr) 22%; gap: 4px 18px; }
+.area-row svg { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.area-row .heading { margin: 0; }
+.area-row .stops { grid-column: 1; }
+@container (max-width: 575px) {
+  #delays .area-row { grid-template-columns: 1fr 38%; gap: 7px; }
+  .area-row .heading { display: block; align-self: center; }
+  .area-row .heading span { display: block; margin-top: 4px; }
+  .area-row svg { grid-row: 1; }
+  .area-row .stops { grid-column: 1 / -1; }
+}
